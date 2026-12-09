@@ -29,7 +29,9 @@ public enum SystemMath {
     /// Memory in binary units, as Apple sells and reports it: 18 GB of RAM is 18 × 2³⁰ bytes.
     public static func formatMemory(_ bytes: Double, locale: Locale = .autoupdatingCurrent) -> String {
         let gigabytes = bytes / 1_073_741_824
-        return size(gigabytes, .gigabytes, digits: gigabytes >= 100 || gigabytes.rounded() == gigabytes ? 0 : 1, locale: locale)
+        // Whole once rounded to a tenth: "11 GB" rather than "11.0 GB".
+        let tenth = (gigabytes * 10).rounded() / 10
+        return size(gigabytes, .gigabytes, digits: gigabytes >= 100 || tenth.rounded() == tenth ? 0 : 1, locale: locale)
     }
 
     /// The graphics processor's busy share, from the `PerformanceStatistics` an IOAccelerator publishes: "Device

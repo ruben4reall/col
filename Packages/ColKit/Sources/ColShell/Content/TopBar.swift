@@ -1,7 +1,9 @@
 import ColCore
 import SwiftUI
 
-/// The row beside the camera: page tabs on the left, the battery and settings on the right.
+/// The row beside the camera: a tab for every page, then Live and Settings. Pages fill the left of the camera and
+/// continue on its right when they do not fit; Settings always ends the row. The battery is the Battery page's own
+/// icon, drawn at the size of the others.
 struct TopBar: View {
     let navigation: IslandNavigation
     let agents: AgentCenter
@@ -12,89 +14,144 @@ struct TopBar: View {
     let openSettings: () -> Void
     @Namespace private var selection
 
+    /// From the island's edge to the first tab, and from the camera to the tabs on either side.
+    private static let edge: CGFloat = 12
+    private static let cameraGap: CGFloat = 10
+
     var body: some View {
-        HStack(spacing: 0) {
-            // Icons while they fit beside the camera; with more pages, the page on show by its name, which opens the
-            // list of pages; in the narrowest island, its symbol alone.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) {
-                    ForEach(navigation.tabs) { page in
-                        tab(.page(page.id), symbol: page.tabSymbol, title: page.title)
+        GeometryReader { proxy in
+            let room = (proxy.size.width - Self.edge * 2 - notchWidth - Self.cameraGap) / 2
+            let pages = navigation.tabs
+            let plan = TabRow.plan(pages: pages.count, buttons: buttonCount, room: room)
+            let cell = plan?.cell ?? TabRow.roomyCell
+            HStack(spacing: 0) {
+                Group {
+                    if let plan {
+                        HStack(spacing: 0) {
+                            ForEach(pages.prefix(plan.left)) { pageTab($0, cell: cell) }
+                        }
+                    } else {
+                        // More pages than any row holds: the page on show by its name, which lists them all.
+                        ViewThatFits(in: .horizontal) {
+                            PageMenu(navigation: navigation, showsName: true, showsChevron: true)
+                            PageMenu(navigation: navigation, showsName: true, showsChevron: false)
+                            PageMenu(navigation: navigation, showsName: false, showsChevron: true)
+                        }
                     }
                 }
-                PageMenu(navigation: navigation, showsName: true, showsChevron: true)
-                PageMenu(navigation: navigation, showsName: true, showsChevron: false)
-                PageMenu(navigation: navigation, showsName: false, showsChevron: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            // The camera sits here; nothing is drawn under it.
-            Color.clear.frame(width: notchWidth + 12)
+                // The camera sits here; nothing is drawn under it.
+                Color.clear.frame(width: notchWidth + Self.cameraGap)
 
-            HStack(spacing: 8) {
-                if hasLive || navigation.route == .live {
-                    tab(.live, symbol: IslandRoute.live.symbol, title: String(localized: "Live", bundle: .module))
+                HStack(spacing: 0) {
+                    if let plan {
+                        ForEach(pages.suffix(plan.right)) { pageTab($0, cell: cell) }
+                    }
+                    Spacer(minLength: 0)
+                    if showsLive {
+                        tab(.live, cell: cell, title: String(localized: "Live", bundle: .module)) {
+                            Image(systemName: IslandRoute.live.symbol)
+                        }
+                    }
+                    if showsBatteryAlone, let state = power.state {
+                        BatteryGlyph(state: state, color: Theme.secondaryText)
+                            .scaleEffect(TabRow.iconSize(in: cell) / 12.5)
+                            .frame(width: cell, height: 24)
+                            .help(BatteryGlyph.label(for: state))
+                    }
+                    BarButton(cell: cell, title: String(localized: "Col Settings", bundle: .module), action: openSettings) {
+                        Image(systemName: "gearshape.fill")
+                    }
                 }
-                if let state = power.state {
-                    BatteryBadge(state: state)
-                }
-                Button(action: openSettings) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Theme.secondaryText)
-                        .frame(width: 24, height: 24)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressableStyle())
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.horizontal, Self.edge)
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
-        .padding(.horizontal, 14)
+    }
+
+    private var showsLive: Bool {
+        hasLive || navigation.route == .live
+    }
+
+    /// No Battery page to carry it: the battery shows on its own, before Settings.
+    private var showsBatteryAlone: Bool {
+        power.state != nil && !navigation.tabs.contains(where: Self.holdsBattery)
+    }
+
+    private var buttonCount: Int {
+        1 + (showsLive ? 1 : 0) + (showsBatteryAlone ? 1 : 0)
+    }
+
+    private static func holdsBattery(_ page: PageLayout) -> Bool {
+        page.widgets.first == .battery
     }
 
     private var hasLive: Bool {
         !agents.sessions.isEmpty || !custom.entries.isEmpty || glance.meetings.current != nil || MicrophoneRow.shows(glance.microphone)
     }
 
-    private func tab(_ route: IslandRoute, symbol: String, title: String) -> some View {
-        TabButton(symbol: symbol, title: title, selected: navigation.route == route, badge: route == .live && !agents.pending.isEmpty, selection: selection) {
+    @ViewBuilder private func pageTab(_ page: PageLayout, cell: CGFloat) -> some View {
+        if Self.holdsBattery(page), let state = power.state {
+            let selected = navigation.route == .page(page.id)
+            tab(.page(page.id), cell: cell, title: "\(page.title), \(BatteryGlyph.label(for: state))") {
+                BatteryGlyph(state: state, color: selected ? .white : Theme.tertiaryText)
+            }
+        } else {
+            tab(.page(page.id), cell: cell, title: page.title) { Image(systemName: page.tabSymbol) }
+        }
+    }
+
+    private func tab<Icon: View>(_ route: IslandRoute, cell: CGFloat, title: String, @ViewBuilder icon: () -> Icon) -> some View {
+        TabButton(
+            title: title, cell: cell, selected: navigation.route == route,
+            badge: route == .live && !agents.pending.isEmpty, selection: selection, icon: icon()
+        ) {
             navigation.show(route)
         }
     }
-
 }
 
-private struct BatteryBadge: View {
+/// The battery as the menu bar draws it, at the size of a tab's icon: its level, green while charging, red when low.
+struct BatteryGlyph: View {
     let state: PowerMonitor.State
+    /// The outline's colour, as bright as the icons beside it.
+    let color: Color
 
     var body: some View {
-        HStack(spacing: 5) {
-            Text(state.level, format: .percent.precision(.fractionLength(0)))
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(Theme.secondaryText)
-                // Never broken over two lines when the Live tab crowds the row: "100" above "%".
-                .fixedSize()
+        HStack(spacing: 1) {
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                    .strokeBorder(.white.opacity(0.4), lineWidth: 1)
-                    .frame(width: 22, height: 11)
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(color)
-                    .frame(width: max(2, 18 * state.level), height: 7)
-                    .padding(.leading, 2)
+                RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                    .strokeBorder(color, lineWidth: 1.2)
+                RoundedRectangle(cornerRadius: 1.2, style: .continuous)
+                    .fill(fill)
+                    .frame(width: max(1.5, 11.6 * state.level))
+                    .padding(2)
                 if state.onAdapter {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 7, weight: .bold))
+                        .font(.system(size: 6.5, weight: .black))
                         .foregroundStyle(.white)
-                        .frame(width: 22)
+                        .shadow(color: .black.opacity(0.6), radius: 0.5)
+                        .frame(maxWidth: .infinity)
                 }
             }
+            .frame(width: 15.6, height: 8.5)
+            Capsule().fill(color).frame(width: 1.4, height: 3)
         }
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: Self.label(for: state)))
     }
 
-    private var color: Color {
+    private var fill: Color {
         if state.onAdapter || state.isCharging { return RGBA.green.color }
-        return state.level <= 0.2 ? RGBA.red.color : .white
+        return state.level <= 0.2 ? RGBA.red.color : color
+    }
+
+    /// "27%, charging", for the tab's name on hover and VoiceOver.
+    static func label(for state: PowerMonitor.State) -> String {
+        let percent = state.level.formatted(.percent.precision(.fractionLength(0)))
+        return state.isCharging ? String(localized: "\(percent), charging", bundle: .module) : percent
     }
 }
 
@@ -148,28 +205,30 @@ private struct PageMenu: View {
 }
 
 /// A page tab: the selected one sits on a capsule that slides between tabs; others brighten under the pointer.
-private struct TabButton: View {
-    let symbol: String
+private struct TabButton<Icon: View>: View {
     let title: String
+    let cell: CGFloat
     let selected: Bool
     let badge: Bool
     let selection: Namespace.ID
+    let icon: Icon
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
             ZStack(alignment: .topTrailing) {
-                Image(systemName: symbol)
-                    .font(.system(size: 11.5, weight: .semibold))
+                icon
+                    // Symbols and the drawn battery shrink alike in a tight row.
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .scaleEffect(TabRow.iconSize(in: cell) / 12.5)
                     .foregroundStyle(selected ? .white : (hovering ? Theme.secondaryText : Theme.tertiaryText))
-                    // Six tabs fit beside the camera of a standard island; with more, the page menu takes their place.
-                    .frame(width: 21, height: 22)
+                    .frame(width: cell, height: 24)
                     .background {
                         if selected {
                             Capsule().fill(Theme.raisedFill).matchedGeometryEffect(id: "tab", in: selection)
                         } else if hovering {
-                            Capsule().fill(Color.white.opacity(0.05))
+                            Capsule().fill(Color.white.opacity(0.06))
                         }
                     }
                 if badge {
@@ -177,6 +236,31 @@ private struct TabButton: View {
                 }
             }
             .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.15), value: hovering)
+        .help(Text(verbatim: title))
+        .accessibilityLabel(Text(verbatim: title))
+    }
+}
+
+/// A button of the top row that is not a page, such as Settings: a tab's size, a tab's hover.
+private struct BarButton<Icon: View>: View {
+    let cell: CGFloat
+    let title: String
+    let action: () -> Void
+    @ViewBuilder let icon: Icon
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            icon
+                .font(.system(size: TabRow.iconSize(in: cell), weight: .semibold))
+                .foregroundStyle(hovering ? Color.white : Theme.secondaryText)
+                .frame(width: cell, height: 24)
+                .background { if hovering { Capsule().fill(Color.white.opacity(0.06)) } }
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
         .onHover { hovering = $0 }

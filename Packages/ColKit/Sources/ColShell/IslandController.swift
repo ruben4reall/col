@@ -38,6 +38,8 @@ public final class IslandController {
     private var prompterInNotch = false
     /// A field of the open island has the keyboard: the island stays open until it gives it back.
     private var keyboardTaken = false
+    /// A field types in the island: it stays open while the pointer wanders. Taken for the arrows only, it does not.
+    private var keyboardTyping = false
     /// The first-launch welcome has been shown, by the greeting or by its safety delay.
     private var welcomeShown = false
     /// Free width beside the notch before the app's menus (left) and the status items (right); nil when unknown.
@@ -478,11 +480,42 @@ public final class IslandController {
 
     /// A field of the open island asks for the keyboard: the panel becomes key without activating Col.
     func takeKeyboard() {
-        guard !keyboardTaken, machine.state == .expanded else { return }
-        keyboardTaken = true
+        guard machine.state == .expanded else { return }
+        keyboardTyping = true
         exitTimer?.cancel()
+        holdKeyboard()
+    }
+
+    /// A click in the open island, or the shortcut that opened it: the arrows, Escape and ⌘1 to ⌘9 now reach the
+    /// island rather than the app behind, until it closes.
+    private func takeKeyboardForKeys() {
+        guard machine.state == .expanded else { return }
+        holdKeyboard()
+    }
+
+    private func holdKeyboard() {
+        guard !keyboardTaken else { return }
+        keyboardTaken = true
         panel.acceptsKeyboard = true
         panel.makeKeyAndOrderFront(nil)
+    }
+
+    /// The island's own keys: ← and → move between pages, ⌘1 to ⌘9 go to one, Escape closes, ⌘, opens Settings.
+    private func islandKey(_ event: NSEvent) -> Bool {
+        guard machine.state == .expanded else { return false }
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function])
+        guard let key = IslandKey.action(
+            keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
+            command: modifiers.contains(.command), otherModifiers: !modifiers.subtracting(.command).isEmpty
+        ) else { return false }
+        switch key {
+        case .previousPage: navigation.step(-1)
+        case .nextPage: navigation.step(1)
+        case .close: closeIsland()
+        case .settings: SettingsWindow.shared.show()
+        case .page(let index): navigation.showPage(at: index)
+        }
+        return true
     }
 
     /// The keyboard goes back to the app the user works in; a pointer already away lets the island close.
@@ -496,10 +529,12 @@ public final class IslandController {
     private func keyboardLost() {
         guard keyboardTaken else { return }
         keyboardTaken = false
+        let wasTyping = keyboardTyping
+        keyboardTyping = false
         panel.acceptsKeyboard = false
         ai.ask.editing = false
         clipboard.searching = false
-        if machine.state == .expanded, !machine.pointerInside { perform(.startExitTimer) }
+        if wasTyping, machine.state == .expanded, !machine.pointerInside { perform(.startExitTimer) }
     }
 
     /// Opens the island for a moment to show a change made in the settings, then tucks it back in, unless the
@@ -591,6 +626,7 @@ public final class IslandController {
             navigation.showHome()
             openedByRequest = true
             send(.requested)
+            takeKeyboardForKeys()
         }
     }
 
@@ -897,6 +933,8 @@ public final class IslandController {
         }
         place()
         panel.onResignKey = { [weak self] in self?.keyboardLost() }
+        panel.onKeyDown = { [weak self] event in self?.islandKey(event) ?? false }
+        panel.onMouseDown = { [weak self] in self?.takeKeyboardForKeys() }
         observers.append(NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -1428,7 +1466,7 @@ public final class IslandController {
         case .startExitTimer:
             exitTimer?.cancel()
             // Typing in the island: the pointer may wander, the island stays.
-            guard !keyboardTaken else { return }
+            guard !keyboardTyping else { return }
             exitTimer = after(Motion.exitGrace) { $0.send(.exitTimerFired) }
         case .cancelExitTimer:
             exitTimer?.cancel()

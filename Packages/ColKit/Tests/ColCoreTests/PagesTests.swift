@@ -77,4 +77,35 @@ struct PagesTests {
         let data = try JSONEncoder().encode(PageDeck.standard)
         #expect(try JSONDecoder().decode(PageDeck.self, from: data) == PageDeck.standard)
     }
+
+    @Test func everyPageKeepsItsIconBesideTheCamera() {
+        // A small island (about 90 points a side): seven pages, Settings.
+        let seven = TabRow.plan(pages: 7, buttons: 1, room: 90.5)
+        #expect(seven?.left == 4 && seven?.right == 3)
+        #expect(seven.map { abs($0.cell - 22.625) < 0.001 } == true)
+        // With Live too, the tabs tighten rather than disappear.
+        let live = TabRow.plan(pages: 7, buttons: 2, room: 90.5)
+        #expect(live?.left == 5 && live?.right == 2)
+        #expect(live.map { abs($0.cell - 18.1) < 0.001 } == true)
+        #expect(TabRow.iconSize(in: 18.1) < 12.5 && TabRow.iconSize(in: 22.6) == 12.5)
+        // Room enough: all on the left, at their roomiest.
+        #expect(TabRow.plan(pages: 3, buttons: 1, room: 90.5) == TabRow.Plan(left: 3, right: 0, cell: 24))
+        // Too many for the tightest tab: the page menu.
+        #expect(TabRow.plan(pages: 9, buttons: 2, room: 90.5) == nil)
+        #expect(TabRow.plan(pages: 0, buttons: 1, room: 90.5) == nil)
+    }
+
+    @Test func theOpenIslandAnswersItsOwnKeys() {
+        #expect(IslandKey.action(keyCode: 123, characters: nil, command: false, otherModifiers: false) == .previousPage)
+        #expect(IslandKey.action(keyCode: 124, characters: nil, command: false, otherModifiers: false) == .nextPage)
+        #expect(IslandKey.action(keyCode: 53, characters: nil, command: false, otherModifiers: false) == .close)
+        #expect(IslandKey.action(keyCode: 18, characters: "1", command: true, otherModifiers: false) == .page(0))
+        #expect(IslandKey.action(keyCode: 25, characters: "9", command: true, otherModifiers: false) == .page(8))
+        #expect(IslandKey.action(keyCode: 43, characters: ",", command: true, otherModifiers: false) == .settings)
+        // Typing, ⌘0, and arrows with Shift or Option stay with whatever else wants them.
+        #expect(IslandKey.action(keyCode: 0, characters: "a", command: false, otherModifiers: false) == nil)
+        #expect(IslandKey.action(keyCode: 29, characters: "0", command: true, otherModifiers: false) == nil)
+        #expect(IslandKey.action(keyCode: 124, characters: nil, command: false, otherModifiers: true) == nil)
+        #expect(IslandKey.action(keyCode: 124, characters: nil, command: true, otherModifiers: false) == nil)
+    }
 }

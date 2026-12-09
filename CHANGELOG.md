@@ -18,10 +18,17 @@ Each release's section is what Col's update window and the GitHub release show. 
   you turn them on in Settings (headphones still show in the closed island). The intro plays once after an install or an
   update, not at every login. The peek under the pointer settles with less bounce.
 - **A calmer Home page**: without the calendar, one quiet line offers it beside the clock instead of a card.
-- **Find your way**: when the pages no longer fit as tabs beside the camera, the island shows the page you are on by
-  its name, and a click lists them all, instead of a row of dots. The Tools page's colour picker, mirror and keep-awake
-  share one face, a round icon and its name. The Shelf shows its dashed outline only while files hover over it, and the
-  Clipboard's empty page says it in one line.
+- **Find your way**: every page keeps its icon beside the camera, even in the Small island. Tabs that do not fit on the
+  left continue on the right, before Settings, instead of turning into dots; the tabs and Settings are larger and share
+  one size. The battery is now the Battery page's own icon, at the size of the others, its level on hover. The Tools
+  page's colour picker, mirror and keep-awake share one face, a round icon and its name, lined up. The Shelf shows its
+  dashed outline only while files hover over it, and the Clipboard's empty page says it in one line.
+- **Keys**: once the island is open with the shortcut or a click, ← and → turn the pages, ⌘1 to ⌘9 go to one, Esc
+  closes it and ⌘, opens Settings (Settings, Shortcuts and Gestures).
+- **Finished to the detail**: the timer's durations no longer touch their capsule's ends. The System page's five cards
+  share one grid, names, figures and bars on the same lines, with "11 GB of 18 GB" for memory. The Battery page shows
+  its figure beside the ring instead of squeezed inside, and the charge limit is one segmented control, large enough
+  to hit without aiming.
 - **Settings, simpler**: in General, the intro is one choice (with its chime, without sound, never), below where the
   island shows. In Live Activities, what shows comes first and the order when several run comes last.
 - **Colours that mean something**: beside the camera, a coming call shows two people in its calendar's colour instead

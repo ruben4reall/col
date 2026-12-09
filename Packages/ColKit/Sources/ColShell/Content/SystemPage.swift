@@ -33,7 +33,7 @@ struct SystemPage: View {
                 title: Text("Memory", bundle: .module),
                 fraction: stats.memoryTotal > 0 ? stats.memoryUsed / stats.memoryTotal : 0,
                 value: SystemMath.formatMemory(stats.memoryUsed),
-                detail: SystemMath.formatMemory(stats.memoryTotal),
+                detail: String(localized: "of \(SystemMath.formatMemory(stats.memoryTotal))", bundle: .module),
                 tint: RGBA.purple.color,
                 history: nil,
                 tight: tight
@@ -47,20 +47,23 @@ struct SystemPage: View {
                 history: nil,
                 tight: tight
             )
-            VStack(alignment: .leading, spacing: 7) {
-                Text("Network", bundle: .module)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Theme.secondaryText)
-                Label(SystemMath.formatRate(stats.download), systemImage: "arrow.down")
-                    .foregroundStyle(.white)
-                    .labelStyle(NetworkRateStyle(tight: tight))
-                Label(SystemMath.formatRate(stats.upload), systemImage: "arrow.up")
-                    .foregroundStyle(Theme.secondaryText)
-                    .labelStyle(NetworkRateStyle(tight: tight))
+            // The same grammar as the gauges: its name on top, then the rates where their figures stand.
+            VStack(alignment: .leading, spacing: 6) {
+                GaugeTitle(title: Text("Network", bundle: .module), tight: tight)
+                VStack(alignment: .leading, spacing: 5) {
+                    Label(SystemMath.formatRate(stats.download), systemImage: "arrow.down")
+                        .foregroundStyle(.white)
+                        .labelStyle(NetworkRateStyle(tight: tight))
+                    Label(SystemMath.formatRate(stats.upload), systemImage: "arrow.up")
+                        .foregroundStyle(Theme.secondaryText)
+                        .labelStyle(NetworkRateStyle(tight: tight))
+                }
+                .font(.system(size: tight ? 12 : 13, weight: .semibold, design: .rounded).monospacedDigit())
+                Spacer(minLength: 0)
             }
-            .font(.system(size: tight ? 11.5 : 12, weight: .semibold).monospacedDigit())
-            .padding(tight ? 10 : 12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(.horizontal, tight ? 8 : 12)
+            .padding(.vertical, tight ? 10 : 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.fill))
         }
         .onAppear { stats.startWatching() }
@@ -93,12 +96,7 @@ private struct Gauge: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            title
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Theme.secondaryText)
-                // Five tiles leave little room: a long word shrinks a little rather than break in two.
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+            GaugeTitle(title: title, tight: tight)
             Text(value)
                 .font(.system(size: tight ? 15.5 : 17, weight: .semibold, design: .rounded).monospacedDigit())
                 .lineLimit(1)
@@ -106,6 +104,7 @@ private struct Gauge: View {
                 .foregroundStyle(.white)
                 .contentTransition(.numericText())
                 .animation(.easeOut(duration: 0.3), value: value)
+                .frame(height: 20, alignment: .leading)
             if let detail {
                 Text(detail)
                     .font(.system(size: 10.5, weight: .medium))
@@ -125,9 +124,26 @@ private struct Gauge: View {
                 .animation(.spring(duration: 0.5, bounce: 0), value: fraction)
             }
         }
-        .padding(tight ? 10 : 12)
+        .padding(.horizontal, tight ? 8 : 12)
+        .padding(.vertical, tight ? 10 : 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.fill))
+    }
+}
+
+/// A card's name: one line of fixed height, so a long word that shrinks to fit never lifts the figure below it out of
+/// line with its neighbours'.
+private struct GaugeTitle: View {
+    let title: Text
+    let tight: Bool
+
+    var body: some View {
+        title
+            .font(.system(size: tight ? 10.5 : 11, weight: .semibold))
+            .foregroundStyle(Theme.secondaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .frame(height: 14, alignment: .leading)
     }
 }
 

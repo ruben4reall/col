@@ -208,3 +208,63 @@ public struct PageDeck: Codable, Equatable, Sendable {
         pages[index] = page
     }
 }
+
+/// How the open island's top row shares the room on each side of the camera between the page tabs and the buttons
+/// that follow them (Live, Settings): every page keeps its icon, as on the iPhone's tab bar, rather than becoming a dot.
+public enum TabRow {
+    public struct Plan: Equatable, Sendable {
+        /// Tabs on the left of the camera; the rest continue on its right, before the buttons.
+        public let left: Int
+        public let right: Int
+        /// Width of each tab and button.
+        public let cell: CGFloat
+    }
+
+    /// The width a tab gets when there is room: an icon of 12.5 points and a comfortable target.
+    public static let roomyCell: CGFloat = 24
+    /// Narrowest a tab may be and still be easy to hit; below it, the page menu takes over.
+    public static let tightestCell: CGFloat = 18
+
+    /// Pages fill the left side first, then the right, where the buttons always end the row. The widest cell that lets
+    /// everything fit, or nil when even the tightest does not.
+    public static func plan(pages: Int, buttons: Int, room: CGFloat) -> Plan? {
+        guard pages > 0, room > 0 else { return nil }
+        // The fuller side holds at least half of everything, and at least the buttons.
+        let fuller = max((pages + buttons + 1) / 2, buttons)
+        let cell = min(roomyCell, room / CGFloat(fuller))
+        guard cell >= tightestCell else { return nil }
+        let perSide = Int((room / cell + 0.001).rounded(.down))
+        let left = min(pages, perSide)
+        return Plan(left: left, right: pages - left, cell: cell)
+    }
+
+    /// The icon's size in a cell: 12.5 points from a cell of 22, a little smaller in a tighter one.
+    public static func iconSize(in cell: CGFloat) -> CGFloat {
+        min(12.5, max(11, 12.5 * cell / 22))
+    }
+}
+
+/// What a key does in the open island once it has the keyboard (after a click in it, or the shortcut that opened it).
+public enum IslandKey: Equatable, Sendable {
+    case previousPage, nextPage, close, settings
+    /// ⌘1 to ⌘9: the page at this place in the deck, from 0.
+    case page(Int)
+
+    /// The key's meaning, or nil for keys the island leaves alone. `command` and `otherModifiers` say which modifier
+    /// keys are down; the arrows' own flags (function, numeric pad) are not modifiers here.
+    public static func action(keyCode: UInt16, characters: String?, command: Bool, otherModifiers: Bool) -> IslandKey? {
+        guard !otherModifiers else { return nil }
+        if !command {
+            switch keyCode {
+            case 123: return .previousPage
+            case 124: return .nextPage
+            case 53: return .close
+            default: return nil
+            }
+        }
+        guard let characters else { return nil }
+        if characters == "," { return .settings }
+        if let number = Int(characters), (1...9).contains(number) { return .page(number - 1) }
+        return nil
+    }
+}
