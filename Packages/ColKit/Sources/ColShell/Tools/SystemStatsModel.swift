@@ -25,6 +25,9 @@ final class SystemStatsModel {
     @ObservationIgnored private var ticks: [[UInt64]] = []
     @ObservationIgnored private var bytes: (in: UInt64, out: UInt64, at: Date)?
     @ObservationIgnored private var watchers = 0
+    /// When the disk was last asked: its free space barely moves, and asking costs about ten milliseconds.
+    @ObservationIgnored private var diskReadAt: Date?
+    private static let diskInterval: TimeInterval = 30
 
     /// Pages call these as they appear and disappear; sampling runs only while one is watching.
     func startWatching() {
@@ -42,6 +45,7 @@ final class SystemStatsModel {
         guard watchers == 0 else { return }
         timer?.invalidate()
         timer = nil
+        diskReadAt = nil
     }
 
     private func sample() {
@@ -66,10 +70,24 @@ final class SystemStatsModel {
             upload = SystemMath.rate(from: previous.out, to: counters.out, over: seconds)
         }
         bytes = (counters.in, counters.out, date)
-        if let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey]) {
-            diskFree = Double(values.volumeAvailableCapacityForImportantUsage ?? 0)
-            diskTotal = Double(values.volumeTotalCapacity ?? 0)
+        if diskReadAt.map({ date.timeIntervalSince($0) >= Self.diskInterval }) ?? true {
+            diskReadAt = date
+            Task.detached(priority: .utility) { [weak self] in
+                guard let space = Self.diskSpace() else { return }
+                await self?.show(disk: space)
+            }
         }
+    }
+
+    private func show(disk: (free: Double, total: Double)) {
+        if diskFree != disk.free { diskFree = disk.free }
+        if diskTotal != disk.total { diskTotal = disk.total }
+    }
+
+    /// Free space as Finder counts it, with what macOS can purge on demand: off the main thread, since it can take a while.
+    nonisolated private static func diskSpace() -> (free: Double, total: Double)? {
+        guard let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey]) else { return nil }
+        return (Double(values.volumeAvailableCapacityForImportantUsage ?? 0), Double(values.volumeTotalCapacity ?? 0))
     }
 
     /// The busiest graphics processor, from the statistics each IOAccelerator publishes in the registry.
