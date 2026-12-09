@@ -29,15 +29,6 @@ struct GeneralPane: View {
                             }
                         }
                 }
-                IconToggle(symbol: "sparkles", tint: .purple, title: "Play the intro when Col opens",
-                           detail: "Light runs around the notch, the island swells and sends out a few waves.", isOn: $playsIntro)
-                    .onChange(of: playsIntro) { Preferences.playsIntro = playsIntro }
-                IconToggle(symbol: "speaker.wave.2.fill", tint: .pink, title: "With its chime", isOn: $playsIntroSound)
-                    .onChange(of: playsIntroSound) { Preferences.playsIntroSound = playsIntroSound }
-                    .disabled(!playsIntro)
-                IconRow(symbol: "play.fill", tint: .indigo, title: Text("See the intro again", bundle: .module)) {
-                    Button { IslandController.shared?.playIntro() } label: { Text("Play", bundle: .module) }
-                }
                 Picker(selection: $display) {
                     Text("The screen with the notch", bundle: .module).tag("notch")
                     Text("The screen you are working on", bundle: .module).tag("main")
@@ -51,6 +42,16 @@ struct GeneralPane: View {
                 IconToggle(symbol: "arrow.up.left.and.arrow.down.right", tint: .gray, title: "Step aside in full screen",
                            detail: "Volume, alerts and requests still show.", isOn: $fullScreen)
                     .onChange(of: fullScreen) { Preferences.hidesInFullScreen = fullScreen }
+                // The intro last: it plays once after an update, where the island and full screen matter every day.
+                IconToggle(symbol: "sparkles", tint: .purple, title: "Play the intro after an update",
+                           detail: "Light runs around the notch, the island swells and sends out a few waves.", isOn: $playsIntro)
+                    .onChange(of: playsIntro) { Preferences.playsIntro = playsIntro }
+                IconToggle(symbol: "speaker.wave.2.fill", tint: .pink, title: "With its chime", isOn: $playsIntroSound)
+                    .onChange(of: playsIntroSound) { Preferences.playsIntroSound = playsIntroSound }
+                    .disabled(!playsIntro)
+                IconRow(symbol: "play.fill", tint: .indigo, title: Text("See the intro again", bundle: .module)) {
+                    Button { IslandController.shared?.playIntro() } label: { Text("Play", bundle: .module) }
+                }
             } header: {
                 Text("Behaviour", bundle: .module)
             }

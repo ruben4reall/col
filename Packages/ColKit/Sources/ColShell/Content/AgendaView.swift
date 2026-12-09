@@ -38,27 +38,22 @@ struct AgendaView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             } else {
+                // Without the calendar, one quiet line offers it: the clock stays what the page is about.
                 Button {
                     if calendar.canAsk { calendar.connect() } else { calendar.openSettings() }
                 } label: {
-                    HStack(spacing: 10) {
+                    Label {
+                        Text(calendar.canAsk ? "Show my agenda" : "Calendar access is off", bundle: .module)
+                    } icon: {
                         Image(systemName: "calendar")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundStyle(Theme.accent)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(calendar.canAsk ? "Show my agenda" : "Calendar access is off", bundle: .module)
-                                .font(.system(size: 12.5, weight: .semibold))
-                                .foregroundStyle(.white)
-                            Text(calendar.canAsk ? "Your next events, right here." : "Allow it in System Settings.", bundle: .module)
-                                .font(.system(size: 11))
-                                .foregroundStyle(Theme.secondaryText)
-                        }
                     }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.fill))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.tertiaryText)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle())
+                .help(calendar.canAsk ? Text("Your next events, right here.", bundle: .module) : Text("Allow it in System Settings.", bundle: .module))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
     }
