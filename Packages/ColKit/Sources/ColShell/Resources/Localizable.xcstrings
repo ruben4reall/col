@@ -50067,70 +50067,6 @@
         }
       }
     },
-    "Drag icons between the menu bar, your drawers and Hidden; name each drawer and choose its icon.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faites glisser les icônes entre la barre des menus, vos tiroirs et « Masquées » ; nommez chaque tiroir et choisissez son icône."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziehen Sie Symbole zwischen der Menüleiste, Ihren Schubladen und „Ausgeblendet“ hin und her; benennen Sie jede Schublade und wählen Sie ihr Symbol."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleep symbolen tussen de menubalk, je laden en 'Verborgen'; geef elke lade een naam en kies het symbool."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trascina le icone tra la barra dei menu, i tuoi cassetti e “Nascoste”; dai un nome a ogni cassetto e scegli la sua icona."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrastra iconos entre la barra de menús, tus cajones y “Ocultos”; pon nombre a cada cajón y elige su icono."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arraste ícones entre a barra de menus, suas gavetas e “Ocultos”; dê um nome a cada gaveta e escolha o ícone dela."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニューバー、引き出し、“非表示”の間でアイコンをドラッグし、各引き出しの名前とアイコンを決めます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "메뉴 막대, 서랍, ‘가려진 항목’ 사이에서 아이콘을 드래그하고, 각 서랍의 이름과 아이콘을 정합니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在菜单栏、抽屉和“已隐藏”之间拖移图标；为每个抽屉命名并选择它的图标。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在選單列、抽屜和「已隱藏」之間拖移圖像；為每個抽屜命名並選擇它的圖像。"
-          }
-        }
-      }
-    },
     "Arrange…": {
       "localizations": {
         "fr": {
@@ -57039,6 +56975,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "共 %@"
+          }
+        }
+      }
+    },
+    "Drop one icon on another to make a drawer of both, like a folder on the iPhone, or drag icons between the menu bar, your drawers and Hidden. Name each drawer and choose its icon.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez une icône sur une autre pour les réunir dans un tiroir, comme un dossier sur l’iPhone, ou glissez les icônes entre la barre des menus, vos tiroirs et « Masquées ». Nommez chaque tiroir et choisissez son icône."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legen Sie ein Symbol auf ein anderes, um beide in eine Schublade zu legen, wie einen Ordner auf dem iPhone, oder ziehen Sie Symbole zwischen Menüleiste, Schubladen und „Ausgeblendet“. Benennen Sie jede Schublade und wählen Sie ihr Symbol."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep een symbool op een ander om ze samen in een lade te zetten, zoals een map op de iPhone, of sleep symbolen tussen de menubalk, je laden en 'Verborgen'. Geef elke lade een naam en kies het symbool."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina un’icona su un’altra per metterle insieme in un cassetto, come una cartella su iPhone, o sposta le icone tra la barra dei menu, i cassetti e “Nascoste”. Dai un nome a ogni cassetto e scegline l’icona."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta un icono sobre otro para juntarlos en un cajón, como una carpeta en el iPhone, o arrastra iconos entre la barra de menús, tus cajones y “Ocultos”. Pon nombre a cada cajón y elige su icono."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte um ícone sobre outro para juntá-los em uma gaveta, como uma pasta no iPhone, ou arraste ícones entre a barra de menus, suas gavetas e “Ocultos”. Dê um nome a cada gaveta e escolha seu ícone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンを別のアイコンにドロップすると、iPhoneのフォルダのように両方が1つの引き出しに入ります。メニューバー、引き出し、“非表示”の間でドラッグすることもできます。引き出しごとに名前とアイコンを選べます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘을 다른 아이콘 위에 놓으면 iPhone의 폴더처럼 둘 다 하나의 서랍에 들어갑니다. 메뉴 막대, 서랍, ‘가려진 항목’ 사이로 아이콘을 드래그할 수도 있습니다. 서랍마다 이름과 아이콘을 정하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将一个图标拖到另一个图标上，即可像 iPhone 上的文件夹一样把两者放进一个抽屉，也可以在菜单栏、抽屉和“已隐藏”之间拖移图标。为每个抽屉命名并选择图标。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將一個圖像拖到另一個圖像上，即可像 iPhone 上的檔案夾一樣把兩者放進一個抽屜，也可以在選單列、抽屜和「已隱藏」之間拖移圖像。為每個抽屜命名並選擇圖像。"
           }
         }
       }

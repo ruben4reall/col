@@ -39,12 +39,16 @@ public struct ArrangementBoard: View {
     var lockReason: (IconRow) -> String? = { _ in nil }
     var onOpen: ((IconID) -> Void)?
     var onAddShortcut: ((IconID) -> Void)?
+    /// An icon dropped on another (the dropped one, the target, the target's card): they go into one drawer.
+    var onMerge: ((IconID, IconID, Placement) -> Void)?
 
     public init(
         sections: [BoardSection], columns: Int = 2, onDrop: @escaping (IconID, Placement) -> Void,
         onMarkTap: ((UUID) -> Void)? = nil, lockReason: @escaping (IconRow) -> String? = { _ in nil },
-        onOpen: ((IconID) -> Void)? = nil, onAddShortcut: ((IconID) -> Void)? = nil
+        onOpen: ((IconID) -> Void)? = nil, onAddShortcut: ((IconID) -> Void)? = nil,
+        onMerge: ((IconID, IconID, Placement) -> Void)? = nil
     ) {
+        self.onMerge = onMerge
         self.sections = sections
         self.columns = columns
         self.onDrop = onDrop
@@ -58,7 +62,8 @@ public struct ArrangementBoard: View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: columns), spacing: 12) {
             ForEach(sections) { section in
                 BoardCard(section: section, onDrop: onDrop, onMarkTap: onMarkTap, lockReason: lockReason, allRows: allRows,
-                          destinations: sections.map { ($0.placement, $0.title) }, onOpen: onOpen, onAddShortcut: onAddShortcut)
+                          destinations: sections.map { ($0.placement, $0.title) }, onOpen: onOpen, onAddShortcut: onAddShortcut,
+                          onMerge: onMerge)
             }
         }
     }
@@ -77,6 +82,7 @@ struct BoardCard: View {
     let destinations: [(placement: Placement, title: String)]
     let onOpen: ((IconID) -> Void)?
     let onAddShortcut: ((IconID) -> Void)?
+    let onMerge: ((IconID, IconID, Placement) -> Void)?
     @State private var isTargeted = false
 
     var body: some View {
@@ -143,6 +149,9 @@ struct BoardCard: View {
         .background(Capsule().fill(Color.white.opacity(0.07)))
         .help(reason ?? row.subtitle ?? row.appName)
         .contextMenu { chipMenu(row, movable: row.isMovable && reason == nil) }
+        .modifier(MergeTarget(row: row, allRows: allRows, onMerge: onMerge.flatMap { merge in
+            row.isMovable && reason == nil ? { dropped in merge(dropped, row.id, section.placement) } : nil
+        }))
         if row.isMovable && reason == nil {
             content.draggable(row.id.description) {
                 HStack(spacing: 6) {
@@ -174,6 +183,32 @@ extension BoardCard {
         if let onAddShortcut {
             Divider()
             Button(Strings.addShortcutMenuItem) { onAddShortcut(row.id) }
+        }
+    }
+}
+
+/// An icon that takes another dropped on it: the two then share a drawer, as apps make a folder on the iPhone.
+@available(macOS 26, *)
+private struct MergeTarget: ViewModifier {
+    let row: IconRow
+    let allRows: [IconRow]
+    let onMerge: ((IconID) -> Void)?
+    @State private var isTargeted = false
+
+    func body(content: Content) -> some View {
+        if let onMerge {
+            content
+                .overlay(Capsule().strokeBorder(Theme.accent, lineWidth: 1.5).opacity(isTargeted ? 1 : 0))
+                .scaleEffect(isTargeted ? 1.08 : 1)
+                .dropDestination(for: String.self) { items, _ in
+                    let dropped = items.compactMap { item in allRows.first { $0.id.description == item } }
+                        .filter { $0.isMovable && $0.id != row.id }
+                    dropped.forEach { onMerge($0.id) }
+                    return !dropped.isEmpty
+                } isTargeted: { isTargeted = $0 }
+                .animation(.spring(duration: 0.25, bounce: 0.3), value: isTargeted)
+        } else {
+            content
         }
     }
 }

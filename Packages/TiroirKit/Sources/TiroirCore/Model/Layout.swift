@@ -98,6 +98,21 @@ public struct Layout: Codable, Hashable, Sendable {
         placements[id] = placement
     }
 
+    /// One icon dropped on another, as apps make a folder on the iPhone. On an icon in a drawer, it joins that drawer;
+    /// on one in the menu bar or Hidden, the two go into `newDrawer`, which joins the others. Returns the drawer they
+    /// now share.
+    @discardableResult
+    public mutating func merge(_ dropped: IconID, onto target: IconID, at targetPlacement: Placement, newDrawer: Drawer) -> UUID {
+        if case .drawer(let id) = targetPlacement, drawer(id) != nil {
+            assign(dropped, to: .drawer(id))
+            return id
+        }
+        addDrawer(newDrawer)
+        assign(target, to: .drawer(newDrawer.id))
+        assign(dropped, to: .drawer(newDrawer.id))
+        return newDrawer.id
+    }
+
     public mutating func addDrawer(_ drawer: Drawer, at index: Int? = nil) {
         guard self.drawer(drawer.id) == nil else { return }
         let position = min(max(index ?? drawers.count, 0), drawers.count)

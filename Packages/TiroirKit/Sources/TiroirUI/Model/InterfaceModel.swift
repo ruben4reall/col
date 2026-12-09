@@ -188,6 +188,17 @@ public final class InterfaceModel {
         return drawer.id
     }
 
+    /// One icon dropped on another in Settings, Layout: they share a drawer, a new one named after both when the target
+    /// is not in one yet.
+    public func merge(_ dropped: IconID, onto target: IconID, at targetPlacement: Placement) {
+        guard dropped != target else { return }
+        let names = [target, dropped].map { id in row(id)?.name ?? id.bundleID }
+        let folder = Drawer(name: Strings.mergedDrawerName(names[0], names[1]), mark: .symbol("folder.fill"))
+        var shared: UUID?
+        update { shared = $0.layout.merge(dropped, onto: target, at: targetPlacement, newDrawer: folder) }
+        if let shared { selectedDrawer = shared }
+    }
+
     public func updateDrawer(_ drawer: Drawer) {
         update { $0.layout.updateDrawer(drawer) }
     }

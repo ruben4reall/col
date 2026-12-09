@@ -31,6 +31,9 @@ Each release's section is what Col's update window and the GitHub release show. 
   to hit without aiming.
 - **Settings, simpler**: in General, the intro is one choice (with its chime, without sound, never), below where the
   island shows. In Live Activities, what shows comes first and the order when several run comes last.
+- **A drawer of two icons in one gesture**: in the drawers' Layout settings, drop one icon on another and both go
+  into a new drawer named after them ("Postern and Bridge"), like a folder on the iPhone; dropped on an icon already
+  in a drawer, it joins that drawer.
 - **Colours that mean something**: beside the camera, a coming call shows two people in its calendar's colour instead
   of a camera, which stays for a camera really on (green, as macOS shows it).
 

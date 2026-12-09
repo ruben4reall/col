@@ -203,6 +203,12 @@ public enum Strings {
         String(format: String(localized: "On macOS 27, Col hides whole apps: %@ has icons in two places, so it stays in the menu bar.", bundle: .module), name)
     }
 
+    /// A drawer made by dropping one icon on another: "Postern and Bridge".
+    public static func mergedDrawerName(_ first: String, _ second: String) -> String {
+        String(format: String(localized: "%@ and %@", bundle: .module), first, second)
+    }
+    public static let dropOnIconHint = String(localized: "Drop an icon on another to put both in a new drawer.", bundle: .module)
+
     public static func couldNotMoveIcon(_ name: String) -> String {
         String(format: String(localized: "Col could not move %@. Try again, or move it with Command-drag.", bundle: .module), name)
     }
