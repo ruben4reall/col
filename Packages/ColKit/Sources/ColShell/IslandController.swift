@@ -48,6 +48,10 @@ public final class IslandController {
     /// The app whose menus fill the menu bar changes without always becoming active (an alert agent, a panel).
     private var menuBarOwnerObservation: NSKeyValueObservation?
     private var pendingMeasure: DispatchWorkItem?
+    /// While the menu bar cannot be read, it is read again a moment later (see `WingBudget.retryDelay`), so activities
+    /// come back beside the camera on their own once it can be.
+    private var unreadableRetry: Task<Void, Never>?
+    private var unreadableAttempts = 0
     /// The ambient activity beneath the camera, and since when: after a few seconds it tucks back into the notch, as
     /// the strip covers the top of the window below. Alerts and brief displays stay as long as they last.
     private var beneathSince: (id: String, date: Date)?
@@ -642,6 +646,7 @@ public final class IslandController {
         guard AXIsProcessTrusted() else {
             freeLeft = nil; freeRight = nil; restBlocked = false; menuBarReadable = false
             applySideRoom()
+            readMenuBarAgainSoon()
             return
         }
         menuBarReadable = true
@@ -658,11 +663,15 @@ public final class IslandController {
         guard let menus = MenuBarSpace.appMenus(notchCenter: notchLeft + layout.notch.width / 2) else {
             freeLeft = nil; freeRight = nil; restBlocked = false; menuBarReadable = false
             applySideRoom()
+            readMenuBarAgainSoon()
             if UserDefaults.standard.bool(forKey: "ColDebug") {
                 FileHandle.standardError.write(Data("menu bar: the menus cannot be read\n".utf8))
             }
             return
         }
+        unreadableRetry?.cancel()
+        unreadableRetry = nil
+        unreadableAttempts = 0
         freeLeft = WingBudget.free(notchEdge: notchLeft, nearestItem: menus.leftEnd, leftSide: true)
         // On the right, the nearest of the app's overflowing menus and the status items. Status items that could not
         // be read leave the right side no room, rather than a wing over icons Col cannot see.
@@ -682,6 +691,23 @@ public final class IslandController {
         applySideRoom()
         if UserDefaults.standard.bool(forKey: "ColDebug") {
             FileHandle.standardError.write(Data("menu bar: app \(NSWorkspace.shared.menuBarOwningApplication?.localizedName ?? "?") free left \(String(describing: freeLeft)) right \(String(describing: freeRight)) status items \(String(describing: statusItemsEdge)) blocked \(restBlocked)\n".utf8))
+        }
+    }
+
+    /// The menu bar could not be read: it is read again a moment from now, and again, until it can be. Just after
+    /// launch or an update macOS can deny Accessibility for a few seconds, and a busy app can answer too late; with the
+    /// same app in front and no icon coming or going nothing else would measure it again, and activities would stay
+    /// beneath the camera for good. One read waits at a time.
+    private func readMenuBarAgainSoon() {
+        guard unreadableRetry == nil else { return }
+        let delay = WingBudget.retryDelay(afterAttempt: unreadableAttempts)
+        unreadableAttempts += 1
+        unreadableRetry = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard let self, !Task.isCancelled else { return }
+            self.unreadableRetry = nil
+            self.measureMenuBar(statusItems: true)
+            self.refreshActivity()
         }
     }
 
@@ -1103,6 +1129,8 @@ public final class IslandController {
         // Every icon back in the menu bar before anything else goes.
         MenuBarDrawers.shared.stop()
         PliFold.shared.stop()
+        unreadableRetry?.cancel()
+        unreadableRetry = nil
         // A microphone Col muted is not left muted with nothing to show it.
         system.microphone.restoreAll()
         PrompterCenter.shared.willTerminate()

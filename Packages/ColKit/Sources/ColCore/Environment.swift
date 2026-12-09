@@ -103,6 +103,15 @@ public enum WingBudget {
     /// pill, which cannot, assumes this much room on each side, enough for an icon.
     public static let unknownRoom: CGFloat = 42
 
+    /// How long the island waits before reading the menu bar again after the `attempt`th read (from 0) found it
+    /// unreadable: soon at first, as just after launch or an update, while macOS still checks the permission or a busy
+    /// app answers late, then every quarter of a minute. Nothing else may come to measure it again for hours: the
+    /// same app in front, no icon coming or going.
+    public static func retryDelay(afterAttempt attempt: Int) -> TimeInterval {
+        let delays: [TimeInterval] = [1, 2, 4, 8]
+        return attempt < delays.count ? delays[max(0, attempt)] : 15
+    }
+
     /// Room on one side, from the edge of the notch to the nearest item less the margin, or nil when unknown.
     public static func free(notchEdge: CGFloat, nearestItem: CGFloat?, leftSide: Bool) -> CGFloat? {
         guard let nearestItem else { return nil }
