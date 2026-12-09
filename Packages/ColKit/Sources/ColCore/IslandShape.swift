@@ -82,18 +82,24 @@ public struct Wings: Equatable, Sendable, ExpressibleByFloatLiteral, Expressible
     }
 }
 
-/// How big the open island is. Standard matches the proportions of the iPhone's expanded island scaled to a Mac.
+/// How big the open island is. Standard matches the proportions of the iPhone's expanded island scaled to a Mac; Small,
+/// the default, keeps it close to the notch, a light card rather than a panel.
 public enum IslandSize: String, CaseIterable, Sendable, Codable {
-    case compact, standard, large
+    case small, compact, standard, large
 
     /// Width of the open island and height of its content below the camera, in points.
     public var open: (width: CGFloat, content: CGFloat) {
         switch self {
+        case .small: (400, 130)
         case .compact: (440, 140)
         case .standard: (480, 152)
         case .large: (540, 172)
         }
     }
+
+    /// Small shows Compact's pages, drawn smaller: every widget keeps the room it was laid out for, and the island
+    /// stays close to the notch.
+    public var contentScale: CGFloat { self == .small ? 0.9 : 1 }
 }
 
 /// How the island sits on a screen without a notch, where Col draws all of it.
@@ -174,7 +180,9 @@ public struct IslandLayout: Equatable, Sendable {
     /// How much wider the island grows under the pointer. With an activity its wings already fill the room they were
     /// given, so it only grows taller; bare, it also grows wider.
     static let peekSwellWithWings: CGFloat = 0
-    static let peekSwell: CGFloat = 18
+    /// How much taller it grows under the pointer: a nudge, not a step towards opening.
+    static let peekRise: CGFloat = 3
+    static let peekSwell: CGFloat = 14
 
     /// The outline for a state. `wings` widens the island on both sides of the camera to show a live activity.
     public func shape(for state: IslandState, wings: Wings = .none) -> IslandShape {
@@ -241,7 +249,7 @@ public struct IslandLayout: Equatable, Sendable {
             )
         case .peek:
             return IslandShape(
-                width: notch.width + span + peekSwell(wings), height: notch.height + 5,
+                width: notch.width + span + peekSwell(wings), height: notch.height + Self.peekRise,
                 earRadius: wings.isEmpty ? Self.ear : Self.wingEar, cornerRadius: 13, offset: offset
             )
         case .expanded:

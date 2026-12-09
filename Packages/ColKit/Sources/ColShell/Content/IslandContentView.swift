@@ -7,6 +7,8 @@ final class IslandContentModel {
     var isPresented = false
     var notchWidth: CGFloat = 180
     var notchHeight: CGFloat = 32
+    /// Below 1, pages are laid out larger and drawn at this scale (IslandSize.contentScale).
+    var pageScale: CGFloat = 1
 }
 
 /// Everything the island's content needs, handed down once.
@@ -67,7 +69,7 @@ struct IslandContentView: View {
             .opacity(model.isPresented && ![.greeting, .device, .souffleur, .menuBarAccess, .whatsNew].contains(services.navigation.route) ? 1 : 0)
             .animation(model.isPresented ? .easeOut(duration: 0.3).delay(0.12) : .easeOut(duration: 0.1), value: model.isPresented)
 
-            page
+            ScaledPage(scale: model.pageScale) { page }
                 .padding(Theme.inset)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .opacity(model.isPresented ? 1 : 0)
@@ -121,5 +123,23 @@ struct IslandContentView: View {
             insertion: .offset(x: 60 * direction).combined(with: .opacity),
             removal: .offset(x: -60 * direction).combined(with: .opacity)
         )
+    }
+}
+
+/// Lays its content out in the room it would have at full size, then draws it at `scale`, from the top left corner.
+private struct ScaledPage<Content: View>: View {
+    let scale: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if scale == 1 {
+            content
+        } else {
+            GeometryReader { proxy in
+                content
+                    .frame(width: proxy.size.width / scale, height: proxy.size.height / scale)
+                    .scaleEffect(scale, anchor: .topLeading)
+            }
+        }
     }
 }

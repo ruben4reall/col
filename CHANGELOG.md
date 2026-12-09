@@ -2,6 +2,13 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **A smaller island**: a new Small size, now the default, opens the island close to the notch, a light card rather
+  than a panel: it shows the same pages as Compact, drawn a little smaller, so every widget keeps its room. Compact,
+  Standard and Large stay in Settings, Appearance, and a size you chose before is kept. Under the pointer the island
+  now swells less and with a little more bounce, a nudge rather than a step towards opening.
+
 ## 3.2.0 (2026-11-25)
 
 - **An intro when Col opens**: as it starts, at login or after an update, a line of light runs around the notch, the

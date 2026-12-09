@@ -29,6 +29,7 @@ struct AppearancePane: View {
             }
             Section {
                 Picker(selection: $size) {
+                    Text("Small", bundle: .module).tag(IslandSize.small)
                     Text("Compact", bundle: .module).tag(IslandSize.compact)
                     Text("Standard", bundle: .module).tag(IslandSize.standard)
                     Text("Large", bundle: .module).tag(IslandSize.large)
