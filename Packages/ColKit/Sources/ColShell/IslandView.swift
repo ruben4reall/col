@@ -128,6 +128,7 @@ final class IslandView: NSView {
         compact.setScale(scale)
         contentModel.notchWidth = layout.notch.width
         contentModel.notchHeight = layout.notch.height
+        contentModel.pageScale = layout.size.contentScale
         hostingView?.frame = flipped(layout.contentFrame)
         placeGlass(layout)
         layOutFade(layout)
