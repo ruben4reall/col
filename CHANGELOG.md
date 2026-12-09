@@ -2,6 +2,13 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **Pli, inside Col**: as you close the lid, your desktop turns to a sheet of glass that folds on the hinge, following
+  the lid's real angle. Turn it on in Settings, Pli (macOS 26 or later); Pli's own settings, for the look of the glass,
+  its motion and its shortcuts, open from there. The Pli app stays available on its own: while it is open, Col leaves
+  the fold to it. Nothing of Pli runs while the option is off.
+
 ## 3.2.0 (2026-11-25)
 
 - **An intro when Col opens**: as it starts, at login or after an update, a line of light runs around the notch, the
