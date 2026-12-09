@@ -24,6 +24,8 @@ Each release's section is what Col's update window and the GitHub release show. 
   Clipboard's empty page says it in one line.
 - **Settings, simpler**: in General, the intro is one choice (with its chime, without sound, never), below where the
   island shows. In Live Activities, what shows comes first and the order when several run comes last.
+- **Colours that mean something**: beside the camera, a coming call shows two people in its calendar's colour instead
+  of a camera, which stays for a camera really on (green, as macOS shows it).
 
 ## 3.3.0 (2026-12-09)
 

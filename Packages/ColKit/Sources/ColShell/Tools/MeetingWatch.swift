@@ -94,7 +94,8 @@ final class MeetingWatch {
 
     private func activity(for event: CalendarModel.Event, now: Date) -> Activity {
         let tint = Self.rgba(event.color)
-        let symbol: CompactItem = .symbol(event.meeting != nil ? "video.fill" : "calendar", tint: tint)
+        // People for a call, never a camera: beside the notch a camera says the camera is on, as macOS's green one.
+        let symbol: CompactItem = .symbol(event.meeting != nil ? "person.2.fill" : "calendar", tint: tint)
         let trailing: CompactItem = event.start <= now
             ? .text(String(localized: "Now", bundle: .module), tint: tint)
             : .countdown(ends: event.start, total: lead, tint: tint)
