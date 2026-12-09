@@ -22,6 +22,9 @@ struct LayoutPane: View {
                 Spacer()
                 if model.isApplying { ProgressView().controlSize(.small) }
             }
+            Label { Text(verbatim: Strings.dropOnIconHint) } icon: { Image(systemName: "folder.badge.plus") }
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.secondaryText)
             if !model.failedMoves.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(model.failedMoves, id: \.self) { id in
@@ -42,6 +45,8 @@ struct LayoutPane: View {
             }, onAddShortcut: { id in
                 model.pendingIconShortcut = id
                 model.settingsPane = .shortcuts
+            }, onMerge: { dropped, target, placement in
+                model.merge(dropped, onto: target, at: placement)
             })
         }
         .popover(item: Binding(get: { editingMark.map(DrawerEditing.init) }, set: { editingMark = $0?.id })) { editing in

@@ -77,6 +77,7 @@ enum TestPaths {
         #expect(Strings.iconCount(3) == "3 icons")
         #expect(Strings.smartSortFound(17) == "Col found 17 icons. Here is a tidier menu bar.")
         #expect(Strings.roomUsed(412, of: 664) == "412 of 664 points")
+        #expect(Strings.mergedDrawerName("Postern", "Bridge") == "Postern and Bridge")
         #expect(Strings.readyBody(search: "⌃⌥⌘Space").hasSuffix("⌃⌥⌘Space."))
         #expect(Strings.categoryName(.files) == "Files & Cloud")
     }

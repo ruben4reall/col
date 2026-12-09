@@ -35,6 +35,22 @@ import Testing
         #expect(layout.placement(of: drive, category: .files) == .menuBar)
     }
 
+    @Test func anIconDroppedOnAnotherMakesADrawerOfTheTwo() {
+        var layout = Layout(drawers: [cloud])
+        let folder = Drawer(name: "Drive et Dropbox", mark: .symbol("folder.fill"))
+        let made = layout.merge(dropbox, onto: drive, at: .menuBar, newDrawer: folder)
+        #expect(made == folder.id)
+        #expect(layout.drawers.map(\.id) == [cloud.id, folder.id])
+        #expect(layout.placement(of: drive, category: nil) == .drawer(folder.id))
+        #expect(layout.placement(of: dropbox, category: nil) == .drawer(folder.id))
+        // On an icon already in a drawer, the dropped one joins it: no new drawer.
+        let mail = IconID(bundleID: "ch.protonmail.bridge")
+        let joined = layout.merge(mail, onto: drive, at: .drawer(folder.id), newDrawer: Drawer(name: "Unused", mark: .fallback))
+        #expect(joined == folder.id)
+        #expect(layout.drawers.count == 2)
+        #expect(layout.placement(of: mail, category: nil) == .drawer(folder.id))
+    }
+
     @Test func aPlacementInAMissingDrawerMeansTheMenuBar() {
         var layout = Layout()
         layout.assign(drive, to: .drawer(UUID()))

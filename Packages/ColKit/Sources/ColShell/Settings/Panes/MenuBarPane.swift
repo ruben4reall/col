@@ -86,7 +86,7 @@ struct MenuBarPane: View {
     @ViewBuilder private var settings: some View {
         Section {
             IconRow(symbol: "rectangle.3.group.fill", tint: .teal, title: Text("Layout and drawers", bundle: .module),
-                    detail: Text("Drag icons between the menu bar, your drawers and Hidden; name each drawer and choose its icon.", bundle: .module)) {
+                    detail: Text("Drop one icon on another to make a drawer of both, like a folder on the iPhone, or drag icons between the menu bar, your drawers and Hidden. Name each drawer and choose its icon.", bundle: .module)) {
                 Button { drawers.runner?.openSettings(.layout) } label: { Text("Arrange…", bundle: .module) }
             }
             IconRow(symbol: "paintbrush.pointed.fill", tint: .indigo, title: Text("Look, triggers and shortcuts", bundle: .module),
