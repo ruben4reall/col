@@ -2,7 +2,7 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
-## Unreleased
+## 3.3.0 (2026-12-09)
 
 - **Battery care**: a Battery page in the open island and a Battery pane in Settings. Set the charge limit of macOS
   from the island, from 80 % to 100 %, without a helper and without a password: Col uses the limit the system itself
@@ -27,6 +27,7 @@ Each release's section is what Col's update window and the GitHub release show. 
 - **Col for Zen**: an extension for Zen shows the browser's downloads in the island, with the file's name, its
   progress and the time left, then a check mark. Settings, Live Activities, Browser, Connect Zen. Downloads of private
   windows are never reported, and the extension reaches nothing of Col but its own downloads (docs/browser.md).
+- **Windows and Linux**: no change since 3.2.0; this version's news are for the Mac.
 
 ## 3.2.0 (2026-11-25)
 
