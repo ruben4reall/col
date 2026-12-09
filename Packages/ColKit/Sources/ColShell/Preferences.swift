@@ -45,9 +45,9 @@ enum Preferences {
         set { defaults.set(newValue, forKey: "playsIntro"); changed() }
     }
 
-    /// The intro's chime, with its picture.
+    /// The intro's chime, with its picture. Off unless chosen: a sound nobody asked for, each time Col opens, is noise.
     static var playsIntroSound: Bool {
-        get { bool("playsIntroSound", default: true) }
+        get { bool("playsIntroSound", default: false) }
         set { defaults.set(newValue, forKey: "playsIntroSound"); changed() }
     }
 
@@ -177,8 +177,9 @@ enum Preferences {
         set { defaults.set(newValue, forKey: "showsMediaActivity"); changed() }
     }
 
+    /// Off unless chosen: across an album the island would widen every three minutes or so.
     static var showsTrackChanges: Bool {
-        get { bool("showsTrackChanges", default: true) }
+        get { bool("showsTrackChanges", default: false) }
         set { defaults.set(newValue, forKey: "showsTrackChanges"); changed() }
     }
 
@@ -200,8 +201,10 @@ enum Preferences {
     }
 
     /// A card with the battery when headphones connect.
+    /// Off unless chosen: headphones that connect show in the closed island, and the large card stays for those who
+    /// want it.
     static var showsDeviceCard: Bool {
-        get { bool("showsDeviceCard", default: true) }
+        get { bool("showsDeviceCard", default: false) }
         set { defaults.set(newValue, forKey: "showsDeviceCard"); changed() }
     }
 

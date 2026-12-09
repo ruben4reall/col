@@ -892,6 +892,9 @@ public final class IslandController {
         // Decided before anything shows, so no activity reaches the notch ahead of the intro.
         let opensWithIntro = Self.introIsDue
         introActive = opensWithIntro
+        if opensWithIntro, UserDefaults.standard.object(forKey: "ColIntro") == nil {
+            UserDefaults.standard.set(Self.appVersion, forKey: Self.introVersionKey)
+        }
         place()
         panel.onResignKey = { [weak self] in self?.keyboardLost() }
         observers.append(NotificationCenter.default.addObserver(
@@ -1070,13 +1073,19 @@ public final class IslandController {
 
     // MARK: Intro
 
-    /// Whether Col opens with its intro: as set in Settings, General, unless `-ColIntro YES` or `NO` says otherwise.
-    /// Never when Col opens for pictures (its debug switches), nor while the screen is locked, asleep, or another
-    /// user's.
+    /// The version of Col whose intro last played: the intro greets a new install or an update, once, not every login.
+    private static let introVersionKey = "introPlayedForVersion"
+    private static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+    }
+
+    /// Whether Col opens with its intro: once per version of Col, as set in Settings, General, unless `-ColIntro YES`
+    /// or `NO` says otherwise. Never when Col opens for pictures (its debug switches), nor while the screen is locked,
+    /// asleep, or another user's.
     private static var introIsDue: Bool {
         let defaults = UserDefaults.standard
         if defaults.object(forKey: "ColIntro") != nil { return defaults.bool(forKey: "ColIntro") }
-        guard Preferences.playsIntro else { return false }
+        guard Preferences.playsIntro, defaults.string(forKey: introVersionKey) != appVersion else { return false }
         let switches = ["ColDemo", "ColDemoShelf", "ColOpen", "ColWelcome", "ColSettings", "ColPrompt", "ColNoNotch", "ColCenterX",
                         "ColWallpaper", "ColMenuBarFree", "ColDrawersDemo"]
         guard !switches.contains(where: { defaults.object(forKey: $0) != nil }) else { return false }

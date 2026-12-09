@@ -14,6 +14,10 @@ Each release's section is what Col's update window and the GitHub release show. 
 - **Nothing cut short**: in the Small island the Timer and Pomodoro switch and the prompter's Scripts button show
   their symbols when their names do not fit, and say their names on hover. The battery ring keeps its figure clear of
   the charge limit's mark.
+- **Quieter by default**: the title of each new song, the intro's chime and the large headphones card are off unless
+  you turn them on in Settings (headphones still show in the closed island). The intro plays once after an install or an
+  update, not at every login. The peek under the pointer settles with less bounce.
+- **A calmer Home page**: without the calendar, one quiet line offers it beside the clock instead of a card.
 
 ## 3.3.0 (2026-12-09)
 
