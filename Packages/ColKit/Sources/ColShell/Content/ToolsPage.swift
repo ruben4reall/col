@@ -14,12 +14,13 @@ struct ToolsPage: View {
         HStack(spacing: 10) {
             TimerCard(timer: timer, pomodoro: pomodoro)
                 .frame(maxWidth: .infinity)
+            // The three one-touch tools share one width and one face: a round icon, its name below.
             ColorCard(picker: picker)
-                .frame(width: 92)
+                .frame(width: 88)
             MirrorCard(mirror: mirror)
-                .frame(width: 92)
+                .frame(width: 88)
             AwakeCard(awake: awake)
-                .frame(width: 80)
+                .frame(width: 88)
         }
     }
 }
@@ -30,17 +31,13 @@ private struct AwakeCard: View {
 
     var body: some View {
         Button { awake.toggle() } label: {
-            VStack(spacing: 8) {
-                Image(systemName: awake.isOn ? "cup.and.saucer.fill" : "cup.and.saucer")
-                    .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(awake.isOn ? Theme.accent : Theme.secondaryText)
-                    .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: awake.isOn)
-                Text(awake.isOn ? "Awake" : "Keep awake", bundle: .module)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-            }
+            ToolFace(
+                symbol: awake.isOn ? "cup.and.saucer.fill" : "cup.and.saucer",
+                title: Text(awake.isOn ? "Awake" : "Keep awake", bundle: .module),
+                disc: awake.isOn ? Theme.accent.opacity(0.3) : Theme.raisedFill,
+                glyph: awake.isOn ? Theme.accent : .white
+            )
+            .symbolEffect(.bounce, value: awake.isOn)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
@@ -51,6 +48,32 @@ private struct AwakeCard: View {
         }
         .buttonStyle(PressableStyle())
         .animation(.spring(duration: 0.3, bounce: 0.3), value: awake.isOn)
+    }
+}
+
+/// The face of a one-touch tool: its symbol on a round disc, its name below in two lines at most.
+private struct ToolFace: View {
+    let symbol: String
+    let title: Text
+    var disc: Color = Theme.raisedFill
+    var glyph: Color = .white
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(glyph)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(disc))
+            title
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+        }
+        .padding(.horizontal, 6)
     }
 }
 
@@ -203,35 +226,41 @@ private struct ColorCard: View {
     var body: some View {
         Card {
             VStack(spacing: 8) {
+                // The same face as the other tools; once a colour is picked, the disc wears it and its code replaces
+                // the name.
                 Button { picker.pick() } label: {
-                    ZStack {
-                        Circle().fill(picker.colors.first.map(Color.init(nsColor:)) ?? Theme.raisedFill)
-                        Image(systemName: "eyedropper.halffull")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.4), radius: 2)
-                    }
-                    .frame(width: 40, height: 40)
+                    Image(systemName: "eyedropper.halffull")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.4), radius: 2)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(picker.colors.first.map(Color.init(nsColor:)) ?? Theme.raisedFill))
                 }
                 .buttonStyle(PressableStyle())
                 if let color = picker.colors.first {
                     Text(ColorPickerModel.hex(of: color))
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(picker.copied == color ? Theme.accent : .white.opacity(0.85))
+                        .foregroundStyle(picker.copied == color ? Theme.accent : .white)
                 } else {
                     Text("Pick a colour", bundle: .module)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Theme.secondaryText)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .padding(.horizontal, 6)
                 }
-                HStack(spacing: 4) {
-                    ForEach(Array(picker.colors.dropFirst().enumerated()), id: \.offset) { _, color in
-                        Button { picker.copy(color) } label: {
-                            Circle().fill(Color(nsColor: color)).frame(width: 12, height: 12)
+                if picker.colors.count > 1 {
+                    HStack(spacing: 4) {
+                        ForEach(Array(picker.colors.dropFirst().enumerated()), id: \.offset) { _, color in
+                            Button { picker.copy(color) } label: {
+                                Circle().fill(Color(nsColor: color)).frame(width: 12, height: 12)
+                            }
+                            .buttonStyle(PressableStyle())
                         }
-                        .buttonStyle(PressableStyle())
                     }
+                    .frame(height: 12)
                 }
-                .frame(height: 12)
             }
         }
     }
@@ -249,15 +278,10 @@ private struct MirrorCard: View {
                     .onDisappear { mirror.stop() }
             } else {
                 Button { mirror.start() } label: {
-                    VStack(spacing: 7) {
-                        Image(systemName: mirror.denied ? "video.slash.fill" : "person.crop.square.fill")
-                            .font(.system(size: 20, weight: .medium))
-                            .foregroundStyle(Theme.secondaryText)
-                        Text(mirror.denied ? "Camera access is off" : "Mirror", bundle: .module)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .multilineTextAlignment(.center)
-                    }
+                    ToolFace(
+                        symbol: mirror.denied ? "video.slash.fill" : "person.crop.square.fill",
+                        title: Text(mirror.denied ? "Camera access is off" : "Mirror", bundle: .module)
+                    )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                 }

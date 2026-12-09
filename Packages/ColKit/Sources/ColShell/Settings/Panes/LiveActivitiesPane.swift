@@ -27,32 +27,6 @@ struct LiveActivitiesPane: View {
     var body: some View {
         PaneScaffold(pane: .activities) {
             Section {
-                ForEach(Array(ranking.enumerated()), id: \.element) { index, source in
-                    HStack(spacing: 12) {
-                        Text(verbatim: "\(index + 1)")
-                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 16)
-                        IconTile(symbol: source.symbol, tint: source.tint)
-                        Text(source.title)
-                        Spacer(minLength: 8)
-                        HStack(spacing: 2) {
-                            Button { move(source, by: -1) } label: { Image(systemName: "chevron.up") }
-                                .disabled(index == 0)
-                                .help(Text("Move up", bundle: .module))
-                            Button { move(source, by: 1) } label: { Image(systemName: "chevron.down") }
-                                .disabled(index == ranking.count - 1)
-                                .help(Text("Move down", bundle: .module))
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                }
-            } header: {
-                Text("When several things run", bundle: .module)
-            } footer: {
-                Text("The closed island shows the highest one in this list. Volume, brightness, alerts and requests always come first.", bundle: .module)
-            }
-            Section {
                 IconToggle(symbol: "music.note", tint: .pink, title: "Music beside the camera", detail: "The cover and the bars while something plays.", isOn: $media)
                     .onChange(of: media) { Preferences.showsMediaActivity = media }
                 IconToggle(symbol: "text.badge.plus", tint: .pink, title: "Announce new tracks", detail: "The title shows for a moment when a track starts.", isOn: $tracks)
@@ -124,6 +98,33 @@ struct LiveActivitiesPane: View {
                 Text("More", bundle: .module)
             }
             BrowserSection()
+            // The order last: what shows comes first, which wins when several run is for those who want to tune it.
+            Section {
+                ForEach(Array(ranking.enumerated()), id: \.element) { index, source in
+                    HStack(spacing: 12) {
+                        Text(verbatim: "\(index + 1)")
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .frame(width: 16)
+                        IconTile(symbol: source.symbol, tint: source.tint)
+                        Text(source.title)
+                        Spacer(minLength: 8)
+                        HStack(spacing: 2) {
+                            Button { move(source, by: -1) } label: { Image(systemName: "chevron.up") }
+                                .disabled(index == 0)
+                                .help(Text("Move up", bundle: .module))
+                            Button { move(source, by: 1) } label: { Image(systemName: "chevron.down") }
+                                .disabled(index == ranking.count - 1)
+                                .help(Text("Move down", bundle: .module))
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+            } header: {
+                Text("When several things run", bundle: .module)
+            } footer: {
+                Text("The closed island shows the highest one in this list. Volume, brightness, alerts and requests always come first.", bundle: .module)
+            }
         }
     }
 

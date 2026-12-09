@@ -3,8 +3,8 @@ import SwiftUI
 
 struct GeneralPane: View {
     @State private var launchesAtLogin = LoginItem.isEnabled
-    @State private var playsIntro = Preferences.playsIntro
-    @State private var playsIntroSound = Preferences.playsIntroSound
+    /// The intro in one choice: with its chime, without sound, or never.
+    @State private var intro = Preferences.playsIntro ? (Preferences.playsIntroSound ? "chime" : "silent") : "never"
     @State private var fullScreen = Preferences.hidesInFullScreen
     @State private var display = Preferences.displayChoice
     @State private var keepsClipboard = Preferences.keepsClipboardHistory
@@ -43,12 +43,26 @@ struct GeneralPane: View {
                            detail: "Volume, alerts and requests still show.", isOn: $fullScreen)
                     .onChange(of: fullScreen) { Preferences.hidesInFullScreen = fullScreen }
                 // The intro last: it plays once after an update, where the island and full screen matter every day.
-                IconToggle(symbol: "sparkles", tint: .purple, title: "Play the intro after an update",
-                           detail: "Light runs around the notch, the island swells and sends out a few waves.", isOn: $playsIntro)
-                    .onChange(of: playsIntro) { Preferences.playsIntro = playsIntro }
-                IconToggle(symbol: "speaker.wave.2.fill", tint: .pink, title: "With its chime", isOn: $playsIntroSound)
-                    .onChange(of: playsIntroSound) { Preferences.playsIntroSound = playsIntroSound }
-                    .disabled(!playsIntro)
+                Picker(selection: $intro) {
+                    Text("With its chime", bundle: .module).tag("chime")
+                    Text("Without sound", bundle: .module).tag("silent")
+                    Text("Never", bundle: .module).tag("never")
+                } label: {
+                    HStack(spacing: 12) {
+                        IconTile(symbol: "sparkles", tint: .purple)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Intro after an update", bundle: .module)
+                            Text("Light runs around the notch, the island swells and sends out a few waves.", bundle: .module)
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .onChange(of: intro) {
+                    Preferences.playsIntro = intro != "never"
+                    Preferences.playsIntroSound = intro == "chime"
+                }
                 IconRow(symbol: "play.fill", tint: .indigo, title: Text("See the intro again", bundle: .module)) {
                     Button { IslandController.shared?.playIntro() } label: { Text("Play", bundle: .module) }
                 }
