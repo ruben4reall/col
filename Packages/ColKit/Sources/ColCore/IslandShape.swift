@@ -38,6 +38,20 @@ public struct IslandShape: Equatable, Sendable {
 
     /// Width including both ears.
     public var outerWidth: CGFloat { isFloating ? width : width + earRadius * 2 }
+
+    /// The same island `rim` points inside its outline: below and on both sides, not along the top edge it hangs from
+    /// (a floating island shrinks on all four sides). Its corners are `rim` tighter and it has no ears. The open
+    /// island's black core, with the glass showing only on the rim around it.
+    public func inset(by rim: CGFloat) -> IslandShape {
+        let rim = max(0, rim)
+        var shape = self
+        shape.width = max(0, width - rim * 2)
+        shape.height = max(0, height - rim * (isFloating ? 2 : 1))
+        shape.cornerRadius = max(0, cornerRadius - rim)
+        shape.earRadius = 0
+        if isFloating { shape.gap = gap + rim }
+        return shape
+    }
 }
 
 /// How far the compact island reaches on each side of the camera. Both sides match unless the menu bar leaves room on

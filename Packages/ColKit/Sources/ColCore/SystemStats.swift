@@ -19,16 +19,17 @@ public enum SystemMath {
         return Double(new - old) / seconds
     }
 
-    /// "1.2 MB/s", "340 KB/s", "0 KB/s": decimal units, like Activity Monitor.
-    public static func formatRate(_ bytesPerSecond: Double) -> String {
-        if bytesPerSecond >= 1_000_000 { return String(format: "%.1f MB/s", bytesPerSecond / 1_000_000) }
-        return String(format: "%.0f KB/s", bytesPerSecond / 1_000)
+    /// "1.2 MB/s", "340 kB/s", "0 kB/s": decimal units, like Activity Monitor, written as the Mac's region writes
+    /// them ("340 ko/s", "1,2 Mo/s" in French).
+    public static func formatRate(_ bytesPerSecond: Double, locale: Locale = .autoupdatingCurrent) -> String {
+        if bytesPerSecond >= 1_000_000 { return size(bytesPerSecond / 1_000_000, .megabytes, digits: 1, locale: locale) + "/s" }
+        return size(max(0, bytesPerSecond) / 1_000, .kilobytes, digits: 0, locale: locale) + "/s"
     }
 
     /// Memory in binary units, as Apple sells and reports it: 18 GB of RAM is 18 × 2³⁰ bytes.
-    public static func formatMemory(_ bytes: Double) -> String {
+    public static func formatMemory(_ bytes: Double, locale: Locale = .autoupdatingCurrent) -> String {
         let gigabytes = bytes / 1_073_741_824
-        return String(format: gigabytes >= 100 || gigabytes.rounded() == gigabytes ? "%.0f GB" : "%.1f GB", gigabytes)
+        return size(gigabytes, .gigabytes, digits: gigabytes >= 100 || gigabytes.rounded() == gigabytes ? 0 : 1, locale: locale)
     }
 
     /// The graphics processor's busy share, from the `PerformanceStatistics` an IOAccelerator publishes: "Device
@@ -42,9 +43,17 @@ public enum SystemMath {
         return nil
     }
 
-    public static func formatBytes(_ bytes: Double) -> String {
-        if bytes >= 1_000_000_000_000 { return String(format: "%.1f TB", bytes / 1_000_000_000_000) }
-        if bytes >= 1_000_000_000 { return String(format: bytes >= 100_000_000_000 ? "%.0f GB" : "%.1f GB", bytes / 1_000_000_000) }
-        return String(format: "%.0f MB", bytes / 1_000_000)
+    /// Disk space in decimal units, as Finder counts it.
+    public static func formatBytes(_ bytes: Double, locale: Locale = .autoupdatingCurrent) -> String {
+        if bytes >= 1_000_000_000_000 { return size(bytes / 1_000_000_000_000, .terabytes, digits: 1, locale: locale) }
+        if bytes >= 1_000_000_000 { return size(bytes / 1_000_000_000, .gigabytes, digits: bytes >= 100_000_000_000 ? 0 : 1, locale: locale) }
+        return size(bytes / 1_000_000, .megabytes, digits: 0, locale: locale)
+    }
+
+    /// A size with the unit and the decimal mark of `locale`: "9.5 GB", "9,5 Go", "9,5 GB".
+    static func size(_ value: Double, _ unit: UnitInformationStorage, digits: Int, locale: Locale) -> String {
+        Measurement(value: value, unit: unit).formatted(.measurement(
+            width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(digits))
+        ).locale(locale))
     }
 }

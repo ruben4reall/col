@@ -11,9 +11,10 @@ import SwiftUI
 /// island holds no view tree at all).
 ///
 /// With glass (macOS 26 and later) the backdrop is split in two: glass under the open island, and over it a black
-/// that stays solid across the camera row, where the island meets the notch, then thins toward the lower edge. The
-/// glass is Liquid Glass with its lens turned on (Liquid), a light blur of the desktop (Transparent) or Liquid Glass as
-/// macOS draws it (Tinted).
+/// that stays solid across the camera row, where the island meets the notch, then thins toward the lower edge. Inside
+/// a narrow rim the body stays black all the way down (`core`), so the glass only shows on the rim. The glass is Liquid
+/// Glass with its lens turned on (Liquid), a light blur of the desktop (Transparent) or Liquid Glass as macOS draws it
+/// (Tinted).
 final class IslandView: NSView {
     var onEvent: ((IslandEvent) -> Void)?
     let compact = CompactRenderer()
@@ -30,6 +31,9 @@ final class IslandView: NSView {
     private let fadeMask = CAShapeLayer()
     private let edge = CAShapeLayer()
     private let edgeFade = CAGradientLayer()
+    /// Under glass, the open island's body stays black but for a rim along its sides and lower edge (`glassRim`): the
+    /// content never sits over what the glass shows of the windows behind, only the rim bends and lights them.
+    private let core = CAShapeLayer()
     private var glassRequested: IslandGlass = .off
     private var glassStyle: IslandGlass = .off
     private var usesGlass: Bool { glassStyle != .off }
@@ -93,6 +97,7 @@ final class IslandView: NSView {
         edge.lineWidth = 2
         edge.mask = edgeFade
         edge.isHidden = true
+        fade.layer?.addSublayer(core)
         fade.layer?.addSublayer(edge)
 
         contentContainer.wantsLayer = true
@@ -121,6 +126,7 @@ final class IslandView: NSView {
         let canvas = NSRect(origin: .zero, size: layout.canvasSize)
         frame.size = canvas.size
         for view in [backdrop, glassHost, fade, contentContainer, compactView] { view.frame = canvas }
+        core.frame = canvas
         for mask in [contentMask, glassMask, fadeMask] { mask.frame = canvas }
         edge.frame = canvas
         edgeFade.frame = canvas
@@ -144,6 +150,7 @@ final class IslandView: NSView {
         glassMask.path = path
         fadeMask.path = path
         edge.path = path
+        core.path = corePath(for: state, wings: wings, in: layout)
         CATransaction.commit()
         glassHost.isHidden = !(usesGlass && state == .expanded)
         setIdleVisibility(state: state, wings: wings, animated: false)
@@ -201,6 +208,7 @@ final class IslandView: NSView {
         animate(glassMask, \.path, "path", to: path, toward: state)
         animate(fadeMask, \.path, "path", to: path, toward: state)
         animate(edge, \.path, "path", to: path, toward: state)
+        animate(core, \.path, "path", to: corePath(for: state, wings: wings, in: layout), toward: state)
         let opacity: Float = state == .expanded ? openShadowOpacity : 0
         let shadow = Motion.animation(toward: state)
         shadow.keyPath = "shadowOpacity"
@@ -239,6 +247,15 @@ final class IslandView: NSView {
         var flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: canvas.height)
         let shape = layout.shape(for: state, wings: wings)
         let path = IslandPath.make(shape, centerX: canvas.width / 2 + shape.offset)
+        return path.copy(using: &flip) ?? path
+    }
+
+    /// The black core under glass: the outline drawn `glassRim` points inside, morphing with it.
+    private func corePath(for state: IslandState, wings: Wings, in layout: IslandLayout) -> CGPath {
+        let canvas = layout.canvasSize
+        var flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: canvas.height)
+        let shape = layout.shape(for: state, wings: wings)
+        let path = IslandPath.make(shape.inset(by: Self.glassRim), centerX: canvas.width / 2 + shape.offset)
         return path.copy(using: &flip) ?? path
     }
 
@@ -287,6 +304,7 @@ final class IslandView: NSView {
         }
         retuneLiquid()
         backdrop.shapeLayer.fillColor = usesGlass ? NSColor.clear.cgColor : NSColor.black.cgColor
+        core.fillColor = NSColor.black.withAlphaComponent(Self.coreOpacity(for: glassStyle)).cgColor
         if targetState == .expanded { backdrop.shapeLayer.shadowOpacity = openShadowOpacity }
         fade.isHidden = !usesGlass
         edge.isHidden = glassStyle != .transparent
@@ -328,6 +346,20 @@ final class IslandView: NSView {
         CATransaction.setDisableActions(true)
         clearGlass?.frame = frame
         CATransaction.commit()
+    }
+
+    /// How wide the glass shows around the open island's black core, on its sides and along its lower edge. The
+    /// content keeps its own margin inside the core.
+    static let glassRim: CGFloat = 10
+
+    /// How black the core stays over the glass: nearly opaque, so the text and controls always sit on calm black and
+    /// the windows behind only show through as a shade. Tinted glass is frosted already, and lets a little more through.
+    static func coreOpacity(for style: IslandGlass) -> CGFloat {
+        switch style {
+        case .liquid, .transparent: 0.94
+        case .tinted: 0.9
+        case .off: 0
+        }
     }
 
     /// How much black is left at the open island's lower edge. Liquid Glass keeps a little, so white controls stay

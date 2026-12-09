@@ -7,6 +7,13 @@ Each release's section is what Col's update window and the GitHub release show. 
 - **Fixed**: activities could stay beneath the camera for good when Col read the menu bar once too early, just after
   an update or at login, or while a busy app answered late. Col now reads it again a second later, then every few
   seconds until it can, and they come back beside the camera on their own.
+- **Glass, reworked**: under Liquid, Transparent or Tinted glass the open island's body now stays black, and the glass
+  shows only on a rim along its sides and lower edge. Text and controls never sit over the windows behind any more.
+- **Written your way**: the System page writes memory, disk space and network rates with the units and the decimal mark
+  of the Mac's region (9.5 Go, 340 ko/s in French).
+- **Nothing cut short**: in the Small island the Timer and Pomodoro switch and the prompter's Scripts button show
+  their symbols when their names do not fit, and say their names on hover. The battery ring keeps its figure clear of
+  the charge limit's mark.
 
 ## 3.3.0 (2026-12-09)
 
