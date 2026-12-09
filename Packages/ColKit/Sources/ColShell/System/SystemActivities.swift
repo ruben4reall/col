@@ -7,6 +7,8 @@ import ColCore
 final class SystemActivities {
     let audio = AudioMonitor()
     let power = PowerMonitor()
+    /// The battery's last week, the charge limit and the battery's health, for the battery page.
+    let battery = BatteryCareModel.shared
     let camera = CameraMonitor()
     let keys = MediaKeyTap()
     let microphone = MicrophoneMute()
@@ -35,6 +37,7 @@ final class SystemActivities {
 
         audio.start()
         power.start()
+        battery.start(with: power.state)
         camera.start()
         // A mute Col could not undo before it stopped is undone now, whatever the setting.
         microphone.recover()
@@ -176,8 +179,23 @@ final class SystemActivities {
     // MARK: Battery
 
     private func powerChanged(_ state: PowerMonitor.State, previous: PowerMonitor.State?) {
+        battery.record(state)
         guard Preferences.showsBattery, let previous else { return }
         let percent = state.level.formatted(.percent.precision(.fractionLength(0)))
+        // The charge limit was just reached, or the Mac was plugged in already at it: the battery waits there and the
+        // adapter runs the Mac.
+        if battery.limitIsOn, let limit = battery.limit, battery.isHeld(state), state.level >= Double(limit - 1) / 100,
+           state.onAdapter != previous.onAdapter || previous.isCharging {
+            let shown = (Double(limit) / 100).formatted(.percent.precision(.fractionLength(0)))
+            post?(Activity(
+                id: "power",
+                priority: .transient,
+                compact: CompactPresentation(leading: .symbol("powerplug.fill", tint: .green), trailing: .text(shown, tint: .green)),
+                expires: Date().addingTimeInterval(3),
+                updated: Date()
+            ))
+            return
+        }
         if state.onAdapter != previous.onAdapter {
             post?(Activity(
                 id: "power",

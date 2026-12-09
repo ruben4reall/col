@@ -20,6 +20,7 @@ extension WidgetKind {
         case .pomodoro: LocalizedStringResource("Pomodoro", bundle: bundle)
         case .widgets: LocalizedStringResource("Widgets", bundle: bundle)
         case .menuBar: LocalizedStringResource("Menu Bar", bundle: bundle)
+        case .battery: LocalizedStringResource("Battery", bundle: bundle)
         }
     }
 
@@ -41,6 +42,7 @@ extension WidgetKind {
         case .pomodoro: LocalizedStringResource("Focus and breaks, and today’s sessions", bundle: bundle)
         case .widgets: LocalizedStringResource("What your scripts, devices and web addresses show", bundle: bundle)
         case .menuBar: LocalizedStringResource("The icons of your menu bar, drawer by drawer", bundle: bundle)
+        case .battery: LocalizedStringResource("Your battery’s last day, the charge limit, its health", bundle: bundle)
         }
     }
 
@@ -61,6 +63,7 @@ extension WidgetKind {
         case .pomodoro: "brain.head.profile.fill"
         case .widgets: "square.grid.2x2"
         case .menuBar: "menubar.rectangle"
+        case .battery: "battery.75percent"
         }
     }
 
@@ -81,6 +84,7 @@ extension WidgetKind {
         case .pomodoro: .red
         case .widgets: .indigo
         case .menuBar: .purple
+        case .battery: .green
         }
     }
 }
@@ -128,6 +132,7 @@ enum WidgetAvailability {
         case .lyrics: services.media.hasPlayer && services.lyrics.lyrics != nil
         case .devices: !services.glance.accessories.levels.isEmpty
         case .widgets: services.widgets.hasContent
+        case .battery: services.power.state != nil
         case .clock, .agenda, .prompter, .ai, .shelf, .clipboard, .tools, .system, .weather, .pomodoro, .menuBar: true
         }
     }
@@ -175,6 +180,8 @@ struct WidgetView: View {
             WidgetsWidget(center: services.widgets, width: width)
         case .menuBar:
             MenuBarWidget()
+        case .battery:
+            BatteryWidget(battery: services.battery, power: services.power, width: width)
         }
     }
 }

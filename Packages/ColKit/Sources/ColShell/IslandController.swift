@@ -100,7 +100,7 @@ public final class IslandController {
         self.glance = glance
         let services = IslandServices(
             media: media, lyrics: lyrics, ai: ai, agents: agents, custom: custom, navigation: navigation, power: system.power,
-            shelf: shelf, clipboard: clipboard, timer: timer, picker: picker, mirror: mirror, calendar: calendar, stats: stats,
+            battery: system.battery, shelf: shelf, clipboard: clipboard, timer: timer, picker: picker, mirror: mirror, calendar: calendar, stats: stats,
             device: device, audio: system.audio, awake: awake, glance: glance,
             openSettings: { SettingsWindow.shared.show() }, widgets: widgets
         )

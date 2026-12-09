@@ -8,20 +8,22 @@ public enum WidgetKind: String, Codable, CaseIterable, Sendable {
     case widgets
     /// The menu bar's drawers and their icons (3.2).
     case menuBar
+    /// The Mac's battery: its last day, the charge limit, its health (3.3).
+    case battery
 
     /// The widths the widget can be drawn at: half a page beside another widget, or the whole page.
     public var widths: Set<WidgetWidth> {
         switch self {
-        case .music, .lyrics, .agenda, .prompter, .ai, .weather, .devices, .pomodoro, .widgets: [.half, .full]
+        case .music, .lyrics, .agenda, .prompter, .ai, .weather, .devices, .pomodoro, .widgets, .battery: [.half, .full]
         case .clock: [.half]
         case .shelf, .clipboard, .tools, .system, .menuBar: [.full]
         }
     }
 
     /// False for a widget that has nothing to show at times (the player while nothing plays, lyrics a track has not,
-    /// devices while no accessory reports a battery, widgets while none was pushed or set up): another widget of the
-    /// same place stands in for it.
-    public var alwaysShows: Bool { self != .music && self != .lyrics && self != .devices && self != .widgets }
+    /// devices while no accessory reports a battery, widgets while none was pushed or set up, the battery on a Mac
+    /// without one): another widget of the same place stands in for it.
+    public var alwaysShows: Bool { ![.music, .lyrics, .devices, .widgets, .battery].contains(self) }
 }
 
 public enum WidgetWidth: String, Codable, Sendable {
@@ -101,6 +103,19 @@ public struct PageDeck: Codable, Equatable, Sendable {
         PageLayout(id: "tools", stacks: [WidgetStack([.tools])]),
         PageLayout(id: "system", stacks: [WidgetStack([.system])]),
     ])
+
+    /// The battery's page, second after Home on a Mac with a battery (3.3).
+    public static let batteryPage = PageLayout(id: "battery", symbol: "battery.75percent", stacks: [WidgetStack([.battery])])
+
+    /// The deck with the battery's page right after the first one, unless a page already holds the battery.
+    public func addingBatteryPage() -> PageDeck {
+        guard firstPage(holding: .battery) == nil else { return self }
+        var deck = self
+        var page = Self.batteryPage
+        while deck.pages.contains(where: { $0.id == page.id }) { page.id += "-1" }
+        deck.pages.insert(page, at: min(1, deck.pages.count))
+        return deck
+    }
 
     /// The page of the menu bar's drawers, added when the drawers are turned on.
     public static let menuBarPage = PageLayout(id: "menubar", symbol: "menubar.rectangle", stacks: [WidgetStack([.menuBar])])

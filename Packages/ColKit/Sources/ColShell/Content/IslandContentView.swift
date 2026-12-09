@@ -19,6 +19,8 @@ struct IslandServices {
     let custom: CustomActivities
     let navigation: IslandNavigation
     let power: PowerMonitor
+    /// The battery page: the last week, the charge limit, health.
+    let battery: BatteryCareModel
     let shelf: ShelfModel
     let clipboard: ClipboardMonitor
     let timer: TimerModel
@@ -39,7 +41,7 @@ struct IslandServices {
     /// too when given, for an example that must not reach the real ones.
     func with(navigation: IslandNavigation, agents: AgentCenter? = nil) -> IslandServices {
         IslandServices(
-            media: media, lyrics: lyrics, ai: ai, agents: agents ?? self.agents, custom: custom, navigation: navigation, power: power, shelf: shelf,
+            media: media, lyrics: lyrics, ai: ai, agents: agents ?? self.agents, custom: custom, navigation: navigation, power: power, battery: battery, shelf: shelf,
             clipboard: clipboard, timer: timer, picker: picker, mirror: mirror, calendar: calendar, stats: stats,
             device: device, audio: audio, awake: awake, glance: glance, openSettings: openSettings, widgets: widgets
         )
