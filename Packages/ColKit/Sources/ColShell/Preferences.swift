@@ -159,6 +159,13 @@ enum Preferences {
         }
     }
 
+    /// The battery's page was added to the deck once, on a Mac with a battery (3.3): removed by the user, it stays
+    /// removed.
+    static var batteryPageOffered: Bool {
+        get { bool("batteryPageOffered", default: false) }
+        set { defaults.set(newValue, forKey: "batteryPageOffered") }
+    }
+
     /// Keep the island out of screenshots and screen recordings.
     static var hiddenFromScreenCapture: Bool {
         get { bool("hiddenFromScreenCapture", default: false) }

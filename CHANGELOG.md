@@ -4,6 +4,14 @@ Each release's section is what Col's update window and the GitHub release show. 
 
 ## Unreleased
 
+- **Battery care**: a Battery page in the open island and a Battery pane in Settings. Set the charge limit of macOS
+  from the island, from 80 % to 100 %, without a helper and without a password: Col uses the limit the system itself
+  offers on Apple silicon, so it keeps working through sleep, restarts and updates, and it stays in step with System
+  Settings. Charge to Full Now lifts it once, for a day away from the desk. The page draws the last 24 hours of the
+  battery, what it used and what it took back, and says when the limit is reached; the pane shows the battery's
+  capacity, cycles, temperature and charger. When the Mac spends most of its days plugged in, when the battery runs
+  warm, or when the charger is too weak to keep up, Col says so. The history stays on this Mac, a week of it. The
+  charge limit needs macOS 26.4 or later on a Mac with Apple silicon.
 - **A smaller island**: a new Small size, now the default, opens the island close to the notch, a light card rather
   than a panel: it shows the same pages as Compact, drawn a little smaller, so every widget keeps its room. Compact,
   Standard and Large stay in Settings, Appearance, and a size you chose before is kept. Under the pointer the island
