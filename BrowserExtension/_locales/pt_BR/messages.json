@@ -1,0 +1,23 @@
+{
+  "extensionName": {
+    "message": "Col"
+  },
+  "extensionDescription": {
+    "message": "Seus downloads na ilha do Col, com o progresso e o tempo restante."
+  },
+  "sizeOf": {
+    "message": "$1 de $2"
+  },
+  "paused": {
+    "message": "Pausado"
+  },
+  "timeLeft": {
+    "message": "faltam $1"
+  },
+  "downloaded": {
+    "message": "Baixado"
+  },
+  "failed": {
+    "message": "Falhou"
+  }
+}

@@ -72,6 +72,13 @@ targets:
       - name: Link the islet command
         script: ln -sfh colctl "$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers/islet"
         basedOnDependencyAnalysis: false
+      # Col's extension for Zen, packed as Contents/Resources/Col.xpi, which Settings hands to Zen (docs/browser.md).
+      - name: Pack the browser extension
+        script: |
+          cd "$SRCROOT/BrowserExtension"
+          rm -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Col.xpi"
+          zip -q -r -X "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Col.xpi" manifest.json background.js _locales icons -x '*.DS_Store'
+        basedOnDependencyAnalysis: false
     # The hardened runtime blocks the camera, the microphone, calendars and the location unless the app declares them:
     # the mirror, the prompter's voice modes, the agenda and reminders, the weather where you are. Apple events select
     # the tab of Terminal or iTerm2 an agent runs in, when its session is clicked in the island.

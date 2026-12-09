@@ -1,0 +1,23 @@
+{
+  "extensionName": {
+    "message": "Col"
+  },
+  "extensionDescription": {
+    "message": "ダウンロードの進行状況と残り時間をColのアイランドに表示します。"
+  },
+  "sizeOf": {
+    "message": "$1 / $2"
+  },
+  "paused": {
+    "message": "一時停止中"
+  },
+  "timeLeft": {
+    "message": "残り$1"
+  },
+  "downloaded": {
+    "message": "ダウンロード完了"
+  },
+  "failed": {
+    "message": "失敗"
+  }
+}

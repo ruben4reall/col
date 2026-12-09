@@ -1,0 +1,23 @@
+{
+  "extensionName": {
+    "message": "Col"
+  },
+  "extensionDescription": {
+    "message": "Je downloads in het eiland van Col, met hun voortgang en de resterende tijd."
+  },
+  "sizeOf": {
+    "message": "$1 van $2"
+  },
+  "paused": {
+    "message": "Gepauzeerd"
+  },
+  "timeLeft": {
+    "message": "nog $1"
+  },
+  "downloaded": {
+    "message": "Gedownload"
+  },
+  "failed": {
+    "message": "Mislukt"
+  }
+}

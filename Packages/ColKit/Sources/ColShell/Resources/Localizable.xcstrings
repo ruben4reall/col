@@ -55890,6 +55890,518 @@
           }
         }
       }
+    },
+    "Browser": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigateur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegador"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegador"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽器"
+          }
+        }
+      }
+    },
+    "Your downloads beside the notch, with their name, progress and time left. Private windows stay out.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos téléchargements à côté de l’encoche, avec leur nom, leur progression et le temps restant. Les fenêtres privées restent à l’écart."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Downloads neben der Notch, mit Name, Fortschritt und verbleibender Zeit. Private Fenster bleiben außen vor."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je downloads naast de notch, met hun naam, voortgang en resterende tijd. Privévensters blijven erbuiten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi download accanto al notch, con nome, avanzamento e tempo rimanente. Le finestre private restano fuori."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus descargas junto a la muesca, con su nombre, su progreso y el tiempo restante. Las ventanas privadas quedan fuera."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus downloads ao lado do notch, com nome, progresso e tempo restante. Janelas privadas ficam de fora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードをノッチの横に、ファイル名、進行状況、残り時間とともに表示します。プライベートウインドウは対象外です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드를 노치 옆에 이름, 진행 상황, 남은 시간과 함께 표시합니다. 개인 정보 보호 윈도우는 제외됩니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在刘海旁显示下载内容，包括名称、进度和剩余时间。隐私窗口不会显示。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在瀏海旁顯示下載項目，包括名稱、進度和剩餘時間。私密視窗不會顯示。"
+          }
+        }
+      }
+    },
+    "Connect Zen…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter Zen…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen verbinden …"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbind Zen…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega Zen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar Zen…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar o Zen…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zenに接続…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen 연결…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 Zen…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連接 Zen⋯"
+          }
+        }
+      }
+    },
+    "Zen is not on this Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen n’est pas sur ce Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen ist nicht auf diesem Mac."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen staat niet op deze Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen non è su questo Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen no está en este Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Zen não está neste Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacにZenがありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에 Zen이 없습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 上没有 Zen。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這台 Mac 上沒有 Zen。"
+          }
+        }
+      }
+    },
+    "Col could not write the file Zen looks for.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col n’a pas pu écrire le fichier que Zen cherche."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col konnte die Datei nicht schreiben, nach der Zen sucht."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col kon het bestand waar Zen naar zoekt niet schrijven."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col non è riuscito a scrivere il file che Zen cerca."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col no ha podido escribir el archivo que busca Zen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Col não conseguiu gravar o arquivo que o Zen procura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zenが探すファイルをColが書き込めませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col이 Zen이 찾는 파일을 쓰지 못했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col 无法写入 Zen 查找的文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col 無法寫入 Zen 尋找的檔案。"
+          }
+        }
+      }
+    },
+    "Zen asks before adding the extension. Removed by mistake? Add it again:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen demande avant d’ajouter l’extension. Retirée par erreur ? Ajoutez-la à nouveau :"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen fragt, bevor die Erweiterung hinzugefügt wird. Versehentlich entfernt? Fügen Sie sie erneut hinzu:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen vraagt het voordat de extensie wordt toegevoegd. Per ongeluk verwijderd? Voeg hem opnieuw toe:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen chiede conferma prima di aggiungere l’estensione. Rimossa per errore? Aggiungila di nuovo:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen pregunta antes de añadir la extensión. ¿La quitaste por error? Vuelve a añadirla:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Zen pergunta antes de adicionar a extensão. Removeu sem querer? Adicione de novo:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zenは拡張機能を追加する前に確認します。誤って削除した場合は、もう一度追加してください："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen은 확장 프로그램을 추가하기 전에 확인합니다. 실수로 제거했나요? 다시 추가하십시오:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen 会在添加扩展前询问。误删了？重新添加："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen 會在加入延伸功能前詢問。不小心移除了？重新加入："
+          }
+        }
+      }
+    },
+    "Open the Extension in Zen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l’extension dans Zen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweiterung in Zen öffnen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open de extensie in Zen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri l’estensione in Zen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la extensión en Zen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a Extensão no Zen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zenで拡張機能を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen에서 확장 프로그램 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Zen 中打开扩展"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Zen 中打開延伸功能"
+          }
+        }
+      }
+    },
+    "Zen adds extensions from outside its catalogue once you allow it: in about:config, set xpinstall.signatures.required to false.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen ajoute les extensions hors de son catalogue une fois que vous l’autorisez : dans about:config, réglez xpinstall.signatures.required sur false."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen fügt Erweiterungen außerhalb seines Katalogs hinzu, sobald Sie es erlauben: Setzen Sie in about:config xpinstall.signatures.required auf false."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen voegt extensies van buiten zijn catalogus toe zodra je dat toestaat: zet in about:config xpinstall.signatures.required op false."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen aggiunge estensioni esterne al suo catalogo quando lo consenti: in about:config, imposta xpinstall.signatures.required su false."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zen añade extensiones de fuera de su catálogo cuando lo permites: en about:config, ajusta xpinstall.signatures.required a false."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Zen adiciona extensões de fora do catálogo dele quando você permite: em about:config, defina xpinstall.signatures.required como false."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zenでカタログ外の拡張機能を追加するには、about:configでxpinstall.signatures.requiredをfalseに設定します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카탈로그 외부의 확장 프로그램을 Zen에 추가하려면 about:config에서 xpinstall.signatures.required를 false로 설정하십시오."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许后，Zen 才会添加其目录以外的扩展：在 about:config 中将 xpinstall.signatures.required 设为 false。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許後，Zen 才會加入其目錄以外的延伸功能：在 about:config 中將 xpinstall.signatures.required 設為 false。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

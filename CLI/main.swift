@@ -458,6 +458,8 @@ func isConnected(_ agent: Agent) -> Bool {
 // MARK: Commands
 
 let arguments = CommandLine.arguments.dropFirst()
+// Zen or Firefox starting this command for Col's extension (docs/browser.md).
+if BrowserHost.isStartedByBrowser(arguments) { BrowserHost.run() }
 guard let command = arguments.first else {
     print(usage)
     exit(0)

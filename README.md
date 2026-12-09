@@ -216,7 +216,8 @@ colctl done build
 The command, the local API over a Unix socket that only your account can open, `col://` links and extensions are
 described in [docs/api.md](docs/api.md) and [docs/extensions.md](docs/extensions.md). Widgets have
 [their own format](docs/widgets.md), and [Col Connect](docs/connect.md) opens the same routes to your phone (a
-Shortcut), Home Assistant or any device of your network.
+Shortcut), Home Assistant or any device of your network. [Col for Zen](docs/browser.md) brings the browser's downloads
+into the island, with their name and progress.
 
 ```sh
 colctl widget set temp --title "Living room" --value 21.5 --unit °C --symbol thermometer.medium --tint orange

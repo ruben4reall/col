@@ -151,7 +151,10 @@ public final class IslandController {
         }
         api = ControlAPI(
             custom: custom, agents: agents, widgets: widgets,
-            post: { [weak self] activity in self?.post(activity) },
+            post: { [weak self] activity in
+                self?.post(activity)
+                self?.stepAsideForBrowser(activity.id)
+            },
             remove: { [weak self] id in self?.removeActivity(id) }
         )
         connectWidgets()
@@ -589,6 +592,9 @@ public final class IslandController {
 
     private func downloadEvent(_ event: DownloadTracker.Event) {
         let now = Date()
+        // Zen tells the same download itself, with its name and progress.
+        if case .started(let name) = event, browserReports(name) { return }
+        if case .finished(let name) = event, browserReports(name) { return }
         switch event {
         case .started(let name):
             post(Activity(id: "download." + name, priority: .standard,
@@ -600,6 +606,18 @@ public final class IslandController {
         case .cancelled(let name):
             removeActivity("download." + name)
         }
+    }
+
+    /// A download the browser extension reports by name (BrowserBridge): the Downloads folder's own sighting of the same
+    /// file steps aside, so it never shows twice.
+    private func browserReports(_ name: String) -> Bool {
+        custom.entries.contains { $0.request.id.hasPrefix(BrowserBridge.downloadPrefix) && $0.request.title == name }
+    }
+
+    private func stepAsideForBrowser(_ boardID: String) {
+        guard boardID.hasPrefix("api." + BrowserBridge.downloadPrefix),
+              let name = custom.entries.first(where: { $0.request.boardID == boardID })?.request.title else { return }
+        removeActivity("download." + name)
     }
 
     /// Measures the menu bar around the notch: the app's menus each time the frontmost app changes, the status items
@@ -875,6 +893,7 @@ public final class IslandController {
         hotKey = HotKey { [weak self] in self?.toggleFromShortcut() }
         if Preferences.hotKeyEnabled { hotKey?.register() }
         if Preferences.watchesDownloads { downloads.start() }
+        BrowserBridge.refreshIfConnected()
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
             observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in

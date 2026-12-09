@@ -1,0 +1,30 @@
+{
+  "extensionName": {
+    "message": "Col",
+    "description": "The extension's name."
+  },
+  "extensionDescription": {
+    "message": "Your downloads in Col’s island, with their progress and the time left.",
+    "description": "What the extension does, in the browser's list of extensions."
+  },
+  "sizeOf": {
+    "message": "$1 of $2",
+    "description": "Bytes received so far, then the file's size: 12 MB of 80 MB."
+  },
+  "paused": {
+    "message": "Paused",
+    "description": "A download paused in the browser."
+  },
+  "timeLeft": {
+    "message": "$1 left",
+    "description": "The time a download still needs: 2 min left."
+  },
+  "downloaded": {
+    "message": "Downloaded",
+    "description": "A download that finished."
+  },
+  "failed": {
+    "message": "Failed",
+    "description": "A download that stopped on an error."
+  }
+}

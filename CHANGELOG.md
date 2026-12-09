@@ -24,6 +24,9 @@ Each release's section is what Col's update window and the GitHub release show. 
   the lid's real angle. Turn it on in Settings, Pli (macOS 26 or later); Pli's own settings, for the look of the glass,
   its motion and its shortcuts, open from there. The Pli app stays available on its own: while it is open, Col leaves
   the fold to it. Nothing of Pli runs while the option is off.
+- **Col for Zen**: an extension for Zen shows the browser's downloads in the island, with the file's name, its
+  progress and the time left, then a check mark. Settings, Live Activities, Browser, Connect Zen. Downloads of private
+  windows are never reported, and the extension reaches nothing of Col but its own downloads (docs/browser.md).
 
 ## 3.2.0 (2026-11-25)
 

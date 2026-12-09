@@ -5,15 +5,17 @@ import Testing
 
 /// `colctl`, built from CLI/main.swift for these tests, or nil when it does not build.
 private let hookTool: URL? = {
-    let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("../../../../CLI/main.swift").standardizedFileURL
+    let folderOfSources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .appendingPathComponent("../../../../CLI").standardizedFileURL
+    let sources = ((try? FileManager.default.contentsOfDirectory(atPath: folderOfSources.path)) ?? [])
+        .filter { $0.hasSuffix(".swift") }.sorted().map { folderOfSources.appendingPathComponent($0).path }
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent("col-colctl-hook-tests")
     try? FileManager.default.removeItem(at: folder)
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let tool = folder.appendingPathComponent("colctl")
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
-    process.arguments = ["swiftc", "-swift-version", "6", "-module-name", "ColCommand", source.path, "-o", tool.path]
+    process.arguments = ["swiftc", "-swift-version", "6", "-module-name", "ColCommand"] + sources + ["-o", tool.path]
     process.standardOutput = FileHandle.nullDevice
     process.standardError = FileHandle.nullDevice
     guard (try? process.run()) != nil else { return nil }
