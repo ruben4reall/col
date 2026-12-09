@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NameChange.migrateIfNeeded()
         LoginItem.reclaimIfNeeded()
+        ClockSaver.refreshIfInstalled()
         MenuBarOption.moveToApplications = { ApplicationsFolder.moveNow(sharedFolderOnly: true) }
         AppMenu.install()
         let updater = SparkleUpdater()

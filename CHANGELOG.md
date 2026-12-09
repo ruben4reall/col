@@ -2,6 +2,13 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **Col Clock, a screen saver**: the time, large and quiet on black, with the date above it the way the lock screen
+  sets it, in the Mac's own language and 12 or 24 hour style. The minute changes with a slow fade, and the clock moves
+  a few points every minute so the screen never keeps it. Install it from Settings, General, then pick it where you
+  choose your screen saver; Col keeps it up to date with each new version.
+
 ## 3.2.0 (2026-11-25)
 
 - **An intro when Col opens**: as it starts, at login or after an update, a line of light runs around the notch, the
