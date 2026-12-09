@@ -90,6 +90,9 @@ struct GeneralPane: View {
             } header: {
                 Text("Privacy", bundle: .module)
             }
+            if ClockSaver.isAvailable {
+                ClockSaverSection()
+            }
             if let checker = Updates.checker {
                 Section {
                     if let pending = checker.pendingUpdateVersion {
@@ -177,5 +180,42 @@ private struct HiddenAppsSection: View {
             return NSImage(systemSymbolName: "app.dashed", accessibilityDescription: nil) ?? NSImage()
         }
         return NSWorkspace.shared.icon(forFile: url.path)
+    }
+}
+
+/// Col's clock as the Mac's screen saver: installed into the user's Screen Savers, then chosen in System Settings.
+private struct ClockSaverSection: View {
+    @State private var installed = ClockSaver.isInstalled
+    @State private var failed = false
+
+    var body: some View {
+        Section {
+            IconRow(symbol: "clock.fill", tint: .indigo, title: Text("Col Clock", bundle: .module),
+                    detail: Text("The time, large and quiet on black, with the date above it. It moves a little every minute so the screen never keeps it.", bundle: .module)) {
+                if installed {
+                    Button { ClockSaver.openSettings() } label: { Text("Choose in System Settings…", bundle: .module) }
+                } else {
+                    Button {
+                        failed = !ClockSaver.install()
+                        installed = ClockSaver.isInstalled
+                        if installed { ClockSaver.openSettings() }
+                    } label: { Text("Install…", bundle: .module) }
+                }
+            }
+            if installed {
+                Button(role: .destructive) {
+                    ClockSaver.remove()
+                    installed = ClockSaver.isInstalled
+                } label: { Text("Remove Col Clock", bundle: .module) }
+            }
+        } header: {
+            Text("Screen Saver", bundle: .module)
+        } footer: {
+            if failed {
+                Text("Col could not copy the screen saver into your Library.", bundle: .module)
+            } else {
+                Text("Col keeps it up to date with each new version. Pick it in System Settings, where you choose your screen saver.", bundle: .module)
+            }
+        }
     }
 }

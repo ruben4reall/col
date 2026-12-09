@@ -16,6 +16,10 @@ Each release's section is what Col's update window and the GitHub release show. 
   than a panel: it shows the same pages as Compact, drawn a little smaller, so every widget keeps its room. Compact,
   Standard and Large stay in Settings, Appearance, and a size you chose before is kept. Under the pointer the island
   now swells less and with a little more bounce, a nudge rather than a step towards opening.
+- **Col Clock, a screen saver**: the time, large and quiet on black, with the date above it the way the lock screen
+  sets it, in the Mac's own language and 12 or 24 hour style. The minute changes with a slow fade, and the clock moves
+  a few points every minute so the screen never keeps it. Install it from Settings, General, then pick it where you
+  choose your screen saver; Col keeps it up to date with each new version.
 
 ## 3.2.0 (2026-11-25)
 
