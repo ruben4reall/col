@@ -10,6 +10,9 @@ packages:
   # The menu bar option's drawers, from Tiroir. ColShell links them; listed here so Xcode shows the package.
   TiroirKit:
     path: Packages/TiroirKit
+  # Pli's fold of the desktop, one of Col's options. ColShell links it; listed here so Xcode shows the package.
+  PliKit:
+    path: Packages/PliKit
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.0
@@ -46,6 +49,13 @@ targets:
         copy:
           destination: wrapper
           subpath: Contents/Helpers
+      # Col's clock screen saver, installed from Settings into ~/Library/Screen Savers.
+      - target: ColClock
+        link: false
+        embed: true
+        codeSign: true
+        copy:
+          destination: resources
       # Loaded by /usr/bin/perl at run time, never linked. It ships in Contents/Frameworks, where signing and
       # notarization expect code to live.
       - target: ColMediaBridge
@@ -154,6 +164,28 @@ targets:
         OTHER_LDFLAGS: -framework Foundation
         SKIP_INSTALL: YES
         DYLIB_INSTALL_NAME_BASE: "@rpath"
+  # The clock screen saver. Loaded by the system's screen saver host, never by Col.
+  ColClock:
+    type: bundle
+    platform: macOS
+    sources:
+      - path: Saver
+    info:
+      path: Saver/Info.plist
+      properties:
+        CFBundleName: Col Clock
+        CFBundleDisplayName: Col Clock
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSPrincipalClass: ColClockView
+        NSHumanReadableCopyright: "Ruben Catalao. MIT License."
+    settings:
+      base:
+        PRODUCT_NAME: Col Clock
+        PRODUCT_MODULE_NAME: ColClock
+        PRODUCT_BUNDLE_IDENTIFIER: ch.rubencatalao.islet.clock
+        WRAPPER_EXTENSION: saver
+        SKIP_INSTALL: YES
   # The command line tool. Not `col`: macOS has its own `col` command in /usr/bin.
   ColCommand:
     type: tool

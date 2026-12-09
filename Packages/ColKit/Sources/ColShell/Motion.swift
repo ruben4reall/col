@@ -15,7 +15,7 @@ enum Motion {
         let factor = Preferences.motionStyle.factor
         let spring = switch state {
         case .expanded: CASpringAnimation(perceptualDuration: 0.5 * factor, bounce: 0.22)
-        case .peek: CASpringAnimation(perceptualDuration: 0.35 * factor, bounce: 0.3)
+        case .peek: CASpringAnimation(perceptualDuration: 0.35 * factor, bounce: 0.4)
         case .collapsed: CASpringAnimation(perceptualDuration: 0.38 * factor, bounce: 0)
         }
         spring.duration = spring.settlingDuration

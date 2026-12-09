@@ -100,7 +100,7 @@ public final class IslandController {
         self.glance = glance
         let services = IslandServices(
             media: media, lyrics: lyrics, ai: ai, agents: agents, custom: custom, navigation: navigation, power: system.power,
-            shelf: shelf, clipboard: clipboard, timer: timer, picker: picker, mirror: mirror, calendar: calendar, stats: stats,
+            battery: system.battery, shelf: shelf, clipboard: clipboard, timer: timer, picker: picker, mirror: mirror, calendar: calendar, stats: stats,
             device: device, audio: system.audio, awake: awake, glance: glance,
             openSettings: { SettingsWindow.shared.show() }, widgets: widgets
         )
@@ -944,6 +944,7 @@ public final class IslandController {
         retireSouffleur()
         followMenuBarAgent()
         startMenuBarDrawers()
+        PliFold.shared.start()
         // `-ColDemo headphones` (or `max`) plays the headphones card with sample levels, without touching Bluetooth.
         if let demo = UserDefaults.standard.string(forKey: "ColDemo"), demo == "headphones" || demo == "max" {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
@@ -1101,6 +1102,7 @@ public final class IslandController {
     public func stop() {
         // Every icon back in the menu bar before anything else goes.
         MenuBarDrawers.shared.stop()
+        PliFold.shared.stop()
         // A microphone Col muted is not left muted with nothing to show it.
         system.microphone.restoreAll()
         PrompterCenter.shared.willTerminate()

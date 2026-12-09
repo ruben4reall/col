@@ -4,6 +4,26 @@ Each release's section is what Col's update window and the GitHub release show. 
 
 ## Unreleased
 
+- **Battery care**: a Battery page in the open island and a Battery pane in Settings. Set the charge limit of macOS
+  from the island, from 80 % to 100 %, without a helper and without a password: Col uses the limit the system itself
+  offers on Apple silicon, so it keeps working through sleep, restarts and updates, and it stays in step with System
+  Settings. Charge to Full Now lifts it once, for a day away from the desk. The page draws the last 24 hours of the
+  battery, what it used and what it took back, and says when the limit is reached; the pane shows the battery's
+  capacity, cycles, temperature and charger. When the Mac spends most of its days plugged in, when the battery runs
+  warm, or when the charger is too weak to keep up, Col says so. The history stays on this Mac, a week of it. The
+  charge limit needs macOS 26.4 or later on a Mac with Apple silicon.
+- **A smaller island**: a new Small size, now the default, opens the island close to the notch, a light card rather
+  than a panel: it shows the same pages as Compact, drawn a little smaller, so every widget keeps its room. Compact,
+  Standard and Large stay in Settings, Appearance, and a size you chose before is kept. Under the pointer the island
+  now swells less and with a little more bounce, a nudge rather than a step towards opening.
+- **Col Clock, a screen saver**: the time, large and quiet on black, with the date above it the way the lock screen
+  sets it, in the Mac's own language and 12 or 24 hour style. The minute changes with a slow fade, and the clock moves
+  a few points every minute so the screen never keeps it. Install it from Settings, General, then pick it where you
+  choose your screen saver; Col keeps it up to date with each new version.
+- **Pli, inside Col**: as you close the lid, your desktop turns to a sheet of glass that folds on the hinge, following
+  the lid's real angle. Turn it on in Settings, Pli (macOS 26 or later); Pli's own settings, for the look of the glass,
+  its motion and its shortcuts, open from there. The Pli app stays available on its own: while it is open, Col leaves
+  the fold to it. Nothing of Pli runs while the option is off.
 - **Col for Zen**: an extension for Zen shows the browser's downloads in the island, with the file's name, its
   progress and the time left, then a check mark. Settings, Live Activities, Browser, Connect Zen. Downloads of private
   windows are never reported, and the extension reaches nothing of Col but its own downloads (docs/browser.md).

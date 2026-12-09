@@ -100,7 +100,7 @@ import Testing
     }
 
     @Test func aPlanKeepsItsButtonsInSightInEverySize() {
-        func page(_ size: IslandSize) -> CGFloat { size.open.content - Theme.inset.top - Theme.inset.bottom }
+        func page(_ size: IslandSize) -> CGFloat { (size.open.content - Theme.inset.top - Theme.inset.bottom) / size.contentScale }
         for size in IslandSize.allCases {
             #expect(PermissionCardLayout.planBottom <= page(size))
         }

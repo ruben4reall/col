@@ -13,6 +13,8 @@ let package = Package(
     dependencies: [
         // The menu bar option's drawers, from Tiroir (macOS 26 and later; nothing of them runs while the option is off).
         .package(path: "../TiroirKit"),
+        // Pli's fold of the desktop as the lid closes (on from macOS 26 only; nothing of it runs while it is off).
+        .package(path: "../PliKit"),
     ],
     targets: [
         // Geometry and interaction rules, free of AppKit so they run under `swift test`.
@@ -26,6 +28,8 @@ let package = Package(
             .product(name: "TiroirUI", package: "TiroirKit"),
             .product(name: "TiroirSystem", package: "TiroirKit"),
             .product(name: "TiroirCore", package: "TiroirKit"),
+            .product(name: "PliApp", package: "PliKit"),
+            .product(name: "PliUI", package: "PliKit"),
         ], resources: [.process("Resources")]),
         .testTarget(name: "ColCoreTests", dependencies: ["ColCore"]),
         .testTarget(name: "ColShellTests", dependencies: ["ColCore", "ColShell", .product(name: "TiroirCore", package: "TiroirKit")]),

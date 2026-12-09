@@ -103,7 +103,7 @@ enum Preferences {
     // MARK: Island
 
     static var islandSize: IslandSize {
-        get { IslandSize(rawValue: defaults.string(forKey: "islandSize") ?? "") ?? .standard }
+        get { IslandSize(rawValue: defaults.string(forKey: "islandSize") ?? "") ?? .small }
         set { defaults.set(newValue.rawValue, forKey: "islandSize"); changed() }
     }
 
@@ -157,6 +157,13 @@ enum Preferences {
             defaults.set(try? JSONEncoder().encode(newValue.validated()), forKey: "pageDeck")
             changed()
         }
+    }
+
+    /// The battery's page was added to the deck once, on a Mac with a battery (3.3): removed by the user, it stays
+    /// removed.
+    static var batteryPageOffered: Bool {
+        get { bool("batteryPageOffered", default: false) }
+        set { defaults.set(newValue, forKey: "batteryPageOffered") }
     }
 
     /// Keep the island out of screenshots and screen recordings.
