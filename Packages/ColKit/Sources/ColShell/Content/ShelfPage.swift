@@ -66,10 +66,15 @@ private struct DropHint: View {
                 .foregroundStyle(Theme.secondaryText)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(isTargeted ? Theme.accent : Color.white.opacity(0.14), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-        )
+        // At rest, the hint alone, like the other empty pages; the dashed outline shows only while files hover over it.
+        .background {
+            if isTargeted {
+                RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                    .fill(Theme.accent.opacity(0.08))
+                    .strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    .transition(.opacity)
+            }
+        }
         .animation(.easeOut(duration: 0.2), value: isTargeted)
     }
 }

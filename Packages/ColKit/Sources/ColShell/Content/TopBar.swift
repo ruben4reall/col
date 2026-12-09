@@ -14,14 +14,17 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Icons while they fit beside the camera; with more pages, dots, as the iPhone shows its pages.
+            // Icons while they fit beside the camera; with more pages, the page on show by its name, which opens the
+            // list of pages; in the narrowest island, its symbol alone.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
                     ForEach(navigation.tabs) { page in
                         tab(.page(page.id), symbol: page.tabSymbol, title: page.title)
                     }
                 }
-                PageDots(navigation: navigation)
+                PageMenu(navigation: navigation, showsName: true, showsChevron: true)
+                PageMenu(navigation: navigation, showsName: true, showsChevron: false)
+                PageMenu(navigation: navigation, showsName: false, showsChevron: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -95,27 +98,52 @@ private struct BatteryBadge: View {
     }
 }
 
-/// The pages as dots, when their icons no longer fit beside the camera: the current one is a longer bar.
-private struct PageDots: View {
+/// When the tabs no longer fit beside the camera: the page on show, by its symbol and name, opening the list of pages,
+/// as an app's title opens its views on iPhone. Swiping still moves from page to page.
+private struct PageMenu: View {
     let navigation: IslandNavigation
+    let showsName: Bool
+    /// The small arrow that says a list opens; left out first when the name would not fit with it.
+    let showsChevron: Bool
+    @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: 5) {
+        let current = navigation.currentPage
+        Menu {
             ForEach(navigation.tabs) { page in
-                let selected = navigation.route == .page(page.id)
                 Button { navigation.show(.page(page.id)) } label: {
-                    Capsule()
-                        .fill(.white.opacity(selected ? 0.95 : 0.3))
-                        .frame(width: selected ? 16 : 6, height: 6)
-                        .frame(height: 22)
-                        .contentShape(Rectangle())
+                    Label(page.title, systemImage: navigation.route == .page(page.id) ? "checkmark" : page.tabSymbol)
                 }
-                .buttonStyle(PressableStyle())
-                .help(Text(verbatim: page.title))
             }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: current?.tabSymbol ?? IslandRoute.live.symbol)
+                    .font(.system(size: 11, weight: .semibold))
+                if showsName {
+                    Text(verbatim: current?.title ?? String(localized: "Live", bundle: .module))
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .lineLimit(1)
+                }
+                if showsChevron {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 7.5, weight: .bold))
+                        .foregroundStyle(Theme.tertiaryText)
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8)
+            .frame(height: 22)
+            .background(Capsule().fill(hovering ? Theme.raisedFill : Theme.fill))
+            .contentShape(Capsule())
+            .fixedSize()
         }
-        .padding(.horizontal, 6)
-        .animation(.spring(duration: 0.35, bounce: 0.25), value: navigation.route)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.15), value: hovering)
+        .help(Text("Pages", bundle: .module))
     }
 }
 
@@ -135,7 +163,7 @@ private struct TabButton: View {
                 Image(systemName: symbol)
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(selected ? .white : (hovering ? Theme.secondaryText : Theme.tertiaryText))
-                    // Six tabs fit beside the camera of a standard island; more become dots.
+                    // Six tabs fit beside the camera of a standard island; with more, the page menu takes their place.
                     .frame(width: 21, height: 22)
                     .background {
                         if selected {

@@ -16,12 +16,15 @@ struct ClipboardPage: View {
                 Text("Nothing copied yet", bundle: .module)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
-                Text("Your recent copies land here. They stay in memory; only the ones you pin are saved.", bundle: .module)
+                // One line; how the copies are kept is there on hover.
+                Text("Your recent copies land here.", bundle: .module)
                     .font(.system(size: 11.5))
                     .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .help(Text("Your recent copies land here. They stay in memory; only the ones you pin are saved.", bundle: .module))
         } else if Preferences.searchesClipboard {
             let matches = clipboard.history.matching(clipboard.query)
             VStack(spacing: 6) {

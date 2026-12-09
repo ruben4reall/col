@@ -18,6 +18,12 @@ Each release's section is what Col's update window and the GitHub release show. 
   you turn them on in Settings (headphones still show in the closed island). The intro plays once after an install or an
   update, not at every login. The peek under the pointer settles with less bounce.
 - **A calmer Home page**: without the calendar, one quiet line offers it beside the clock instead of a card.
+- **Find your way**: when the pages no longer fit as tabs beside the camera, the island shows the page you are on by
+  its name, and a click lists them all, instead of a row of dots. The Tools page's colour picker, mirror and keep-awake
+  share one face, a round icon and its name. The Shelf shows its dashed outline only while files hover over it, and the
+  Clipboard's empty page says it in one line.
+- **Settings, simpler**: in General, the intro is one choice (with its chime, without sound, never), below where the
+  island shows. In Live Activities, what shows comes first and the order when several run comes last.
 
 ## 3.3.0 (2026-12-09)
 
