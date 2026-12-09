@@ -63,6 +63,12 @@ struct AccessoryBatteryTests {
 }
 
 struct WingBudgetTests {
+    @Test func anUnreadableMenuBarIsReadAgainSoonThenEveryQuarterMinute() {
+        let delays = (0..<7).map { WingBudget.retryDelay(afterAttempt: $0) }
+        #expect(delays == [1, 2, 4, 8, 15, 15, 15])
+        #expect(WingBudget.retryDelay(afterAttempt: -1) == 1)
+    }
+
     @Test func measuresFreeSpaceOnEachSide() {
         #expect(WingBudget.free(notchEdge: 662, nearestItem: 600, leftSide: true) == CGFloat(54))
         #expect(WingBudget.free(notchEdge: 850, nearestItem: 1000, leftSide: false) == CGFloat(142))

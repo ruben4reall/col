@@ -2,6 +2,12 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **Fixed**: activities could stay beneath the camera for good when Col read the menu bar once too early, just after
+  an update or at login, or while a busy app answered late. Col now reads it again a second later, then every few
+  seconds until it can, and they come back beside the camera on their own.
+
 ## 3.3.0 (2026-12-09)
 
 - **Battery care**: a Battery page in the open island and a Battery pane in Settings. Set the charge limit of macOS
