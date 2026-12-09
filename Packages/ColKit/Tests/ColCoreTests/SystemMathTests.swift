@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import ColCore
 
@@ -16,12 +17,21 @@ struct SystemMathTests {
     }
 
     @Test func formats() {
-        #expect(SystemMath.formatRate(1_250_000) == "1.2 MB/s" || SystemMath.formatRate(1_250_000) == "1.3 MB/s")
-        #expect(SystemMath.formatRate(340_000) == "340 KB/s")
-        #expect(SystemMath.formatBytes(18_000_000_000) == "18.0 GB")
-        #expect(SystemMath.formatBytes(312_000_000_000) == "312 GB")
-        #expect(SystemMath.formatBytes(2_500_000_000_000) == "2.5 TB")
-        #expect(SystemMath.formatMemory(18 * 1_073_741_824) == "18 GB")
-        #expect(SystemMath.formatMemory(15.24 * 1_073_741_824) == "15.2 GB")
+        let us = Locale(identifier: "en_US")
+        #expect(SystemMath.formatRate(1_250_000, locale: us) == "1.2 MB/s" || SystemMath.formatRate(1_250_000, locale: us) == "1.3 MB/s")
+        #expect(SystemMath.formatRate(340_000, locale: us) == "340 kB/s")
+        #expect(SystemMath.formatBytes(18_000_000_000, locale: us) == "18.0 GB")
+        #expect(SystemMath.formatBytes(312_000_000_000, locale: us) == "312 GB")
+        #expect(SystemMath.formatBytes(2_500_000_000_000, locale: us) == "2.5 TB")
+        #expect(SystemMath.formatMemory(18 * 1_073_741_824, locale: us) == "18 GB")
+        #expect(SystemMath.formatMemory(15.24 * 1_073_741_824, locale: us) == "15.2 GB")
+        let france = Locale(identifier: "fr_FR")
+        // French sets a no-break space between the figure and its unit.
+        let plain = { (text: String) in text.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{A0}", with: " ") }
+        #expect(plain(SystemMath.formatRate(340_000, locale: france)) == "340 ko/s")
+        #expect(plain(SystemMath.formatRate(0, locale: france)) == "0 ko/s")
+        #expect(plain(SystemMath.formatMemory(15.24 * 1_073_741_824, locale: france)) == "15,2 Go")
+        #expect(plain(SystemMath.formatBytes(388_000_000_000, locale: france)) == "388 Go")
+        #expect(plain(SystemMath.formatBytes(2_500_000_000_000, locale: Locale(identifier: "de_DE"))) == "2,5 TB")
     }
 }

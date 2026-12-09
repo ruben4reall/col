@@ -134,30 +134,49 @@ private struct TimerCard: View {
 extension TimerCard {
     /// Timer and Pomodoro, side by side at the top of the card: the one on show is bright. Pomodoro only while it is
     /// on in the settings.
+    /// Their names while both fit; in a narrow card (the Small island), their symbols, rather than words cut short.
     @ViewBuilder var faces: some View {
-        HStack(spacing: 10) {
+        Group {
             if Preferences.showsPomodoro {
-                faceButton("timer", title: Text("Timer", bundle: .module))
-                faceButton("pomodoro", title: Text("Pomodoro", bundle: .module))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        faceButton("timer", symbol: nil, title: Text("Timer", bundle: .module))
+                        faceButton("pomodoro", symbol: nil, title: Text("Pomodoro", bundle: .module))
+                    }
+                    HStack(spacing: 14) {
+                        faceButton("timer", symbol: "timer", title: Text("Timer", bundle: .module))
+                        faceButton("pomodoro", symbol: "brain.head.profile.fill", title: Text("Pomodoro", bundle: .module))
+                    }
+                }
             } else {
-                Label { Text("Timer", bundle: .module) } icon: { Image(systemName: "timer") }
-                    .foregroundStyle(Theme.secondaryText)
+                ViewThatFits(in: .horizontal) {
+                    Label { Text("Timer", bundle: .module) } icon: { Image(systemName: "timer") }
+                    Image(systemName: "timer")
+                }
+                .foregroundStyle(Theme.secondaryText)
             }
         }
         .font(.system(size: 11, weight: .semibold))
     }
 
-    private func faceButton(_ id: String, title: Text) -> some View {
+    private func faceButton(_ id: String, symbol: String?, title: Text) -> some View {
         let selected = (id == "pomodoro") == showsPomodoro
         return Button {
             withAnimation(.easeOut(duration: 0.2)) { face = id }
         } label: {
-            title
-                .foregroundStyle(selected ? Color.white : Theme.tertiaryText)
-                .contentShape(Rectangle())
+            Group {
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
+                } else {
+                    title.fixedSize()
+                }
+            }
+            .foregroundStyle(selected ? Color.white : Theme.tertiaryText)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .lineLimit(1)
+        .help(title)
+        .accessibilityLabel(title)
     }
 }
 

@@ -25,6 +25,28 @@ struct IslandGeometryTests {
         #expect(segments(.peek) == segments(.expanded))
     }
 
+    @Test func theGlassRimLeavesACoreInsideTheOutline() {
+        let open = IslandShape(width: 400, height: 180, earRadius: 10, cornerRadius: 34)
+        let core = open.inset(by: 10)
+        #expect(core.width == 380)
+        #expect(core.height == 170)
+        #expect(core.cornerRadius == 24)
+        #expect(core.earRadius == 0)
+        #expect(core.gap == 0)
+        let floating = IslandShape(width: 400, height: 180, earRadius: 0, cornerRadius: 34, gap: 6)
+        let floatingCore = floating.inset(by: 10)
+        #expect(floatingCore.height == 160)
+        #expect(floatingCore.gap == 16)
+        #expect(IslandShape(width: 12, height: 6, earRadius: 0, cornerRadius: 4).inset(by: 10).width == 0)
+        // The core morphs with the island: the same segments as the outline it sits in.
+        let segments = { (path: CGPath) -> [CGPathElementType] in
+            var types: [CGPathElementType] = []
+            path.applyWithBlock { types.append($0.pointee.type) }
+            return types
+        }
+        #expect(segments(IslandPath.make(core, centerX: 300)) == segments(IslandPath.make(open, centerX: 300)))
+    }
+
     @Test func extremeRadiiStayInsideTheBody() {
         let tiny = IslandShape(width: 20, height: 10, earRadius: 40, cornerRadius: 90)
         let box = IslandPath.make(tiny, centerX: 0).boundingBoxOfPath

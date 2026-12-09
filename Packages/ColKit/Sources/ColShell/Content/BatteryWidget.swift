@@ -122,16 +122,22 @@ private struct LevelCard: View {
                 .rotationEffect(.degrees(-90))
             // The limit, as a small notch on the ring.
             if battery.limitIsOn, let limit = battery.limit {
+                // A cut in the ring, in the card's own dark, no taller than the ring is thick: a mark of the ring's,
+                // never read as a sign beside the figure.
                 Capsule()
-                    .fill(Color.white.opacity(0.9))
-                    .frame(width: 2, height: 9)
+                    .fill(Color.black.opacity(0.85))
+                    .frame(width: 2.5, height: 7)
                     .offset(y: -20.5)
                     .rotationEffect(.degrees(Double(limit) / 100 * 360))
             }
             VStack(spacing: -1) {
+                // Inside the ring with air around it, "100%" included.
                 Text(state.level, format: .percent.precision(.fractionLength(0)))
-                    .font(.system(size: 14, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .frame(maxWidth: 29)
                     .contentTransition(.numericText())
                 if state.onAdapter {
                     Image(systemName: state.isCharging ? "bolt.fill" : "powerplug.fill")

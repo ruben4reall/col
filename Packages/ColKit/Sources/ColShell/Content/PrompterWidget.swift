@@ -158,12 +158,26 @@ struct IslandChip: View {
     let action: () -> Void
     @State private var hovering = false
 
+    /// A chip that may show only its symbol still says its name on hover and to VoiceOver.
     var body: some View {
+        if let title {
+            button.help(title).accessibilityLabel(title)
+        } else {
+            button
+        }
+    }
+
+    private var button: some View {
         Button(action: action) {
             Group {
                 if let title {
-                    Label { title } icon: { Image(systemName: symbol) }
-                        .padding(.horizontal, 10)
+                    // The name while it fits; in a narrow row (the Small island), the symbol alone, never a word cut short.
+                    ViewThatFits(in: .horizontal) {
+                        Label { title } icon: { Image(systemName: symbol) }
+                            .fixedSize()
+                            .padding(.horizontal, 10)
+                        Image(systemName: symbol).frame(width: 26)
+                    }
                 } else {
                     Image(systemName: symbol).frame(width: 26)
                 }
