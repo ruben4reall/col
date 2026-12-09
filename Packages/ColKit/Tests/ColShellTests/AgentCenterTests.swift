@@ -147,7 +147,7 @@ import Testing
     }
 
     @Test func theButtonsStayInSightOnThePage() {
-        func page(_ size: IslandSize) -> CGFloat { size.open.content - Theme.inset.top - Theme.inset.bottom }
+        func page(_ size: IslandSize) -> CGFloat { (size.open.content - Theme.inset.top - Theme.inset.bottom) / size.contentScale }
         // A request that can be allowed, with all its lines, in the island's usual size.
         #expect(PermissionCardLayout.buttonsBottom(lines: RequestDetail.lines) <= page(.standard))
         // One too long to check here, in any size.
