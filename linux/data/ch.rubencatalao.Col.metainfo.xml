@@ -44,6 +44,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="3.3.0" date="2026-12-09">
+      <description>
+        <p>No change on Linux: this version brings its news to the Mac.</p>
+      </description>
+    </release>
     <release version="3.2.0" date="2026-11-25">
       <description>
         <p>Col opens with a short intro: a line of light around the pill, the island swelling as its own chime rises, and waves spreading below it. Settings, Island turns it off or keeps it silent.</p>
