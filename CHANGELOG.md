@@ -12,6 +12,10 @@ Each release's section is what Col's update window and the GitHub release show. 
   capacity, cycles, temperature and charger. When the Mac spends most of its days plugged in, when the battery runs
   warm, or when the charger is too weak to keep up, Col says so. The history stays on this Mac, a week of it. The
   charge limit needs macOS 26.4 or later on a Mac with Apple silicon.
+- **A smaller island**: a new Small size, now the default, opens the island close to the notch, a light card rather
+  than a panel: it shows the same pages as Compact, drawn a little smaller, so every widget keeps its room. Compact,
+  Standard and Large stay in Settings, Appearance, and a size you chose before is kept. Under the pointer the island
+  now swells less and with a little more bounce, a nudge rather than a step towards opening.
 
 ## 3.2.0 (2026-11-25)
 

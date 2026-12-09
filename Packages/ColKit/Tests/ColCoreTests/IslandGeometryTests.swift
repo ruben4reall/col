@@ -100,7 +100,18 @@ struct IslandSizeTests {
     @Test func sizesGrowInOrder() {
         let widths = IslandSize.allCases.map { IslandLayout(notch: notch, size: $0).shape(for: .expanded).width }
         #expect(widths == widths.sorted())
-        #expect(Set(widths).count == 3)
+        #expect(Set(widths).count == IslandSize.allCases.count)
+    }
+
+    @Test func smallShowsCompactPagesSmaller() {
+        // The room a page is laid out in, the content's insets (20 at the sides, 10 above and 18 below) taken off.
+        func room(_ size: IslandSize) -> CGSize {
+            CGSize(width: (size.open.width - 40) / size.contentScale, height: (size.open.content - 28) / size.contentScale)
+        }
+        #expect(room(.small).width >= room(.compact).width)
+        #expect(room(.small).height >= room(.compact).height)
+        #expect(IslandSize.small.open.width < IslandSize.compact.open.width)
+        #expect(IslandSize.allCases.filter { $0 != .small }.allSatisfy { $0.contentScale == 1 })
     }
 
     @Test func theCanvasFollowsTheSize() {
@@ -184,7 +195,7 @@ struct FloatingIslandTests {
         layout.sideRoom = 0
         #expect(layout.shape(for: .peek).width == notch.width)
         layout.sideRoom = nil
-        #expect(layout.shape(for: .peek).width == notch.width + 18)
+        #expect(layout.shape(for: .peek).width == notch.width + 14)
     }
 
     @Test func theCanvasDoesNotDependOnTheRoom() {
