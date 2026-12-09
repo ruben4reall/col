@@ -10,6 +10,9 @@ packages:
   # The menu bar option's drawers, from Tiroir. ColShell links them; listed here so Xcode shows the package.
   TiroirKit:
     path: Packages/TiroirKit
+  # Pli's fold of the desktop, one of Col's options. ColShell links it; listed here so Xcode shows the package.
+  PliKit:
+    path: Packages/PliKit
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.0

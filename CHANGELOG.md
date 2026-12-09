@@ -20,6 +20,10 @@ Each release's section is what Col's update window and the GitHub release show. 
   sets it, in the Mac's own language and 12 or 24 hour style. The minute changes with a slow fade, and the clock moves
   a few points every minute so the screen never keeps it. Install it from Settings, General, then pick it where you
   choose your screen saver; Col keeps it up to date with each new version.
+- **Pli, inside Col**: as you close the lid, your desktop turns to a sheet of glass that folds on the hinge, following
+  the lid's real angle. Turn it on in Settings, Pli (macOS 26 or later); Pli's own settings, for the look of the glass,
+  its motion and its shortcuts, open from there. The Pli app stays available on its own: while it is open, Col leaves
+  the fold to it. Nothing of Pli runs while the option is off.
 
 ## 3.2.0 (2026-11-25)
 
