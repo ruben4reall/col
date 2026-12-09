@@ -246,7 +246,11 @@ private struct AdviceLine: View {
 
     var body: some View {
         Label {
-            text.lineLimit(1).minimumScaleFactor(0.8)
+            // The Small island's card is narrow: the short words when the whole line does not fit.
+            ViewThatFits(in: .horizontal) {
+                text.lineLimit(1)
+                short.lineLimit(1).minimumScaleFactor(0.8)
+            }
         } icon: {
             Image(systemName: symbol)
         }
@@ -273,6 +277,14 @@ private struct AdviceLine: View {
             Text("Slow charger, \(watts) W", bundle: .module)
         case .weakCharger(nil):
             Text("The charger cannot keep up", bundle: .module)
+        }
+    }
+
+    private var short: Text {
+        switch advice {
+        case .setLimit: Text("Set a limit", bundle: .module)
+        case .hot: Text("Battery warm", bundle: .module)
+        case .weakCharger: Text("Slow charger", bundle: .module)
         }
     }
 }
