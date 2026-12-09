@@ -1,18 +1,20 @@
 import Foundation
 import Testing
 
-/// `colctl`, built once from CLI/main.swift for these tests, or nil when it does not build. The same folder each run,
+/// `colctl`, built once from CLI for these tests, or nil when it does not build. The same folder each run,
 /// emptied first, so runs do not pile up copies.
 private let colctl: URL? = {
-    let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("../../../../CLI/main.swift").standardizedFileURL
+    let folderOfSources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .appendingPathComponent("../../../../CLI").standardizedFileURL
+    let sources = ((try? FileManager.default.contentsOfDirectory(atPath: folderOfSources.path)) ?? [])
+        .filter { $0.hasSuffix(".swift") }.sorted().map { folderOfSources.appendingPathComponent($0).path }
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent("col-colctl-tests")
     try? FileManager.default.removeItem(at: folder)
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let tool = folder.appendingPathComponent("colctl")
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
-    process.arguments = ["swiftc", "-swift-version", "6", "-module-name", "ColCommand", source.path, "-o", tool.path]
+    process.arguments = ["swiftc", "-swift-version", "6", "-module-name", "ColCommand"] + sources + ["-o", tool.path]
     process.standardOutput = FileHandle.nullDevice
     process.standardError = FileHandle.nullDevice
     guard (try? process.run()) != nil else { return nil }
@@ -257,5 +259,41 @@ struct CommandTests {
         #expect(try fake.run(tool, ["widget", "set", "temp", "--progress", "inf"]).output.contains("--progress takes"))
         #expect(try fake.run(tool, ["push", "build", "--progress", "nan%"]).output.contains("--progress takes"))
         #expect(try fake.run(tool, ["push", "build", "--ttl", "-inf"]).output.contains("--ttl takes seconds"))
+    }
+
+    /// Zen and Firefox start the command with the host's manifest and the extension's id, then speak in frames: a
+    /// 32-bit length, then JSON (docs/browser.md). Only downloads come through, and the command ends with the pipe.
+    @Test func theBrowserBridgeAnswersInFramesAndRefusesTheRest() throws {
+        let tool = try #require(colctl)
+        let fake = try FakeHome()
+        defer { fake.remove() }
+        let process = Process()
+        process.executableURL = tool
+        process.arguments = [fake.root.appendingPathComponent("ch.rubencatalao.col.json").path, "col@rubencatalao.ch"]
+        process.environment = ["HOME": fake.home.path, "COL_SOCKET": fake.root.appendingPathComponent("none.sock").path]
+        let input = Pipe(), output = Pipe()
+        process.standardInput = input
+        process.standardOutput = output
+        try process.run()
+        func talk(_ message: [String: Any]) throws -> [String: Any] {
+            let body = try JSONSerialization.data(withJSONObject: message)
+            var length = UInt32(body.count)
+            input.fileHandleForWriting.write(Data(bytes: &length, count: 4) + body)
+            let header = output.fileHandleForReading.readData(ofLength: 4)
+            let size = Int(header.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) })
+            let reply = output.fileHandleForReading.readData(ofLength: size)
+            return try #require(try JSONSerialization.jsonObject(with: reply) as? [String: Any])
+        }
+        let status = try talk(["seq": 1, "action": "status"])
+        #expect(status["seq"] as? Int == 1 && status["ok"] as? Bool == false && status["error"] as? String == "notRunning")
+        let escape = try talk(["seq": 2, "action": "remove", "id": "../widgets/temp"])
+        #expect(escape["ok"] as? Bool == false && escape["error"] as? String == "remove needs an id")
+        let other = try talk(["seq": 3, "action": "reload"])
+        #expect(other["error"] as? String == "unknown action")
+        let push = try talk(["seq": 4, "action": "push", "activity": ["id": "download-7", "title": "Report.pdf", "progress": 0.5]])
+        #expect(push["ok"] as? Bool == false && push["error"] as? String == "notRunning")
+        input.fileHandleForWriting.closeFile()
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0)
     }
 }

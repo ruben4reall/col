@@ -2,6 +2,12 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **Col for Zen**: an extension for Zen shows the browser's downloads in the island, with the file's name, its
+  progress and the time left, then a check mark. Settings, Live Activities, Browser, Connect Zen. Downloads of private
+  windows are never reported, and the extension reaches nothing of Col but its own downloads (docs/browser.md).
+
 ## 3.2.0 (2026-11-25)
 
 - **An intro when Col opens**: as it starts, at login or after an update, a line of light runs around the notch, the

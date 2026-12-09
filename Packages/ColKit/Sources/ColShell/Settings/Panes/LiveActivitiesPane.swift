@@ -123,6 +123,7 @@ struct LiveActivitiesPane: View {
             } header: {
                 Text("More", bundle: .module)
             }
+            BrowserSection()
         }
     }
 

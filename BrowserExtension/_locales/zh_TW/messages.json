@@ -1,0 +1,23 @@
+{
+  "extensionName": {
+    "message": "Col"
+  },
+  "extensionDescription": {
+    "message": "在 Col 的島中顯示下載進度和剩餘時間。"
+  },
+  "sizeOf": {
+    "message": "$1 / $2"
+  },
+  "paused": {
+    "message": "已暫停"
+  },
+  "timeLeft": {
+    "message": "剩餘 $1"
+  },
+  "downloaded": {
+    "message": "已下載"
+  },
+  "failed": {
+    "message": "失敗"
+  }
+}
