@@ -123,6 +123,12 @@ final class IslandNavigation {
         self.route = route
     }
 
+    /// The page at this place in the deck, as ⌘1 to ⌘9 reach them; nothing past the last.
+    func showPage(at index: Int) {
+        guard deck.pages.indices.contains(index) else { return }
+        show(.page(deck.pages[index].id))
+    }
+
     func step(_ offset: Int) {
         let routes = deck.pages.map { IslandRoute.page($0.id) } + [.live]
         guard let index = routes.firstIndex(of: route) else { return }

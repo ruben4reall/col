@@ -19,7 +19,7 @@ struct BatteryWidget: View {
                         DayCard(battery: battery, state: state)
                         if !battery.choices.isEmpty {
                             LimitCard(battery: battery)
-                                .frame(width: 138)
+                                .frame(width: 150)
                         }
                     }
                 } else {
@@ -51,7 +51,7 @@ private struct LevelCard: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            ring
+            ring(showsFigure: true)
             VStack(alignment: .leading, spacing: 3) {
                 status
                     .font(.system(size: 12, weight: .semibold))
@@ -81,7 +81,16 @@ private struct LevelCard: View {
         Group {
             if wide {
                 VStack(alignment: .leading, spacing: 8) {
-                    ring
+                    // The ring and, beside it rather than squeezed inside, the figure: as the Batteries widget shows it.
+                    HStack(spacing: 8) {
+                        ring(showsFigure: false)
+                        Text(state.level, format: .percent.precision(.fractionLength(0)))
+                            .font(.system(size: 18, weight: .semibold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .contentTransition(.numericText())
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         status
                             .font(.system(size: 11.5, weight: .semibold))
@@ -112,7 +121,13 @@ private struct LevelCard: View {
         return state.level <= 0.2 ? RGBA.red.color : .white
     }
 
-    private var ring: some View {
+    /// Diameter of the ring, and how thick it is.
+    private static let ringSize: CGFloat = 46
+    private static let ringWidth: CGFloat = 5
+
+    /// The level around a circle. With the figure inside on half a page; on a full page the figure stands beside it and
+    /// the ring holds what powers the Mac.
+    private func ring(showsFigure: Bool) -> some View {
         ZStack {
             Circle().inset(by: 2.5).stroke(Color.white.opacity(0.12), lineWidth: 5)
             Circle()
@@ -127,26 +142,33 @@ private struct LevelCard: View {
                 Capsule()
                     .fill(Color.black.opacity(0.85))
                     .frame(width: 2.5, height: 7)
-                    .offset(y: -20.5)
+                    .offset(y: -(Self.ringSize / 2 - Self.ringWidth / 2))
                     .rotationEffect(.degrees(Double(limit) / 100 * 360))
             }
-            VStack(spacing: -1) {
-                // Inside the ring with air around it, "100%" included.
-                Text(state.level, format: .percent.precision(.fractionLength(0)))
-                    .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .frame(maxWidth: 29)
-                    .contentTransition(.numericText())
-                if state.onAdapter {
-                    Image(systemName: state.isCharging ? "bolt.fill" : "powerplug.fill")
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(tint)
+            if showsFigure {
+                VStack(spacing: -1) {
+                    // Inside the ring with air around it, "100%" included.
+                    Text(state.level, format: .percent.precision(.fractionLength(0)))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(maxWidth: 29)
+                        .contentTransition(.numericText())
+                    if state.onAdapter {
+                        Image(systemName: state.isCharging ? "bolt.fill" : "powerplug.fill")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(tint)
+                    }
                 }
+            } else {
+                Image(systemName: state.isCharging ? "bolt.fill" : (state.onAdapter ? "powerplug.fill" : "laptopcomputer"))
+                    .font(.system(size: state.onAdapter ? 15 : 14, weight: .semibold))
+                    .foregroundStyle(state.onAdapter ? tint : Theme.secondaryText)
+                    .contentTransition(.symbolEffect(.replace))
             }
         }
-        .frame(width: 46, height: 46)
+        .frame(width: Self.ringSize, height: Self.ringSize)
         .animation(.spring(duration: 0.5, bounce: 0), value: state.level)
     }
 
@@ -395,21 +417,27 @@ private struct LimitCard: View {
             .font(.system(size: 17, weight: .semibold, design: .rounded).monospacedDigit())
             .foregroundStyle(.white)
             .contentTransition(.numericText())
-            HStack(spacing: 3) {
+            // One segmented track, as macOS draws a choice of a few values: big enough to hit without aiming.
+            HStack(spacing: 0) {
                 ForEach(battery.choices, id: \.self) { choice in
                     let selected = (battery.limit ?? 100) == choice
                     Button { battery.setLimit(choice) } label: {
-                        // 100 is no limit: the figure reads the same in every language and fits the chip.
+                        // 100 is no limit: the figure reads the same in every language and fits the segment.
                         Text(verbatim: "\(choice)")
-                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(selected ? .black : Theme.secondaryText)
-                            .frame(maxWidth: .infinity, minHeight: 20)
-                            .background(Capsule().fill(selected ? Color.white : Theme.fill))
+                            .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(selected ? .black : .white.opacity(0.75))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity, minHeight: 24)
+                            .background {
+                                if selected { Capsule().fill(Color.white).padding(2) }
+                            }
                             .contentShape(Capsule())
                     }
                     .buttonStyle(PressableStyle())
                 }
             }
+            .background(Capsule().fill(Color.white.opacity(0.1)))
             Spacer(minLength: 0)
             if battery.limitIsOn {
                 Button { battery.chargeToFullOnce() } label: {

@@ -30,6 +30,16 @@ struct ShortcutsPane: View {
                     Toggle(String(), isOn: $microphone).labelsHidden().toggleStyle(.switch)
                         .onChange(of: microphone) { Preferences.microphoneHotKeyEnabled = microphone }
                 }
+                HStack(spacing: 12) {
+                    IconTile(symbol: "arrow.left.arrow.right", tint: .blue)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Turn the pages", bundle: .module)
+                        Text("In the island opened with the shortcut or a click. ⌘1 to ⌘9 go to a page, Esc closes it.", bundle: .module)
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 12)
+                    KeyCaps(keys: ["←", "→"])
+                }
             } header: {
                 Text("Keyboard", bundle: .module)
             }

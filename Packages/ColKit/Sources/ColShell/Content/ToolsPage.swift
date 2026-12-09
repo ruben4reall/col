@@ -15,12 +15,13 @@ struct ToolsPage: View {
             TimerCard(timer: timer, pomodoro: pomodoro)
                 .frame(maxWidth: .infinity)
             // The three one-touch tools share one width and one face: a round icon, its name below.
+            // Narrow enough to leave the timer's durations room to breathe.
             ColorCard(picker: picker)
-                .frame(width: 88)
+                .frame(width: 78)
             MirrorCard(mirror: mirror)
-                .frame(width: 88)
+                .frame(width: 78)
             AwakeCard(awake: awake)
-                .frame(width: 88)
+                .frame(width: 78)
         }
     }
 }
@@ -53,6 +54,7 @@ private struct AwakeCard: View {
 
 /// The face of a one-touch tool: its symbol on a round disc, its name below in two lines at most.
 private struct ToolFace: View {
+    static let titleHeight: CGFloat = 30
     let symbol: String
     let title: Text
     var disc: Color = Theme.raisedFill
@@ -72,6 +74,8 @@ private struct ToolFace: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
+                // Room for two lines whatever the name, so the discs of the three tools line up.
+                .frame(height: ToolFace.titleHeight, alignment: .top)
         }
         .padding(.horizontal, 6)
     }
@@ -132,19 +136,9 @@ private struct TimerCard: View {
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     faces
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2), spacing: 5) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2), spacing: 6) {
                         ForEach(TimerModel.presets, id: \.self) { minutes in
-                            Button {
-                                timer.start(minutes: minutes)
-                            } label: {
-                                Text("\(minutes) min", bundle: .module)
-                                    .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
-                                    .foregroundStyle(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 22)
-                                    .background(Capsule().fill(Theme.raisedFill))
-                            }
-                            .buttonStyle(PressableStyle())
+                            DurationChip(minutes: minutes) { timer.start(minutes: minutes) }
                         }
                     }
                 }
@@ -203,6 +197,31 @@ extension TimerCard {
     }
 }
 
+/// A duration to start: its figure and unit kept clear of the capsule's ends, brighter under the pointer.
+private struct DurationChip: View {
+    let minutes: Int
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text("\(minutes) min", bundle: .module)
+                .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity)
+                .frame(height: 24)
+                .background(Capsule().fill(hovering ? Color.white.opacity(0.22) : Theme.raisedFill))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
+    }
+}
+
 private struct SmallButton: View {
     let symbol: String
     let action: () -> Void
@@ -237,30 +256,34 @@ private struct ColorCard: View {
                         .background(Circle().fill(picker.colors.first.map(Color.init(nsColor:)) ?? Theme.raisedFill))
                 }
                 .buttonStyle(PressableStyle())
-                if let color = picker.colors.first {
-                    Text(ColorPickerModel.hex(of: color))
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(picker.copied == color ? Theme.accent : .white)
-                } else {
-                    Text("Pick a colour", bundle: .module)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                        .padding(.horizontal, 6)
-                }
-                if picker.colors.count > 1 {
-                    HStack(spacing: 4) {
-                        ForEach(Array(picker.colors.dropFirst().enumerated()), id: \.offset) { _, color in
-                            Button { picker.copy(color) } label: {
-                                Circle().fill(Color(nsColor: color)).frame(width: 12, height: 12)
-                            }
-                            .buttonStyle(PressableStyle())
-                        }
+                VStack(spacing: 5) {
+                    if let color = picker.colors.first {
+                        Text(ColorPickerModel.hex(of: color))
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(picker.copied == color ? Theme.accent : .white)
+                    } else {
+                        Text("Pick a colour", bundle: .module)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .padding(.horizontal, 6)
                     }
-                    .frame(height: 12)
+                    if picker.colors.count > 1 {
+                        HStack(spacing: 4) {
+                            ForEach(Array(picker.colors.dropFirst().enumerated()), id: \.offset) { _, color in
+                                Button { picker.copy(color) } label: {
+                                    Circle().fill(Color(nsColor: color)).frame(width: 12, height: 12)
+                                }
+                                .buttonStyle(PressableStyle())
+                            }
+                        }
+                        .frame(height: 12)
+                    }
                 }
+                // The same room as the other tools' names, so the discs line up.
+                .frame(height: ToolFace.titleHeight, alignment: .top)
             }
         }
     }

@@ -25,6 +25,7 @@ struct SystemMathTests {
         #expect(SystemMath.formatBytes(2_500_000_000_000, locale: us) == "2.5 TB")
         #expect(SystemMath.formatMemory(18 * 1_073_741_824, locale: us) == "18 GB")
         #expect(SystemMath.formatMemory(15.24 * 1_073_741_824, locale: us) == "15.2 GB")
+        #expect(SystemMath.formatMemory(10.97 * 1_073_741_824, locale: us) == "11 GB")
         let france = Locale(identifier: "fr_FR")
         // French sets a no-break space between the figure and its unit.
         let plain = { (text: String) in text.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{A0}", with: " ") }
