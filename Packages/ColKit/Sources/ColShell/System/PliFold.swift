@@ -23,7 +23,7 @@ final class PliFold {
 
     static let enabledKey = "foldsDesktop"
     /// The standalone app.
-    static let pliBundleIdentifier = "ch.rubencatalao.pli"
+    nonisolated static let pliBundleIdentifier = "ch.rubencatalao.pli"
     /// Where Pli keeps its settings inside Col.
     static let settingsSuite = "ch.rubencatalao.islet.pli"
 

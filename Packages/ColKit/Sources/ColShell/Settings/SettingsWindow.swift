@@ -22,7 +22,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         let window = self.window ?? makeWindow()
         WindowPresence.shared.add(window)
         // The app becomes a regular one a moment after it asks to: show the window once it has.
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [window] in
             NSApp.activate()
             window.makeKeyAndOrderFront(nil)
             // Shown even when macOS keeps another app in front, as after a launch from Terminal.

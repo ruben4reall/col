@@ -118,14 +118,12 @@ private struct TimerCard: View {
                                 .trim(from: 0, to: countdown.fraction(at: context.date))
                                 .stroke(RGBA.orange.color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
-                                .animation(.linear(duration: 1), value: countdown.fraction(at: context.date))
                         }
                         .frame(width: 50, height: 50)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(Countdown.format(countdown.remaining(at: context.date)))
                                 .font(.system(size: 26, weight: .semibold, design: .rounded).monospacedDigit())
                                 .foregroundStyle(.white)
-                                .contentTransition(.numericText(countsDown: true))
                             HStack(spacing: 8) {
                                 SmallButton(symbol: countdown.isPaused ? "play.fill" : "pause.fill") { timer.togglePause() }
                                 SmallButton(symbol: "xmark") { timer.cancel() }

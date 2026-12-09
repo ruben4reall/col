@@ -51,7 +51,6 @@ struct PomodoroCard: View {
                         .trim(from: 0, to: session.countdown.fraction(at: context.date))
                         .stroke(tint, style: StrokeStyle(lineWidth: roomy ? 5 : 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(.linear(duration: 1), value: session.countdown.fraction(at: context.date))
                     Image(systemName: PomodoroModel.symbol(for: session.phase))
                         .font(.system(size: roomy ? 17 : 13, weight: .semibold))
                         .foregroundStyle(tint)
@@ -66,7 +65,6 @@ struct PomodoroCard: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .contentTransition(.numericText(countsDown: true))
                     HStack(spacing: 6) {
                         PomodoroButton(symbol: session.countdown.isPaused ? "play.fill" : "pause.fill") { pomodoro.togglePause() }
                         if roomy { PomodoroButton(symbol: "forward.end.fill") { pomodoro.skip() } }

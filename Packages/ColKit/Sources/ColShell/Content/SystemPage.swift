@@ -102,8 +102,7 @@ private struct Gauge: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(.white)
-                .contentTransition(.numericText())
-                .animation(.easeOut(duration: 0.3), value: value)
+                // No rolling digits: the figures change every second, and each roll blurs every digit on the processor.
                 .frame(height: 20, alignment: .leading)
             if let detail {
                 Text(detail)
