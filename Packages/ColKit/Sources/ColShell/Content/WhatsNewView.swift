@@ -38,7 +38,7 @@ struct WhatsNewView: View {
                 // macOS offers a charge limit (macOS 26.4 or later on Apple silicon).
                 if battery.hasBattery, battery.limit != nil {
                     Button {
-                        navigation.show(.battery, otherwise: navigation.route(named: PageDeck.homeID))
+                        navigation.show(navigation.route(named: "battery"))
                     } label: {
                         Text("Set Charge Limit", bundle: .module)
                             .lineLimit(1)
