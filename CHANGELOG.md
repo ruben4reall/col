@@ -2,7 +2,7 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
-## 3.3.1 (2026-12-09)
+## 3.3.1 (2026-12-10)
 
 - **Fixed**: activities could stay beneath the camera for good when Col read the menu bar once too early, just after
   an update or at login, or while a busy app answered late. Col now reads it again a second later, then every few
