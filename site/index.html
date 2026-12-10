@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Col: the notch, made useful</title>
-  <meta name="description" content="A free, open source Mac app that turns the notch into a living island: music and its lyrics, even on the Lock Screen, your AI agents, the weather, your next call and your own widgets. Now on Windows and Linux too.">
+  <meta name="description" content="A free, open source Mac app that turns the notch into a living island: music and its lyrics, even on the Lock Screen, your AI agents, your battery, the weather, your next call and your own widgets. Now on Windows and Linux too.">
   <link rel="canonical" href="https://getcol.vercel.app/">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
@@ -52,7 +52,7 @@
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="wrap center">
-        <a class="ribbon reveal" href="https://github.com/ruben4reall/col/releases/latest" data-sound="tick"><span><b>New</b>&nbsp; Col 3.2<span class="more">, an intro and drawers that drop</span></span><span>What’s in 3.2</span></a>
+        <a class="ribbon reveal" href="https://github.com/ruben4reall/col/releases/latest" data-sound="tick"><span><b>New</b>&nbsp; Col 3.3<span class="more">, battery care, a clock and Pli</span></span><span>What’s in 3.3</span></a>
         <p class="hero-name reveal" style="--delay:0.05s">Col</p>
         <h1 class="h1 reveal" id="hero-title" style="--delay:0.1s">The notch, made useful.</h1>
         <p class="lead reveal" style="--delay:0.2s">Your music and its lyrics, your AI agents and your own models, the weather and your next call, right where you already look.</p>
@@ -91,7 +91,7 @@
         <p class="also" data-download-also>Also for <a href="#everywhere" data-sound="tick">Windows and Linux</a>, in preview.</p>
         <ul class="facts">
           <li>Free and open source</li>
-          <li>Version 3.2</li>
+          <li>Version 3.3</li>
           <li>macOS 14 or later, macOS 27 included</li>
         </ul>
       </div>
@@ -116,7 +116,7 @@
             <div class="pin-steps">
               <div class="pin-step now" data-step="0"><span class="label">At rest</span><h3>Exactly the notch.</h3><p>Nothing runs and nothing shows. The menu bar around it keeps every click.</p></div>
               <div class="pin-step" data-step="1"><span class="label">A glance</span><h3>Two small wings.</h3><p>A song, a timer, a call about to start. Each wing is only as wide as what it shows and never covers a menu or an icon, the » button of macOS 27 included. When the menu bar is full, the activity slips beneath the camera.</p></div>
-              <div class="pin-step" data-step="2"><span class="label">Open</span><h3>Everything, one gesture away.</h3><p>Hover or click to open. Swipe down to open, up to close, sideways to change page.</p></div>
+              <div class="pin-step" data-step="2"><span class="label">Open</span><h3>Everything, one gesture away.</h3><p>Hover or click to open. Swipe down to open, up to close, sideways to change page. Each page keeps its small icon beside the camera, and ← and → turn the pages too.</p></div>
             </div>
             <div class="pin-progress" aria-hidden="true"><i class="now"></i><i></i><i></i></div>
           </div>
@@ -374,7 +374,7 @@
               <div>
                 <p class="tile-kicker">New in Col 3.2</p>
                 <h3 class="h3">Your menu bar, in drawers.</h3>
-                <p>Turn on Menu Bar in Settings and Col tidies the icons of the menu bar into drawers: one icon per drawer, sorted for you, each dropping its apps from its icon the way the island drops from the notch, and all of them on a page of the island. The room it frees beside the notch goes to the island. Off, nothing of it runs.</p>
+                <p>Turn on Menu Bar in Settings and Col tidies the icons of the menu bar into drawers: one icon per drawer, sorted for you, each dropping its apps from its icon the way the island drops from the notch, and all of them on a page of the island. Drop one icon on another and both share a new drawer, like a folder on the iPhone. The room it frees beside the notch goes to the island. Off, nothing of it runs.</p>
               </div>
               <div class="frame"><div class="stage" style="--span:680;--rows:560"><img loading="lazy" decoding="async" class="shot" src="assets/menubar/drawers.webp" style="--w:552" alt="The All drawer of the menu bar, hanging from its icon: twelve icons sorted into Files and Cloud, Security and VPN, Messages, AI, Developer and Other."></div></div>
             </div>
@@ -386,8 +386,11 @@
           <div class="tile third reveal" style="--delay:0.06s"><h4>Microphone and camera</h4><p>For a few seconds, see which app started to listen or film, right where the camera is, then macOS's own dot carries on. Col itself listens only while the prompter follows your voice, and the sound never leaves your Mac.</p></div>
           <div class="tile third reveal" style="--delay:0.12s"><h4>Agenda</h4><p>Your next events beside the clock, and what is due today.</p></div>
           <div class="tile third reveal"><h4>Battery and charging</h4><p>The charger connects, the level shows beside the camera, then leaves.</p></div>
-          <div class="tile third reveal" style="--delay:0.06s"><h4>Downloads</h4><p>Follow files as they arrive, and open them from the notch when they are done.</p></div>
+          <div class="tile third reveal" style="--delay:0.06s"><h4>Downloads</h4><p>Follow files as they arrive, and open them from the notch when they are done. Zen’s downloads too, with its extension: the name, the progress and the time left.</p></div>
           <div class="tile third reveal" style="--delay:0.12s"><h4>The graphics processor</h4><p>On the System page, beside the processor, the memory and the disk, measured only while you look.</p></div>
+          <div class="tile third reveal"><h4>Col Clock</h4><p>A screen saver: the time, large and quiet on black, with the date above it as the Lock Screen sets it. It moves a few points every minute, so the screen never keeps it.</p></div>
+          <div class="tile third reveal" style="--delay:0.06s"><h4>Pli, inside Col</h4><p>As you close the lid, your desktop turns to a sheet of glass that folds on the hinge, following the lid’s real angle. macOS 26 or later.</p></div>
+          <div class="tile third reveal" style="--delay:0.12s"><h4>Keys in the island</h4><p>Opened with the shortcut or a click, the island answers its keys: ← and → turn the pages, ⌘1 to ⌘9 go to one, Esc closes it.</p></div>
         </div>
       </div>
     </section>
@@ -439,7 +442,7 @@
               </div></div>
               <div>
                 <h3 class="h3">Four kinds of glass.</h3>
-                <p>From macOS 26, the open island stays black where it meets the notch and melts into glass below. Liquid bends the desktop like a thick pane; Transparent lets it show through; Tinted frosts it; Black keeps it solid.</p>
+                <p>From macOS 26, the open island keeps a black body, so its text never sits over your windows, and the glass shows on its rim. Liquid bends the desktop like a thick pane; Transparent lets it show through; Tinted frosts it; Black keeps it all solid.</p>
                 <div class="chip-row" style="justify-content:flex-start"><div class="chips" role="group" aria-label="Glass" data-switch="glass">
                   <button type="button" class="chip" data-state="liquid" aria-pressed="true">Liquid</button>
                   <button type="button" class="chip" data-state="transparent" aria-pressed="false">Transparent</button>

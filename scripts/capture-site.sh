@@ -98,14 +98,15 @@ shoot() {
 hex() { python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1])).encode().hex())' "$1"; }
 # The pages of the open island: Home holds the stacks given, the others are the website's.
 deck() {
-  hex '{"pages":[{"id":"home","symbol":"house.fill","stacks":'"$1"'},{"id":"prompter","stacks":[{"widgets":["prompter"]}]},{"id":"ai","stacks":[{"widgets":["ai"]}]},{"id":"shelf","stacks":[{"widgets":["shelf"]}]},{"id":"clipboard","stacks":[{"widgets":["clipboard"]}]},{"id":"tools","stacks":[{"widgets":["tools"]}]}]}'
+  hex '{"pages":[{"id":"home","symbol":"house.fill","stacks":'"$1"'},{"id":"battery","symbol":"battery.75percent","stacks":[{"widgets":["battery"]}]},{"id":"prompter","stacks":[{"widgets":["prompter"]}]},{"id":"ai","stacks":[{"widgets":["ai"]}]},{"id":"shelf","stacks":[{"widgets":["shelf"]}]},{"id":"clipboard","stacks":[{"widgets":["clipboard"]}]},{"id":"tools","stacks":[{"widgets":["tools"]}]}]}'
 }
 DECK=$(deck '[{"widgets":["music","clock"]},{"widgets":["lyrics","agenda"]}]')
 SERVERS=$(hex '[{"id":"studio","name":"Mac Studio","kind":"ollama","address":"http://127.0.0.1:11434","usesToken":false},{"id":"lab","name":"Workstation","kind":"llamaCpp","address":"http://127.0.0.1:8080","usesToken":false}]')
-# Liquid glass unless GLASS says otherwise, whatever the user chose; the demo pages (PAGES for others) and model servers.
+# Liquid glass unless GLASS says otherwise, and the Standard size unless SIZE does, whatever the user chose; the demo
+# pages (PAGES for others) and model servers.
 run() {
   pkill -f "$APP/Contents/MacOS/Col" 2>/dev/null; sleep 0.6
-  ("$APP/Contents/MacOS/Col" -AppleLanguages '(en)' -AppleLocale en_US -islandGlass "${GLASS:-liquid}" -pageDeck "<${PAGES:-$DECK}>" \
+  ("$APP/Contents/MacOS/Col" -AppleLanguages '(en)' -AppleLocale en_US -islandGlass "${GLASS:-liquid}" -islandSize "${SIZE:-standard}" -pageDeck "<${PAGES:-$DECK}>" \
     -aiServers "<$SERVERS>" -askModel "studio
 qwen3:8b" -showsLyricsInClosedIsland "${LYRICS_CLOSED:-NO}" -keepsClipboardHistory YES -ColWallpaper "$DESKTOP" \
     -ColMenuBarFree 132 "$@" >/dev/null 2>&1 &)
@@ -335,8 +336,9 @@ run -ColDemoShelf "$TMP/one" -ColOpen YES -ColPage shelf; sleep 3; shoot island 
 run -ColDemo clipboard -ColDemoImage "$TMP/cover.png" -ColOpen YES -ColPage clipboard; sleep 3; shoot island clipboard
 # The tools, with a focus session under way.
 run -ColOpen YES -ColPage tools -showsPomodoro YES -ColDemo pomodoro; sleep 3; shoot island tools
-player; run -ColOpen YES -islandSize compact; sleep 3; shoot island size-compact
-player; run -ColOpen YES -islandSize large; sleep 3; shoot island size-large
+# Col 3.3: the Battery page (this Mac's own battery, its level and its last day), and the four sizes, Small the default.
+run -ColOpen YES -ColPage battery; sleep 3; shoot island battery
+for size in small compact large; do player; SIZE=$size run -ColOpen YES; sleep 3; shoot island "size-$size"; done
 fi
 # The prompter, rolling out of the notch: a picture, then a film.
 # The prompter keeps out of screenshots and waits for a voice: for the pictures it shows itself and rolls on its own.
@@ -453,7 +455,7 @@ mkdir -p site/assets/island site/assets/app site/assets/film site/assets/macos d
 # Only what this run photographed.
 taken() { [ "$OUT/$1.png" -nt "$TMP/start" ]; }
 for s in rest music-compact beneath-music beneath-privacy lyrics-compact home-open airpods-pro airpods-max push-build agent-request claude-working agents-compact \
-  live-agents ai-page ask prompter shelf-drop shelf-one clipboard tools size-compact size-large \
+  live-agents ai-page ask prompter shelf-drop shelf-one clipboard tools battery size-small size-compact size-large \
   glass-liquid glass-transparent glass-tinted glass-black meeting-compact meeting-live weather devices widgets whats-new \
   pill-rest pill-music pill-open drawn-music below-music agent-question agent-plan lock-lyrics desktop-lyrics; do
   taken "$s" && cwebp -quiet -q 90 -alpha_q 100 -exact "$OUT/$s.png" -o "site/assets/island/$s.webp"
