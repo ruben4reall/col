@@ -95,7 +95,13 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
   the text of an image, a searchable clipboard history kept in memory (only the copies you pin are saved), the next
   events of your day with a countdown before a meeting and a Join button for calls, and today's reminders.
 - **Tools.** A timer that counts down in the wings, Pomodoro, the weather, a colour picker, a camera mirror, system
-  stats with the graphics processor, the battery of your mouse, keyboard and trackpad, keep awake, downloads.
+  stats with the graphics processor, the battery of your mouse, keyboard and trackpad, keep awake, downloads, Zen's
+  downloads too with its extension.
+- **Battery care.** A Battery page sets the charge limit of macOS from the island, from 80 % to 100 %, without a helper
+  and without a password, draws the last 24 hours of the battery and says when it runs warm or the charger is too weak
+  (macOS 26.4 or later on Apple silicon). Settings, Battery shows its capacity, cycles, temperature and charger.
+- **Col Clock and Pli.** A screen saver with the time, large and quiet on black. And, as you close the lid, your desktop
+  folding on the hinge like a sheet of glass (macOS 26 or later).
 - **Privacy at a glance.** The app using your microphone or camera, right where the camera is, and a button to mute
   your Mac's microphone (⌃⌥⌘M too, if you turn it on). Col unmutes it when you turn the setting off or quit; after a
   crash, it stays muted until Col opens again.
@@ -105,21 +111,23 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
 - **A tidy menu bar.** One switch tidies the icons of your menu bar into drawers, each one a single icon that drops
   its apps the way the island drops from the notch, and gives the island more room beside the notch. Smart Sort
   proposes the drawers; search finds any icon; the island's Menu Bar page holds them all.
-- **A hello every time.** Col opens with a short intro: a line of light around the notch, the island swelling out of
-  it while its own chime rises, waves spreading over the desktop. Two and a half seconds, then nothing of it stays in
-  memory; Settings, General turns it off, or keeps it silent.
+- **A hello after each update.** Once after an install or an update, Col opens with a short intro: a line of light
+  around the notch, the island swelling out of it, waves spreading over the desktop. Two and a half seconds, then
+  nothing of it stays in memory; Settings, General gives it its chime, keeps it silent or turns it off.
 - **Never in the way.** Each wing is only as wide as what it shows, and never covers a menu or a menu bar icon,
   measured again the moment an icon comes or goes (macOS 27's » button included). When the menu bar leaves no room
   beside the notch, the activity slips into a slim strip beneath the camera, then tucks back into the notch. The
   island steps aside in full screen and in front of the apps you pick. On a Mac without a notch, or an external
   display, it is a pill in the menu bar, Col's own notch, or a capsule below the menu bar.
-- **Liquid Glass.** On macOS 26 the open island stays black where it meets the notch and melts into glass toward its
-  lower edge: Liquid (a clear pane that bends the desktop behind it), Transparent, Tinted or all Black, your choice,
-  as for macOS's own glass.
+- **Liquid Glass.** On macOS 26 the open island keeps a black body, so its text never sits over your windows, and the
+  glass shows on its rim: Liquid (a clear pane that bends the desktop behind it), Transparent, Tinted or all Black,
+  your choice, as for macOS's own glass.
 - **In your language.** English, French, German, Dutch, Italian, Spanish, Brazilian Portuguese, Japanese, Korean and
   Chinese (Simplified and Traditional), following your Mac.
 - **Yours to shape.** Compose each page of the open island from widgets, one across it or two side by side, add pages,
-  reorder them, choose what the closed island shows first, the size and the speed. A short welcome asks only for the
+  reorder them, choose what the closed island shows first, the size (Small, the default, Compact, Standard or Large)
+  and the speed. Each page keeps its icon beside the camera; once the island is open, ← and → turn the pages, ⌘1 to
+  ⌘9 go to one and Esc closes it. A short welcome asks only for the
   permissions the modules you picked need.
 
 <p align="center">
@@ -237,6 +245,8 @@ Tidy the menu bar into drawers, and Col sorts them for you.
   Control Center, the battery, Wi-Fi and Sound stay in view.
 - **In the island.** The open island's Menu Bar page holds every drawer, a tap away from any icon's menu. Turning the
   drawers on adds the page.
+- **A drawer in one gesture.** In Settings, Menu Bar, Arrange, drop one icon on another and both share a new drawer,
+  named after them, like a folder on the iPhone.
 - **Smart Sort.** Col reads what each app is for and proposes drawers: Files and Cloud, Security and VPN, Messages,
   AI, Developer and more. You see the result before it applies, and new icons find their drawer by themselves.
 - **Search and Focus.** ⌃⌥⌘Space and two letters open any icon's menu, wherever it lives. ⌃⌥⌘F leaves only the clock
