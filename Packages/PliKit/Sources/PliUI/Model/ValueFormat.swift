@@ -55,7 +55,9 @@ public enum ValueFormat {
         case .millimeters:
             return wide(Measurement(value: number, unit: UnitLength.millimeters), fraction: 0...1, locale)
         case .milliseconds:
-            return wide(Measurement(value: number, unit: UnitDuration.milliseconds), fraction: 0...0, locale)
+            // Duration rather than Measurement: Foundation can give milliseconds only their short name, even wide.
+            return Duration.milliseconds(number.rounded())
+                .formatted(.units(allowed: [.milliseconds], width: .wide).locale(locale))
         case .seconds:
             return wide(Measurement(value: number, unit: UnitDuration.seconds), fraction: 1...2, locale)
         }
