@@ -231,10 +231,14 @@ private struct DayCard: View {
                 if let advice = battery.advice.first {
                     AdviceLine(advice: advice)
                 } else {
-                    Text("Last 24 hours", bundle: .module)
-                        .font(Theme.Font.caption)
-                        .foregroundStyle(Theme.secondaryText)
-                        .lineLimit(1)
+                    // The card is narrow, the more so on the Small island: the hours alone when the whole title
+                    // does not fit beside the figures, rather than a title cut short.
+                    ViewThatFits(in: .horizontal) {
+                        Text("Last 24 hours", bundle: .module).lineLimit(1)
+                        Text(Self.hours).lineLimit(1)
+                    }
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(Theme.secondaryText)
                     Spacer(minLength: 4)
                     HStack(spacing: 6) {
                         Label(Self.points(summary.used), systemImage: "arrow.down")
@@ -261,6 +265,9 @@ private struct DayCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.fill))
     }
+
+    /// "24h", "24 h" or "24時間": the short title, in the Mac's own language.
+    static let hours = Measurement(value: 24, unit: UnitDuration.hours).formatted(.measurement(width: .narrow))
 
     /// Percentage points: a day can use more than 100 %.
     static func points(_ value: Double) -> String {
