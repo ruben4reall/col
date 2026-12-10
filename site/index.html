@@ -372,6 +372,16 @@
           <div class="tile wide reveal">
             <div class="duo">
               <div>
+                <p class="tile-kicker">New in Col 3.3</p>
+                <h3 class="h3">Battery care.</h3>
+                <p>Set the charge limit of macOS from the island, from 80 % to 100 %, with no helper and no password: Col uses the limit the system itself offers on Apple silicon, so it holds through sleep, restarts and updates. Charge to Full Now lifts it once, for a day away from the desk. The page draws the last 24 hours of your battery, and Col says so when your Mac spends its days plugged in, runs warm or has a charger too weak to keep up. macOS 26.4 or later.</p>
+              </div>
+              <div class="frame"><div class="stage" style="--span:680;--rows:250"><img loading="lazy" decoding="async" class="shot" src="assets/island/battery.webp" style="--w:588" alt="The Battery page of the open island: the level of the Mac's battery, its charge limit and its last 24 hours."></div></div>
+            </div>
+          </div>
+          <div class="tile wide reveal">
+            <div class="duo">
+              <div>
                 <p class="tile-kicker">New in Col 3.2</p>
                 <h3 class="h3">Your menu bar, in drawers.</h3>
                 <p>Turn on Menu Bar in Settings and Col tidies the icons of the menu bar into drawers: one icon per drawer, sorted for you, each dropping its apps from its icon the way the island drops from the notch, and all of them on a page of the island. Drop one icon on another and both share a new drawer, like a folder on the iPhone. The room it frees beside the notch goes to the island. Off, nothing of it runs.</p>
@@ -454,18 +464,20 @@
           </div>
           <div class="tile wide reveal">
             <div class="duo">
-              <div class="frame"><div class="stage" style="--span:700;--rows:260" data-switch-stage="size" role="img" aria-label="The open island at its three sizes: compact, standard and large.">
+              <div class="frame"><div class="stage" style="--span:700;--rows:260" data-switch-stage="size" role="img" aria-label="The open island at its four sizes: small, compact, standard and large.">
                 <img loading="lazy" decoding="async" class="shot" src="assets/island/rest.webp" style="--w:193" alt="">
+                <img loading="lazy" decoding="async" class="shot on" data-state="small" src="assets/island/size-small.webp" style="--w:508" alt="">
                 <img loading="lazy" decoding="async" class="shot" data-state="compact" src="assets/island/size-compact.webp" style="--w:548" alt="">
-                <img loading="lazy" decoding="async" class="shot on" data-state="standard" src="assets/island/home-open.webp" style="--w:588" alt="">
+                <img loading="lazy" decoding="async" class="shot" data-state="standard" src="assets/island/home-open.webp" style="--w:588" alt="">
                 <img loading="lazy" decoding="async" class="shot" data-state="large" src="assets/island/size-large.webp" style="--w:648" alt="">
               </div></div>
               <div>
-                <h3 class="h3">Three sizes.</h3>
-                <p>Compact, standard or large when open, at the speed you like: snappy, standard or relaxed. Closed, its wings reach as far as you let them: narrow, standard or wide, never over a menu or an icon.</p>
+                <h3 class="h3">Four sizes.</h3>
+                <p>Small, the default, opens close to the notch, a light card with the same pages, drawn a little smaller. Compact, standard or large when you want more room, at the speed you like: snappy, standard or relaxed. Closed, its wings reach as far as you let them: narrow, standard or wide, never over a menu or an icon.</p>
                 <div class="chip-row" style="justify-content:flex-start"><div class="chips" role="group" aria-label="Island size" data-switch="size">
+                  <button type="button" class="chip" data-state="small" aria-pressed="true">Small</button>
                   <button type="button" class="chip" data-state="compact" aria-pressed="false">Compact</button>
-                  <button type="button" class="chip" data-state="standard" aria-pressed="true">Standard</button>
+                  <button type="button" class="chip" data-state="standard" aria-pressed="false">Standard</button>
                   <button type="button" class="chip" data-state="large" aria-pressed="false">Large</button>
                 </div></div>
               </div>
