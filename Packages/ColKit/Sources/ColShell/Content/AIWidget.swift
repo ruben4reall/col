@@ -210,11 +210,12 @@ private struct ServerRow: View {
                 .lineLimit(1)
                 // The name says which machine: it keeps its room, the model's name gives way.
                 .layoutPriority(1)
-            Text(verbatim: detail)
-                .font(.system(size: 11.5, weight: .medium).monospacedDigit())
-                .foregroundStyle(Theme.secondaryText)
-                .lineLimit(1)
-                .truncationMode(.middle)
+            // The model and its memory while they fit; else the model's name alone, cut at its end if it must be,
+            // rather than "qw…4 GB".
+            ViewThatFits(in: .horizontal) {
+                detailText(detail)
+                detailText(shortDetail)
+            }
             Spacer(minLength: 0)
             if status?.generating == true, !compact {
                 // Dots that type, as in Messages: short enough to leave the model's name its room.
@@ -236,6 +237,13 @@ private struct ServerRow: View {
         return status.loaded.isEmpty ? .white.opacity(0.5) : Color(red: 0.2, green: 0.84, blue: 0.4)
     }
 
+    private func detailText(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: 11.5, weight: .medium).monospacedDigit())
+            .foregroundStyle(Theme.secondaryText)
+            .lineLimit(1)
+    }
+
     private var detail: String {
         guard let status else { return String(localized: "Checking…", bundle: .module) }
         guard status.reachable else { return String(localized: "Not answering", bundle: .module) }
@@ -244,5 +252,10 @@ private struct ServerRow: View {
             return model.name + memory
         }
         return String(localized: "\(status.models.count) models, none loaded", bundle: .module)
+    }
+
+    /// The loaded model's name without its memory; the whole detail when no model is loaded.
+    private var shortDetail: String {
+        status?.loaded.first?.name ?? detail
     }
 }

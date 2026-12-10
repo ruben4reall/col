@@ -60,6 +60,9 @@ struct PomodoroCard: View {
                     Text(session.phase == .focus ? "Focus" : "Break", bundle: .module)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(tint)
+                        // One line, a little smaller if it must: "Concentration" no longer breaks in two.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Text(Countdown.format(session.countdown.remaining(at: context.date)))
                         .font(.system(size: roomy ? 28 : 22, weight: .semibold, design: .rounded).monospacedDigit())
                         .foregroundStyle(.white)
