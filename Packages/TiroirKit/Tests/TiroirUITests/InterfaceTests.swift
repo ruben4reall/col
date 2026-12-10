@@ -149,7 +149,7 @@ enum TestPaths {
     }
 
     @Test(arguments: TranslationTests.languages) func noTranslationHasADash(in language: String) throws {
-        for (key, units) in try Self.units() {
+        for (_, units) in try Self.units() {
             let value = Self.value(units, language)
             #expect(!value.contains("\u{2014}") && !value.contains("\u{2013}"), "dash in \(language): \(value)")
         }

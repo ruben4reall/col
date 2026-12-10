@@ -56,9 +56,10 @@ import Testing
         #expect(commits.log.count == 4 && commits.log.allSatisfy { !$0.persist })
         editor.endContinuous(action: "Frost", undoManager: undo)
         #expect(commits.log.last?.persist == true && commits.log.count == 5)
-        #expect(undo.undoCount == 1)
+        // One step: a single undo goes back to the start and leaves nothing more to undo (undoCount needs macOS 14.4).
         undo.undo()
         #expect(editor.settings.glass.frost == 0.09)
+        #expect(!undo.canUndo)
     }
 
     @Test func aDragThatEndsWhereItStartedLeavesNoStep() {
@@ -81,11 +82,12 @@ import Testing
         }
         clock.now = 5
         editor.slide(\.glass.frost, to: 0.2, action: "Frost", undoManager: undo)
-        #expect(undo.undoCount == 2)
+        // Two steps: the burst, then the late change, and nothing more to undo (undoCount needs macOS 14.4).
         undo.undo()
         #expect(editor.settings.glass.frost == 0.12)
         undo.undo()
         #expect(editor.settings.glass.frost == 0.09)
+        #expect(!undo.canUndo)
     }
 
     @Test func undoRestoresOneSettingAndLeavesOtherChangesAlone() {

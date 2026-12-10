@@ -92,17 +92,17 @@ import TiroirCore
         #expect(bar.drags.count == drags, "hidden once, left alone after")
     }
 
-    @Test func twoIconsOfOneAppKeepTheirNamesWhenOneHides() async {
+    @Test func twoIconsOfOneAppKeepTheirNamesWhenOneHides() async throws {
         bar.entries.insert(SimulatedBar.Entry(windowID: 120, bundleID: "com.google.drivefs", width: 30, pid: 2000), at: 3)
         await engine.start()
         let before = await engine.scan()
-        let right = try? #require(before.icons.first { $0.id.bundleID == "com.google.drivefs" })
-        let rightID = right?.id
+        let right = try #require(before.icons.first { $0.id.bundleID == "com.google.drivefs" })
+        let rightID = right.id
         #expect(rightID == IconID(bundleID: "com.google.drivefs", key: "#0"))
-        let plan = VisibilityPlan(visible: Set(before.icons.map(\.id)).subtracting([rightID!]), concealed: [rightID!], hiddenApps: [])
+        let plan = VisibilityPlan(visible: Set(before.icons.map(\.id)).subtracting([rightID]), concealed: [rightID], hiddenApps: [])
         _ = await engine.apply(plan)
         let after = await engine.scan()
-        #expect(after.icon(rightID!)?.windowID == right?.windowID, "the hidden icon is still #0")
+        #expect(after.icon(rightID)?.windowID == right.windowID, "the hidden icon is still #0")
         let drags = bar.drags.count
         _ = await engine.apply(plan)
         #expect(bar.drags.count == drags)

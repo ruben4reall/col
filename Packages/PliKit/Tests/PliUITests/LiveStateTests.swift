@@ -1,14 +1,15 @@
 import AppKit
 import Observation
 import PliCore
-import Synchronization
+import os
 import Testing
 @testable import PliUI
 
 @MainActor @Suite struct LiveStateTests {
     @Test func onlyWhatChangedIsTouched() {
         let live = LiveState(LiveSnapshot(lidAngle: 104, restAngle: 110))
-        let angleFired = Mutex(false), permissionFired = Mutex(false)
+        // OSAllocatedUnfairLock rather than Mutex: the package runs from macOS 14, Mutex needs macOS 15.
+        let angleFired = OSAllocatedUnfairLock(initialState: false), permissionFired = OSAllocatedUnfairLock(initialState: false)
         withObservationTracking { _ = live.lidAngle } onChange: { angleFired.withLock { $0 = true } }
         withObservationTracking { _ = live.screenCaptureAllowed } onChange: { permissionFired.withLock { $0 = true } }
         live.apply(LiveSnapshot(lidAngle: 104, restAngle: 110), at: 0)
