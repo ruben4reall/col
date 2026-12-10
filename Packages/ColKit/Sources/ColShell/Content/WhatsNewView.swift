@@ -11,17 +11,18 @@ struct WhatsNewView: View {
         var id: String { symbol }
     }
 
-    /// Col 3.2, in five tiles.
+    /// Col 3.3, in five tiles.
     static let items: [Item] = [
-        Item(symbol: "sparkles", tint: .purple, title: "An intro when Col opens"),
-        Item(symbol: "menubar.rectangle", tint: .indigo, title: "Drawers, redrawn"),
-        Item(symbol: "rectangle.topthird.inset.filled", tint: .teal, title: "Your menu bar in the island"),
-        Item(symbol: "wrench.and.screwdriver.fill", tint: .orange, title: "Fixes all around"),
-        Item(symbol: "pc", tint: .green, title: "On Windows and Linux too"),
+        Item(symbol: "battery.100percent.bolt", tint: .green, title: "Battery care"),
+        Item(symbol: "arrow.down.right.and.arrow.up.left", tint: .teal, title: "A smaller island"),
+        Item(symbol: "clock.fill", tint: .orange, title: "Col Clock, a screen saver"),
+        Item(symbol: "laptopcomputer", tint: .indigo, title: "Pli, inside Col"),
+        Item(symbol: "arrow.down.circle.fill", tint: .blue, title: "Zen’s downloads"),
     ]
 
-    static let releaseURL = URL(string: "https://github.com/ruben4reall/col/releases/tag/v3.2.0")!
-    @State private var drawers = MenuBarDrawers.shared
+    static let releaseURL = URL(string: "https://github.com/ruben4reall/col/releases/tag/v3.3.0")!
+    let navigation: IslandNavigation
+    let battery: BatteryCareModel
 
     @State private var shown = false
     private var still: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
@@ -29,19 +30,21 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("What’s new in Col 3.2", bundle: .module)
+                Text("What’s new in Col 3.3", bundle: .module)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                 Spacer(minLength: 8)
-                // The drawers are this version's news: one click turns them on.
-                if drawers.isSupportedHere, drawers.status == .off {
+                // The battery is this version's news: one click opens its page, where the limit is set. Only where
+                // macOS offers a charge limit (macOS 26.4 or later on Apple silicon).
+                if battery.hasBattery, battery.limit != nil {
                     Button {
-                        drawers.setEnabled(true)
-                        IslandController.shared?.closeIsland()
+                        navigation.show(.battery, otherwise: navigation.route(named: PageDeck.homeID))
                     } label: {
-                        Text("Tidy My Menu Bar", bundle: .module)
+                        Text("Set Charge Limit", bundle: .module)
+                            .lineLimit(1)
                     }
                     .buttonStyle(IslandCapsuleStyle())
+                    .layoutPriority(1)
                 }
                 Link(destination: Self.releaseURL) {
                     HStack(spacing: 3) {
@@ -90,13 +93,13 @@ struct WhatsNewView: View {
 }
 
 /// Remembers which edition the island last introduced: a major version, or a minor one that brings something worth
-/// a card (3.2).
+/// a card (3.2, 3.3).
 @MainActor
 enum WhatsNew {
     private static let majorKey = "whatsNewShownForMajor"
     private static let editionKey = "whatsNewShownForEdition"
     /// The edition the card describes.
-    static let edition = "3.2"
+    static let edition = "3.3"
 
     /// The major version of the running app.
     static var currentMajor: Int {
