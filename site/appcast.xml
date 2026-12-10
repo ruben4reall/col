@@ -3,6 +3,53 @@
     <channel>
         <title>Islet</title>
         <item>
+            <title>3.3.1</title>
+            <pubDate>Thu, 10 Dec 2026 05:12:07 +0100</pubDate>
+            <link>https://getcol.vercel.app</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/ruben4reall/col/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>3.3.1</sparkle:version>
+            <sparkle:shortVersionString>3.3.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- **Fixed**: activities could stay beneath the camera for good when Col read the menu bar once too early, just after
+  an update or at login, or while a busy app answered late. Col now reads it again a second later, then every few
+  seconds until it can, and they come back beside the camera on their own.
+- **Glass, reworked**: under Liquid, Transparent or Tinted glass the open island's body now stays black, and the glass
+  shows only on a rim along its sides and lower edge. Text and controls never sit over the windows behind any more.
+- **Written your way**: the System page writes memory, disk space and network rates with the units and the decimal mark
+  of the Mac's region (9.5 Go, 340 ko/s in French).
+- **Nothing cut short**: in the Small island the Timer and Pomodoro switch and the prompter's Scripts button show
+  their symbols when their names do not fit, and say their names on hover. The battery ring keeps its figure clear of
+  the charge limit's mark.
+- **Quieter by default**: the title of each new song, the intro's chime and the large headphones card are off unless
+  you turn them on in Settings (headphones still show in the closed island). The intro plays once after an install or an
+  update, not at every login. The peek under the pointer settles with less bounce.
+- **A calmer Home page**: without the calendar, one quiet line offers it beside the clock instead of a card.
+- **Find your way**: every page keeps its icon beside the camera, even in the Small island. Tabs that do not fit on the
+  left continue on the right, before Settings, instead of turning into dots; the tabs and Settings are larger and share
+  one size. The battery is now the Battery page's own icon, at the size of the others, its level on hover. The Tools
+  page's colour picker, mirror and keep-awake share one face, a round icon and its name, lined up. The Shelf shows its
+  dashed outline only while files hover over it, and the Clipboard's empty page says it in one line.
+- **Keys**: once the island is open with the shortcut or a click, ← and → turn the pages, ⌘1 to ⌘9 go to one, Esc
+  closes it and ⌘, opens Settings (Settings, Shortcuts and Gestures).
+- **Finished to the detail**: the timer's durations no longer touch their capsule's ends. The System page's five cards
+  share one grid, names, figures and bars on the same lines, with "11 GB of 18 GB" for memory. The Battery page shows
+  its figure beside the ring instead of squeezed inside, and the charge limit is one segmented control, large enough
+  to hit without aiming.
+- **Settings, simpler**: in General, the intro is one choice (with its chime, without sound, never), below where the
+  island shows. In Live Activities, what shows comes first and the order when several run comes last.
+- **Lighter on the processor**: the System page, the timer and the Pomodoro no longer roll their digits and sweep
+  their ring every second. Each roll blurred every digit on the processor: with the System page open, Col used about
+  twenty times less processor time in our measurement, and half the memory. The disk's free space is read every
+  thirty seconds, away from the island's own work, instead of every second.
+- **A drawer of two icons in one gesture**: in the drawers' Layout settings, drop one icon on another and both go
+  into a new drawer named after them ("Postern and Bridge"), like a folder on the iPhone; dropped on an icon already
+  in a drawer, it joins that drawer.
+- **Colours that mean something**: beside the camera, a coming call shows two people in its calendar's colour instead
+  of a camera, which stays for a camera really on (green, as macOS shows it).
+]]></description>
+            <enclosure url="https://github.com/ruben4reall/col/releases/download/v3.3.1/Col-3.3.1.dmg" length="18350079" type="application/octet-stream" sparkle:edSignature="o4SNjlYrdiQ4n03tdCecBeVszta+YxsaMl5wirns1HOWs/v16cura3lkQ9/Qvayb6uVjxawhPObdTwdGsYAbBA=="/>
+        </item>
+        <item>
             <title>3.3.0</title>
             <pubDate>Wed, 09 Dec 2026 21:34:42 +0100</pubDate>
             <link>https://getcol.vercel.app</link>
