@@ -2,6 +2,16 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **What's new in Col 3.3**: the card the island shows once after an update still introduced Col 3.2. It now presents
+  Battery care, the Small island, Col Clock, Pli and Zen's downloads, with a button that opens the Battery page to set
+  the charge limit, where the Mac offers one. In the Small island its long words break at a hyphen, never mid-letter.
+- **Nothing cut short, again**: the Battery page's day card says "24h" when "Last 24 hours" does not fit. In the Small
+  island the Pomodoro's phase stays on one line ("Concentration" in French), and a model server on the AI page shows
+  its model's name, or its own name alone, instead of "qw…4 GB".
+- **VoiceOver**: Pli's settings say durations in full, "45 milliseconds" rather than "45 ms".
+
 ## 3.3.1 (2026-12-10)
 
 - **Fixed**: activities could stay beneath the camera for good when Col read the menu bar once too early, just after
