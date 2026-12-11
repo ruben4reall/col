@@ -210,11 +210,12 @@ private struct ServerRow: View {
                 .lineLimit(1)
                 // The name says which machine: it keeps its room, the model's name gives way.
                 .layoutPriority(1)
-            // The model and its memory while they fit; else the model's name alone, cut at its end if it must be,
-            // rather than "qw…4 GB".
+            // The model and its memory while they fit; else the model's name alone; else nothing rather than
+            // "qwen3:…" or a lone "…": the light already says whether a model is loaded.
             ViewThatFits(in: .horizontal) {
                 detailText(detail)
                 detailText(shortDetail)
+                Color.clear.frame(width: 0, height: 0)
             }
             Spacer(minLength: 0)
             if status?.generating == true, !compact {
