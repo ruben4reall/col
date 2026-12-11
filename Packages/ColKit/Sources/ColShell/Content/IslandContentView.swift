@@ -114,7 +114,7 @@ struct IslandContentView: View {
                 MenuBarAccessNoteView()
                     .transition(.opacity)
             case .whatsNew:
-                WhatsNewView()
+                WhatsNewView(navigation: services.navigation, battery: services.battery)
                     .transition(.opacity)
             }
         }
