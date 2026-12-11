@@ -81,7 +81,10 @@ struct WhatsNewView: View {
                 .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
-                // Some languages need three lines for a title: the tile keeps them whole rather than cut them.
+                // Some languages need three lines for a title: the tile keeps them whole rather than cut them. A tile
+                // is about 60 points wide on the smallest island, so a longer word carries a soft hyphen (U+00AD) in
+                // its translation ("télé\u{AD}chargements", "Bildschirm\u{AD}schoner"): it breaks
+                // there, never mid-letter.
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
