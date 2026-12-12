@@ -188,6 +188,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: ch.rubencatalao.islet.clock
         WRAPPER_EXTENSION: saver
         SKIP_INSTALL: YES
+        # System Settings looks for thumbnail.png and thumbnail@2x.png by name: never one TIFF of both.
+        COMBINE_HIDPI_IMAGES: NO
   # The command line tool. Not `col`: macOS has its own `col` command in /usr/bin.
   ColCommand:
     type: tool
