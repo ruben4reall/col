@@ -97,7 +97,7 @@ final class SettingsModel {
 /// The panes, in the order of the sidebar.
 enum SettingsPane: String, CaseIterable, Identifiable {
     case general, appearance, pages, activities
-    case music, prompter, aiApps, glance, battery, menuBar, pli
+    case music, prompter, aiApps, glance, battery, clock, menuBar, pli
     case permissions, shortcuts, developers, about
     case connect
     var id: String { rawValue }
@@ -124,7 +124,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var group: Group {
         switch self {
         case .general, .appearance, .pages, .activities: .island
-        case .music, .prompter, .aiApps, .glance, .battery, .menuBar, .pli: .modules
+        case .music, .prompter, .aiApps, .glance, .battery, .clock, .menuBar, .pli: .modules
         case .permissions, .shortcuts, .developers, .about, .connect: .app
         }
     }
@@ -141,6 +141,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .glance: LocalizedStringResource("Weather and tools", bundle: .settings)
         case .menuBar: LocalizedStringResource("Menu Bar", bundle: .settings)
         case .battery: LocalizedStringResource("Battery", bundle: .settings)
+        case .clock: LocalizedStringResource("Col Clock", bundle: .settings)
         case .pli: LocalizedStringResource("Pli", bundle: .settings)
         case .permissions: LocalizedStringResource("Permissions", bundle: .settings)
         case .shortcuts: LocalizedStringResource("Shortcuts and gestures", bundle: .settings)
@@ -162,6 +163,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .glance: LocalizedStringResource("The weather, Pomodoro, and what the shelf, clipboard and System pages can do.", bundle: .settings)
         case .menuBar: LocalizedStringResource("The icons of your menu bar, tidied into drawers.", bundle: .settings)
         case .battery: LocalizedStringResource("The charge limit, the battery’s health, and what keeps it young.", bundle: .settings)
+        case .clock: LocalizedStringResource("The clock on your Mac’s screen when it rests: its face, by day and by night.", bundle: .settings)
         case .pli: LocalizedStringResource("Close the lid: the desktop folds like a sheet of glass.", bundle: .settings)
         case .permissions: LocalizedStringResource("What Col may use, and for what.", bundle: .settings)
         case .shortcuts: LocalizedStringResource("Every way to open and drive the island.", bundle: .settings)
@@ -183,6 +185,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .glance: "cloud.sun.fill"
         case .menuBar: "menubar.rectangle"
         case .battery: "battery.75percent"
+        case .clock: "clock.fill"
         case .pli: "laptopcomputer"
         case .permissions: "hand.raised.fill"
         case .shortcuts: "command"
@@ -204,6 +207,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .glance: .cyan
         case .menuBar: .teal
         case .battery: .green
+        case .clock: .indigo
         case .pli: .cyan
         case .permissions: .blue
         case .shortcuts: Color(red: 0.42, green: 0.45, blue: 0.5)
@@ -236,6 +240,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
                        "Graphics processor on the System page", "Convert", "Resize", "Compress", "Text"]
         case .battery: ["Charge limit", "Charge to Full Now", "Optimized Battery Charging", "Maximum capacity", "Charge cycles",
                         "Temperature", "Power adapter", "Health"]
+        case .clock: ["Screen Saver", "Clock", "Flip clock", "Wall clock", "Pilot’s watch", "Large figures", "Add a Picture…", "Night glow"]
         case .menuBar: ["Tidy the menu bar into drawers", "Drawers", "Smart Sort", "Hidden icons", "Search icons", "Focus",
                         "Profiles", "Triggers", "Tiroir"]
         case .pli: ["Fold the desktop when the lid closes", "Glass", "Lid", "Hinge", "Lock"]
@@ -346,6 +351,7 @@ struct SettingsView: View {
         case .glance: GlancePane()
         case .menuBar: MenuBarPane()
         case .battery: BatteryPane()
+        case .clock: ClockPane()
         case .pli: PliPane()
         case .permissions: PermissionsPane()
         case .shortcuts: ShortcutsPane()

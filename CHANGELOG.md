@@ -4,6 +4,9 @@ Each release's section is what Col's update window and the GitHub release show. 
 
 ## Unreleased
 
+- **Col Clock, with the face you choose**: a steel wall clock, a pilot's watch, a flip clock or large figures join the
+  simple one, in six colours. At night the lights go out and the markers and the hands glow, as on a real watch. Or put
+  a picture of your own under the hands. It has its own page in Settings, with a live preview by day and by night.
 - **What's new in Col 3.3**: the card the island shows once after an update still introduced Col 3.2. It now presents
   Battery care, the Small island, Col Clock, Pli and Zen's downloads, with a button that opens the Battery page to set
   the charge limit, where the Mac offers one. In the Small island its long words break at a hyphen, never mid-letter.
