@@ -100,8 +100,10 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
 - **Battery care.** A Battery page sets the charge limit of macOS from the island, from 80 % to 100 %, without a helper
   and without a password, draws the last 24 hours of the battery and says when it runs warm or the charger is too weak
   (macOS 26.4 or later on Apple silicon). Settings, Battery shows its capacity, cycles, temperature and charger.
-- **Col Clock and Pli.** A screen saver with the time, large and quiet on black. And, as you close the lid, your desktop
-  folding on the hinge like a sheet of glass (macOS 26 or later).
+- **Col Clock.** A screen saver with the face you choose: large quiet figures, a steel wall clock, a pilot's watch, a
+  flip clock, or [a picture of yours](docs/clock.md) under the hands. At night the lights go out, and the markers and
+  the hands glow.
+- **Pli.** As you close the lid, your desktop folds on the hinge like a sheet of glass (macOS 26 or later).
 - **Privacy at a glance.** The app using your microphone or camera, right where the camera is, and a button to mute
   your Mac's microphone (⌃⌥⌘M too, if you turn it on). Col unmutes it when you turn the setting off or quit; after a
   crash, it stays muted until Col opens again.

@@ -1,7 +1,7 @@
 import AppKit
 
 /// Col's clock screen saver. It ships inside Col and is copied to ~/Library/Screen Savers when asked, from Settings,
-/// General; once there, Col keeps that copy at its own version.
+/// Col Clock; once there, Col keeps that copy at its own version.
 @MainActor
 public enum ClockSaver {
     static let name = "Col Clock"
