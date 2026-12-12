@@ -94,6 +94,11 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
 - **Files, clipboard, agenda.** A shelf for files with AirDrop that converts, resizes and compresses them and copies
   the text of an image, a searchable clipboard history kept in memory (only the copies you pin are saved), the next
   events of your day with a countdown before a meeting and a Join button for calls, and today's reminders.
+- **A wheel on the files you drag.** Start dragging a file, tap Shift, Command or Control, and a wheel opens under the
+  pointer: drop the file on a petal to convert it, to edit it (compress, crop, annotate, redact, trim, merge, sign a
+  PDF) or to send it on. Pictures, PDFs, documents, spreadsheets, sound, video and archives; the original never
+  changes, the result lands beside it, and everything happens on your Mac. Off until you turn it on, and every petal
+  has its own switch. [How it works](docs/wheel.md).
 - **Tools.** A timer that counts down in the wings, Pomodoro, the weather, a colour picker, a camera mirror, system
   stats with the graphics processor, the battery of your mouse, keyboard and trackpad, keep awake, downloads, Zen's
   downloads too with its extension.
@@ -296,6 +301,8 @@ Each one only if a module you chose needs it:
   - The prompter's phone remote, which listens on your local network only while you turn it on.
   - [Open-Meteo](https://open-meteo.com), for the weather, once you turn it on (Settings, Weather and tools). Only a
     position rounded to about a kilometre is sent, at most every 30 minutes and only while the weather shows.
+  - The sound and video tools of the file wheel (FFmpeg, 11.5 MB), once, from Col's GitHub page, the first time a petal
+    needs them and only if you have not installed FFmpeg yourself. Col checks the file before it uses it.
   - Col Connect, off until you turn it on: it listens on your local network and answers only the devices you paired.
   - The web addresses you give widgets, read only while the widget shows, and a widget's button when you press it.
 - The clipboard history lives in memory and skips copies that password managers mark as private. Only the copies you
@@ -391,6 +398,7 @@ open .build/xcode/Build/Products/Debug/Col.app
 | `Packages/ColKit/Sources/ColCore` | Geometry, the rules that open and close the island, activities, agents, parsers. No AppKit, fully tested |
 | `Packages/ColKit/Sources/ColShell` | The panel, Core Animation drawing, SwiftUI pages, system monitors, the socket server |
 | `Packages/TiroirKit` | The menu bar's drawers, from Tiroir: Smart Sort, the macOS 26 and 27 engines, their windows. Private functions in `TiroirSystem/PrivateAPI.swift` only |
+| `Packages/WheelKit` | The file wheel: `WheelUI` (the gesture, the wheel and its motion) and `WheelEngine` (the conversions, tools and editors behind the petals) |
 | `App/` | Entry point, updates, Shortcuts actions |
 | `MediaBridge/` | The helper that reads now playing information |
 | `CLI/` | The `colctl` command and the agents' hooks |
@@ -404,6 +412,8 @@ open .build/xcode/Build/Products/Debug/Col.app
   icons on macOS 27: the technique of [MenuBarHider](https://github.com/happy666End/MenuBarHider) (MIT) and
   [Ellipsis](https://github.com/ronny/ellipsis) (Apache-2.0), rewritten. The divider on macOS 26: the technique of
   [Hidden Bar](https://github.com/dwarvesf/hidden) (MIT), rewritten.
+- The work behind the file wheel's petals comes from [YummyOrange](https://github.com/furqan4545/yummyorange) (MIT), by
+  Furqan Ali. Sound and video by [FFmpeg](https://ffmpeg.org) (LGPL), a separate program.
 - Updates by [Sparkle](https://sparkle-project.org) (MIT).
 - The logos of AI apps and agents whose app is not installed: [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT). The logos belong to their owners.
 
