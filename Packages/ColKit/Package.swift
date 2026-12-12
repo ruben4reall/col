@@ -15,6 +15,8 @@ let package = Package(
         .package(path: "../TiroirKit"),
         // Pli's fold of the desktop as the lid closes (on from macOS 26 only; nothing of it runs while it is off).
         .package(path: "../PliKit"),
+        // The wheel that opens on a dragged file (nothing of it runs while it is off).
+        .package(path: "../WheelKit"),
     ],
     targets: [
         // Geometry and interaction rules, free of AppKit so they run under `swift test`.
@@ -30,6 +32,8 @@ let package = Package(
             .product(name: "TiroirCore", package: "TiroirKit"),
             .product(name: "PliApp", package: "PliKit"),
             .product(name: "PliUI", package: "PliKit"),
+            .product(name: "WheelEngine", package: "WheelKit"),
+            .product(name: "WheelUI", package: "WheelKit"),
         ], resources: [.process("Resources")]),
         .testTarget(name: "ColCoreTests", dependencies: ["ColCore"]),
         .testTarget(name: "ColShellTests", dependencies: ["ColCore", "ColShell", .product(name: "TiroirCore", package: "TiroirKit")]),

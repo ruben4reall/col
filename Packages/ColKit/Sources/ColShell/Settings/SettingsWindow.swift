@@ -97,7 +97,7 @@ final class SettingsModel {
 /// The panes, in the order of the sidebar.
 enum SettingsPane: String, CaseIterable, Identifiable {
     case general, appearance, pages, activities
-    case music, prompter, aiApps, glance, battery, menuBar, pli
+    case music, prompter, aiApps, glance, wheel, battery, menuBar, pli
     case permissions, shortcuts, developers, about
     case connect
     var id: String { rawValue }
@@ -124,7 +124,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var group: Group {
         switch self {
         case .general, .appearance, .pages, .activities: .island
-        case .music, .prompter, .aiApps, .glance, .battery, .menuBar, .pli: .modules
+        case .music, .prompter, .aiApps, .glance, .wheel, .battery, .menuBar, .pli: .modules
         case .permissions, .shortcuts, .developers, .about, .connect: .app
         }
     }
@@ -142,6 +142,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .menuBar: LocalizedStringResource("Menu Bar", bundle: .settings)
         case .battery: LocalizedStringResource("Battery", bundle: .settings)
         case .pli: LocalizedStringResource("Pli", bundle: .settings)
+        case .wheel: LocalizedStringResource("File wheel", bundle: .settings)
         case .permissions: LocalizedStringResource("Permissions", bundle: .settings)
         case .shortcuts: LocalizedStringResource("Shortcuts and gestures", bundle: .settings)
         case .developers: LocalizedStringResource("Developers", bundle: .settings)
@@ -163,6 +164,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .menuBar: LocalizedStringResource("The icons of your menu bar, tidied into drawers.", bundle: .settings)
         case .battery: LocalizedStringResource("The charge limit, the battery’s health, and what keeps it young.", bundle: .settings)
         case .pli: LocalizedStringResource("Close the lid: the desktop folds like a sheet of glass.", bundle: .settings)
+        case .wheel: LocalizedStringResource("Drag a file, tap a key: convert it, edit it or send it on.", bundle: .settings)
         case .permissions: LocalizedStringResource("What Col may use, and for what.", bundle: .settings)
         case .shortcuts: LocalizedStringResource("Every way to open and drive the island.", bundle: .settings)
         case .developers: LocalizedStringResource("The colctl command, the local API and extensions.", bundle: .settings)
@@ -184,6 +186,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .menuBar: "menubar.rectangle"
         case .battery: "battery.75percent"
         case .pli: "laptopcomputer"
+        case .wheel: "circle.hexagongrid.fill"
         case .permissions: "hand.raised.fill"
         case .shortcuts: "command"
         case .developers: "chevron.left.forwardslash.chevron.right"
@@ -205,6 +208,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .menuBar: .teal
         case .battery: .green
         case .pli: .cyan
+        case .wheel: Color(red: 0.2, green: 0.5, blue: 0.95)
         case .permissions: .blue
         case .shortcuts: Color(red: 0.42, green: 0.45, blue: 0.5)
         case .developers: Color(red: 0.42, green: 0.45, blue: 0.5)
@@ -239,6 +243,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .menuBar: ["Tidy the menu bar into drawers", "Drawers", "Smart Sort", "Hidden icons", "Search icons", "Focus",
                         "Profiles", "Triggers", "Tiroir"]
         case .pli: ["Fold the desktop when the lid closes", "Glass", "Lid", "Hinge", "Lock"]
+        case .wheel: ["Open a wheel on the files you drag", "Convert", "Compress", "Tools", "Actions", "Drag and drop", "PDF", "JPG",
+                      "Sound and video", "ffmpeg", "Archives"]
         case .permissions: ["Accessibility", "Device Control", "Calendars", "Reminders", "Bluetooth", "Camera", "Microphone", "Speech Recognition",
                             "Local Network", "Downloads", "System Audio Recording", "Location"]
         case .shortcuts: ["Keyboard", "Gestures", "Swipe", "Click", "Trackpad", "Right-click"]
@@ -347,6 +353,7 @@ struct SettingsView: View {
         case .menuBar: MenuBarPane()
         case .battery: BatteryPane()
         case .pli: PliPane()
+        case .wheel: WheelPane()
         case .permissions: PermissionsPane()
         case .shortcuts: ShortcutsPane()
         case .developers: DevelopersPane(extensions: extensions)
