@@ -12,13 +12,23 @@ public protocol WallpaperProviding: AnyObject {
 
 @MainActor
 public final class WallpaperProvider: WallpaperProviding {
-    public init() {}
+    /// Where a display's picture may be, best first.
+    public typealias Pictures = @MainActor (CGDirectDisplayID) -> [URL]
+    private let pictures: Pictures
+
+    /// A host that knows better where macOS keeps the wallpaper, or which folders may be read without a prompt, says so
+    /// with `pictures`; alone, Pli asks macOS.
+    public init(pictures: Pictures? = nil) {
+        self.pictures = pictures ?? { id in
+            DisplayInfo.screen(for: id).flatMap { NSWorkspace.shared.desktopImageURL(for: $0) }.map { [$0] } ?? []
+        }
+    }
 
     public func load(for display: DisplayDescription, darkAppearance: Bool, completion: @escaping @MainActor (WallpaperSource) -> Void) {
-        let url = DisplayInfo.screen(for: display.id).flatMap { NSWorkspace.shared.desktopImageURL(for: $0) }
+        let urls = pictures(display.id)
         let width = display.pixelWidth, height = display.pixelHeight, id = display.id
         Task.detached(priority: .userInitiated) {
-            guard let source = WallpaperRenderer.render(url: url, width: width, height: height,
+            guard let source = WallpaperRenderer.render(urls: urls, width: width, height: height,
                                                         darkAppearance: darkAppearance, displayID: id) else { return }
             await completion(source)
         }
@@ -29,9 +39,10 @@ public final class WallpaperProvider: WallpaperProviding {
 enum WallpaperRenderer {
     static let videoExtensions: Set<String> = ["mov", "mp4", "m4v"]
 
-    static func render(url: URL?, width: Int, height: Int, darkAppearance: Bool, displayID: CGDirectDisplayID) -> WallpaperSource? {
+    /// The first of `urls` that gives a picture.
+    static func render(urls: [URL], width: Int, height: Int, darkAppearance: Bool, displayID: CGDirectDisplayID) -> WallpaperSource? {
         guard let buffer = PixelBuffers.make(width: width, height: height) else { return nil }
-        let image = url.flatMap(imageURL(for:)).flatMap { loadImage(at: $0, darkAppearance: darkAppearance) }
+        let image = urls.lazy.compactMap { imageURL(for: $0).flatMap { loadImage(at: $0, darkAppearance: darkAppearance) } }.first
         draw(image, into: buffer)
         return WallpaperSource(pixelBuffer: buffer, displayID: displayID)
     }

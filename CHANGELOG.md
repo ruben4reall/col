@@ -22,6 +22,11 @@ Each release's section is what Col's update window and the GitHub release show. 
   the panel lists, and profiles to switch to with a right-click. Col reads only what shows.
 - **Room in the menu bar**: on macOS 27 a switch takes macOS's own battery, Wi-Fi, sound and Bluetooth icons out while
   the one icon shows them, and puts them back as they were when you turn it off or quit Col.
+- **Pli folds without any permission**: until now, without Screen Recording, closing the lid only brought a blur too
+  faint to see. Your wallpaper now folds on the hinge, following the lid's angle; allow Screen Recording and your
+  windows fold with it.
+- **Pli's settings, in Col's**: the glass, the lid, the shortcuts and a MacBook to try them on are all in Settings, Pli,
+  in Col's ten languages, with a button that plays the fold on your screen. No second window any more.
 - **What's new in Col 3.4**: the card the island shows once after an update presents the wheel and the one icon, each
   with the button that turns it on.
 - **Nothing cut short, again**: the Battery page's day card says "24h" when "Last 24 hours" does not fit. In the Small

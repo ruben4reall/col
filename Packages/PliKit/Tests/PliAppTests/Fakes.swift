@@ -164,7 +164,7 @@ enum TestPictures {
 
 @MainActor final class FakeSurfaces: SurfacePresenting {
     enum Call: Equatable {
-        case snapshot, release, wallpaper, hideAll
+        case snapshot, release, wallpaper, desktopWallpaper, hideAll
         case show(Surface)
         case render(Surface, Double)
         case hide(Surface, Double)
@@ -185,6 +185,7 @@ enum TestPictures {
     func setDesktopSnapshot(_ snapshot: DesktopSnapshot) { log(.snapshot) }
     func releaseDesktopSnapshot() { log(.release) }
     func setLockWallpaper(_ wallpaper: WallpaperSource) { log(.wallpaper) }
+    func setDesktopWallpaper(_ wallpaper: WallpaperSource) { log(.desktopWallpaper) }
     func show(_ surface: Surface) { shown.insert(surface); log(.show(surface)) }
     func render(_ surface: Surface, progress: Double) { log(.render(surface, progress)) }
     func hide(_ surface: Surface, fade: Double) { shown.remove(surface); log(.hide(surface, fade)) }

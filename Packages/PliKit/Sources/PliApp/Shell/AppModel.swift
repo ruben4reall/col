@@ -36,7 +36,7 @@ public final class AppModel: InterfaceServices {
     private var symbolFlush: (any Cancellable)?
 
     public init(options: LaunchOptions = .current, defaults: UserDefaults = .standard,
-                updater: any UpdateChecking = NoUpdates()) {
+                updater: any UpdateChecking = NoUpdates(), wallpaper: WallpaperProvider.Pictures? = nil) {
         self.options = options
         let store = SettingsStore(defaults: defaults)
         let loaded = store.load()
@@ -52,7 +52,7 @@ public final class AppModel: InterfaceServices {
         let locker = ScreenLocker(functions: PrivateAPI.login())
         let cursor = BackgroundCursor(functions: PrivateAPI.cursor())
         let snapshotter = ScreenSnapshotter()
-        let wallpapers = WallpaperProvider()
+        let wallpapers = WallpaperProvider(pictures: wallpaper)
         let scheduler = MainScheduler()
         let simulator = options.simulateLid ? SimulatedLidSensor() : nil
         let adapters = DirectorRuntime.Adapters(

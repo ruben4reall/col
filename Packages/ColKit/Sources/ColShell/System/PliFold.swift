@@ -1,7 +1,6 @@
 import AppKit
 import PliApp
 import PliUI
-import SwiftUI
 
 /// Pli as one of Col's options: as the lid closes, the desktop turns to a sheet of glass that folds on the hinge,
 /// following the lid's real angle. Off, nothing of Pli runs, not even its renderer. On, it needs macOS 26 or later,
@@ -46,10 +45,6 @@ final class PliFold {
     func start() {
         guard isEnabled else { return }
         activate()
-        // `-ColPliSettings YES` opens Pli's settings as Col starts, for screenshots.
-        if UserDefaults.standard.bool(forKey: "ColPliSettings") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in MainActor.assumeIsolated { self?.openSettings() } }
-        }
     }
 
     /// The switch in Settings, Pli.
@@ -65,10 +60,10 @@ final class PliFold {
         observers = []
     }
 
-    /// Pli's own settings: its look, its motion and what sets it off, in a window of their own.
-    func openSettings() {
-        guard #available(macOS 26, *), let runner = runner as? PliFoldRunner else { return }
-        runner.openSettings()
+    /// Pli's settings, presets and preview, for Settings, Pli; nil while nothing of Pli runs.
+    var interface: InterfaceModel? {
+        guard status == .running, #available(macOS 26, *) else { return nil }
+        return (runner as? PliFoldRunner)?.interface
     }
 
     private func activate() {
@@ -136,48 +131,21 @@ final class PliFold {
 @MainActor
 private final class PliFoldRunner {
     private let model: AppModel
-    private var window: NSWindow?
+    var interface: InterfaceModel { model.interface }
 
     init(settings: UserDefaults) {
-        model = AppModel(options: LaunchOptions(hosted: true), defaults: settings, updater: NoUpdates())
+        model = AppModel(options: LaunchOptions(hosted: true), defaults: settings, updater: NoUpdates()) { display in
+            // Col's own reader: the picture macOS really shows, never one that would ask for a folder.
+            NSScreen.screens
+                .first { $0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID == display }
+                .map(DesktopPicture.candidates) ?? []
+        }
         model.start()
+        // Col's switch is the only one: Pli's own, turned off in the window it had in Col 3.3, would leave it on in vain.
+        model.interface.editor.setQuietly(\.general.enabled, to: true)
     }
 
     func stop() {
-        window?.close()
         model.stop()
     }
-
-    func openSettings() {
-        if let window {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate()
-            return
-        }
-        let host = NSHostingController(rootView: PliUI.SettingsWindow(interface: model.interface))
-        host.sizingOptions = [.preferredContentSize]
-        // Pli draws under the title bar itself: no safe area, or the window keeps an empty band at the bottom.
-        host.safeAreaRegions = []
-        let window = NSWindow(contentViewController: host)
-        window.title = "Pli"
-        window.styleMask = [.titled, .closable, .fullSizeContentView]
-        window.titlebarAppearsTransparent = true
-        window.titleVisibility = .hidden
-        window.isReleasedWhenClosed = false
-        window.center()
-        self.window = window
-        WindowPresence.shared.add(window)
-        let token = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, let window = self.window else { return }
-                WindowPresence.shared.remove(window)
-                self.window = nil
-            }
-        }
-        closeObserver = token
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate()
-    }
-
-    private var closeObserver: NSObjectProtocol?
 }

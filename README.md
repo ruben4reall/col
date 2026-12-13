@@ -110,7 +110,8 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
   and without a password, draws the last 24 hours of the battery and says when it runs warm or the charger is too weak
   (macOS 26.4 or later on Apple silicon). Settings, Battery shows its capacity, cycles, temperature and charger.
 - **Col Clock and Pli.** A screen saver with the time, large and quiet on black. And, as you close the lid, your desktop
-  folding on the hinge like a sheet of glass (macOS 26 or later).
+  folding on the hinge like a sheet of glass (macOS 26 or later): your wallpaper without any permission, your windows too
+  with Screen Recording.
 - **Privacy at a glance.** The app using your microphone or camera, right where the camera is, and a button to mute
   your Mac's microphone (⌃⌥⌘M too, if you turn it on). Col unmutes it when you turn the setting off or quit; after a
   crash, it stays muted until Col opens again.
