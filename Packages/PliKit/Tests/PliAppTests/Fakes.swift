@@ -252,3 +252,22 @@ extension DisplayDescription {
 extension RuntimeEnvironment {
     static var macBook: RuntimeEnvironment { RuntimeEnvironment(displays: [.macBookPanel], isLaptop: true) }
 }
+
+@MainActor final class FakeLidSwitch: LidSwitching {
+    var isAvailable: Bool
+    /// What macOS would answer; it may not have said so yet.
+    var isShut = false
+    private var told = false
+    private var onChange: (@MainActor (Bool) -> Void)?
+
+    init(available: Bool = false) { isAvailable = available }
+
+    func start(onChange: @escaping @MainActor (Bool) -> Void) { self.onChange = onChange }
+    func stop() { onChange = nil }
+
+    func check() {
+        guard told != isShut else { return }
+        told = isShut
+        onChange?(isShut)
+    }
+}

@@ -18,6 +18,8 @@ public struct LiveSnapshot: Sendable, Equatable {
     /// The learned rest position (spec 6.2).
     public var restAngle: Double?
     public var sensorAvailable: Bool
+    /// macOS says whether the lid is shut: without an angle sensor, the fold goes by that.
+    public var lidSwitchAvailable: Bool
     public var screenCaptureAllowed: Bool
     /// The permission was asked for in this session: a relaunch may be what it still needs (spec R5).
     public var permissionRequested: Bool
@@ -34,13 +36,14 @@ public struct LiveSnapshot: Sendable, Equatable {
     public var displayAspectRatio: Double
 
     public init(lidAngle: Double? = nil, restAngle: Double? = nil, sensorAvailable: Bool = true,
-                screenCaptureAllowed: Bool = true, permissionRequested: Bool = false, paused: Bool = false,
+                lidSwitchAvailable: Bool = false, screenCaptureAllowed: Bool = true, permissionRequested: Bool = false, paused: Bool = false,
                 canLockNow: Bool = true, lockScreenSurfaceAvailable: Bool = true, cursorHidingAvailable: Bool = true,
                 reduceMotion: Bool = false, refusedShortcuts: Set<ShortcutAction> = [], displayWidthMM: Double = 302,
                 displayAspectRatio: Double = 1512.0 / 982.0) {
         self.lidAngle = lidAngle
         self.restAngle = restAngle
         self.sensorAvailable = sensorAvailable
+        self.lidSwitchAvailable = lidSwitchAvailable
         self.screenCaptureAllowed = screenCaptureAllowed
         self.permissionRequested = permissionRequested
         self.paused = paused
@@ -61,6 +64,7 @@ public final class LiveState {
     public private(set) var lidAngle: Double?
     public private(set) var restAngle: Double?
     public private(set) var sensorAvailable: Bool
+    public private(set) var lidSwitchAvailable: Bool
     public private(set) var screenCaptureAllowed: Bool
     public private(set) var permissionRequested: Bool
     public private(set) var paused: Bool
@@ -71,6 +75,8 @@ public final class LiveState {
     public private(set) var refusedShortcuts: Set<ShortcutAction>
     public private(set) var displayWidthMM: Double
     public private(set) var displayAspectRatio: Double
+    /// The fold answers the lid, by its angle or, without one, by whether it is shut.
+    public var foldsWithLid: Bool { sensorAvailable || lidSwitchAvailable }
     /// What the menu bar symbol draws: 5° steps, at most 30 changes per second (spec 8.2).
     public private(set) var symbolPose: MenuBarSymbol.Pose
     @ObservationIgnored private var throttle: SymbolThrottle
@@ -79,6 +85,7 @@ public final class LiveState {
         lidAngle = snapshot.lidAngle
         restAngle = snapshot.restAngle
         sensorAvailable = snapshot.sensorAvailable
+        lidSwitchAvailable = snapshot.lidSwitchAvailable
         screenCaptureAllowed = snapshot.screenCaptureAllowed
         permissionRequested = snapshot.permissionRequested
         paused = snapshot.paused
@@ -95,7 +102,7 @@ public final class LiveState {
     }
 
     public var snapshot: LiveSnapshot {
-        LiveSnapshot(lidAngle: lidAngle, restAngle: restAngle, sensorAvailable: sensorAvailable,
+        LiveSnapshot(lidAngle: lidAngle, restAngle: restAngle, sensorAvailable: sensorAvailable, lidSwitchAvailable: lidSwitchAvailable,
                      screenCaptureAllowed: screenCaptureAllowed, permissionRequested: permissionRequested, paused: paused,
                      canLockNow: canLockNow, lockScreenSurfaceAvailable: lockScreenSurfaceAvailable,
                      cursorHidingAvailable: cursorHidingAvailable, reduceMotion: reduceMotion,
@@ -110,6 +117,7 @@ public final class LiveState {
         if lidAngle != new.lidAngle { lidAngle = new.lidAngle }
         if restAngle != new.restAngle { restAngle = new.restAngle }
         if sensorAvailable != new.sensorAvailable { sensorAvailable = new.sensorAvailable }
+        if lidSwitchAvailable != new.lidSwitchAvailable { lidSwitchAvailable = new.lidSwitchAvailable }
         if screenCaptureAllowed != new.screenCaptureAllowed { screenCaptureAllowed = new.screenCaptureAllowed }
         if permissionRequested != new.permissionRequested { permissionRequested = new.permissionRequested }
         if paused != new.paused { paused = new.paused }

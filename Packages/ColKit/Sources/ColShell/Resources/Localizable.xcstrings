@@ -70802,6 +70802,198 @@
           }
         }
       }
+    },
+    "Around the camera": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autour de la caméra"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um die Kamera"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rond de camera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attorno alla fotocamera"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alrededor de la cámara"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em volta da câmera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラのまわり"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 주변"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "环绕摄像头"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "環繞攝影機"
+          }
+        }
+      }
+    },
+    "On the MacBook’s screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l’écran du MacBook"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Bildschirm des MacBook"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op het scherm van de MacBook"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sullo schermo del MacBook"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la pantalla del MacBook"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tela do MacBook"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacBookの画面"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacBook 화면에서"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 MacBook 屏幕上"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 MacBook 螢幕上"
+          }
+        }
+      }
+    },
+    "The hinge of this Mac does not tell its angle: the desktop waits folded while the lid is shut, and unfolds as you open it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La charnière de ce Mac ne donne pas son angle : le bureau attend plié quand l’écran est fermé, et se déplie quand vous l’ouvrez."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Scharnier dieses Mac meldet keinen Winkel: Der Schreibtisch wartet gefaltet, solange der Deckel zu ist, und entfaltet sich beim Öffnen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het scharnier van deze Mac geeft geen hoek door: het bureaublad wacht gevouwen zolang het scherm dicht is en vouwt open als je het opent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cerniera di questo Mac non indica l’angolo: la scrivania resta piegata a schermo chiuso e si apre quando lo sollevi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bisagra de este Mac no indica su ángulo: el escritorio espera plegado con la tapa cerrada y se despliega al abrirla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dobradiça deste Mac não informa o ângulo: a mesa espera dobrada com a tampa fechada e se desdobra quando você a abre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacのヒンジは角度を伝えません。閉じている間、デスクトップは折りたたまれたまま待ち、開くと広がります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 힌지는 각도를 알려 주지 않습니다. 덮개가 닫혀 있는 동안 데스크탑은 접힌 채로 기다리다가 열면 펼쳐집니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 的铰链不提供角度：合上时桌面保持折叠，打开时随之展开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部 Mac 的鉸鏈不提供角度：闔上時桌面保持摺疊，打開時隨之展開。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

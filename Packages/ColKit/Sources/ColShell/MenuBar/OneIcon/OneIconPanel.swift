@@ -2,6 +2,7 @@ import AppKit
 import ColCore
 import Observation
 import SwiftUI
+import TiroirUI
 
 /// Where the panel stands: on its list, or on a reading's page.
 @MainActor
@@ -78,6 +79,11 @@ final class OneIconPanelController {
         observers.append((workspace, workspace.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.close() }
         }))
+        if NSScreen.anyTakesTouch {
+            observers.append((.default, NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.close() }
+            }))
+        }
     }
 
     /// A click on the icon itself is the icon's to answer: it closes the panel or turns its page.

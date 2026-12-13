@@ -4071,6 +4071,7 @@
         }
       }
     },
+    "The hinge of this Mac does not tell its angle. The desktop waits folded while the lid is shut, and the shortcuts fold it at any time." : {},
     "The iPhone Duo fold, on your MacBook." : {},
     "The last part of the travel, where the glass fades to black." : {
       "localizations" : {
@@ -4271,6 +4272,7 @@
     "This Mac has no lid angle sensor." : {},
     "This Mac has no lid angle sensor. Play the demo to see the fold." : {},
     "This Mac has no lid angle sensor. The demo, the animated lock and the unlock reveal still work." : {},
+    "This Mac has no lid angle sensor: the desktop waits folded while the lid is shut, and unfolds as you open it." : {},
     "This file is larger than 64 KB, so it is not a Pli preset." : {},
     "This file is not a Pli preset." : {},
     "This preset file is damaged and cannot be opened." : {},
@@ -4473,6 +4475,7 @@
     "Unavailable" : {},
     "Unavailable on this version of macOS" : {},
     "Unfold on Lock Screen" : {},
+    "Unfolds as you open the lid" : {},
     "Unlock Reveal" : {
       "localizations" : {
         "fr" : {

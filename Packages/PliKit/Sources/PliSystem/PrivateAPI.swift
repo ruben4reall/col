@@ -38,10 +38,11 @@ public enum PrivateAPI {
 
     // C signatures, as used by SkyLightWindow (MIT) and macTilt on macOS 26.
     public typealias MainConnectionID = @convention(c) () -> Int32
-    public typealias SpaceCreate = @convention(c) (Int32, Int32, Int32) -> Int32
-    public typealias SpaceSetAbsoluteLevel = @convention(c) (Int32, Int32, Int32) -> Int32
+    // A connection id is 32 bits wide, a space id 64: SkyLight passes it on whole.
+    public typealias SpaceCreate = @convention(c) (Int32, Int32, Int32) -> UInt64
+    public typealias SpaceSetAbsoluteLevel = @convention(c) (Int32, UInt64, Int32) -> Int32
     public typealias ShowSpaces = @convention(c) (Int32, CFArray) -> Int32
-    public typealias SpaceAddWindowsAndRemoveFromSpaces = @convention(c) (Int32, Int32, CFArray, Int32) -> Int32
+    public typealias SpaceAddWindowsAndRemoveFromSpaces = @convention(c) (Int32, UInt64, CFArray, Int32) -> Int32
     public typealias LockScreenImmediate = @convention(c) () -> Int32
     public typealias SetConnectionProperty = @convention(c) (Int32, Int32, CFString, CFBoolean) -> Int32
 
@@ -105,14 +106,16 @@ public final class LockScreenSpace {
 
     private let functions: PrivateAPI.SkyLightFunctions
     private var connection: Int32 = 0
-    private var space: Int32 = 0
+    private var space: UInt64 = 0
 
     public init?(functions: PrivateAPI.SkyLightFunctions?) {
         guard let functions else { return nil }
         self.functions = functions
     }
 
-    /// Moves `window` into the space, creating the space on first use. Call it after every `orderFront`.
+    /// Moves `window` into the space, creating the space on first use. Call it after every `orderFront`. False when
+    /// there is no space to move it to. What SkyLight answers to the move itself says nothing: on macOS 27.2 it is 3
+    /// for a window that did move, as for one sent to a space that does not exist.
     @discardableResult
     public func adopt(_ window: NSWindow) -> Bool {
         guard window.windowNumber > 0 else { return false }
@@ -121,11 +124,12 @@ public final class LockScreenSpace {
             space = functions.spaceCreate(connection, 1, 0)
             guard space != 0 else { return false }
             _ = functions.spaceSetAbsoluteLevel(connection, space, Self.absoluteLevel)
-            _ = functions.showSpaces(connection, [space] as CFArray)
+            _ = functions.showSpaces(connection, [NSNumber(value: space)] as CFArray)
         }
         window.canBecomeVisibleWithoutLogin = true
         window.level = Self.windowLevel
-        return functions.spaceAddWindowsAndRemoveFromSpaces(connection, space, [window.windowNumber] as CFArray, Self.moveFlags) == 0
+        _ = functions.spaceAddWindowsAndRemoveFromSpaces(connection, space, [NSNumber(value: window.windowNumber)] as CFArray, Self.moveFlags)
+        return true
     }
 }
 

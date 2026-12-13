@@ -55,8 +55,10 @@ public final class AppModel: InterfaceServices {
         let wallpapers = WallpaperProvider(pictures: wallpaper)
         let scheduler = MainScheduler()
         let simulator = options.simulateLid ? SimulatedLidSensor() : nil
+        let sensor: any LidSensing = if let simulator { simulator } else if options.ignoresLidSensor { NoLidSensor() } else { LidSensor() }
         let adapters = DirectorRuntime.Adapters(
-            sensor: simulator ?? LidSensor(),
+            sensor: sensor,
+            lidSwitch: LidSwitch(),
             snapshotter: snapshotter,
             wallpapers: wallpapers,
             surfaces: OverlayController(renderer: renderer, lockSpace: lockSpace),
@@ -238,6 +240,13 @@ public final class AppModel: InterfaceServices {
         if regular { NSApplication.shared.activate() }
     }
 
+    /// Shuts the lid and opens it two seconds later, as macOS would say it, without touching it. It only shows with
+    /// `PLI_NO_LID_SENSOR=1`, or on a MacBook whose hinge has no sensor.
+    public func rehearseLid() {
+        runtime.lidSwitched(isShut: true)
+        scheduler.after(2) { [weak self] in self?.runtime.lidSwitched(isShut: false) }
+    }
+
     public func open(_ url: URL) {
         NSWorkspace.shared.open(url)
     }
@@ -251,6 +260,7 @@ public final class AppModel: InterfaceServices {
     /// Every runtime change reaches the interface; the menu bar symbol's own limit (30 per second) may defer a redraw.
     private func publishLive() {
         let snapshot = LiveSnapshotBuilder.make(environment: runtime.environment, sensorAvailable: runtime.sensorAvailable,
+                                                lidSwitchAvailable: runtime.lidSwitchAvailable,
                                                 lidAngle: runtime.lidAngle, rest: runtime.director.lid.rest,
                                                 cursorHidingAvailable: cursor.isAvailable,
                                                 permissionRequested: permissionRequested, refused: refusedShortcuts)

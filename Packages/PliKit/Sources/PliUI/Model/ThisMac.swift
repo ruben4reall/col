@@ -58,7 +58,9 @@ public struct Compatibility: Equatable, Sendable {
     public enum Level: Equatable, Sendable {
         /// The fold follows the lid.
         case full
-        /// No lid sensor Pli can read: the shortcuts only (demo, animated lock, unlock reveal).
+        /// No angle, but macOS says when the lid is shut: the desktop unfolds as it opens.
+        case onOpening
+        /// No lid at all: the shortcuts only (demo, animated lock, unlock reveal).
         case shortcutsOnly
     }
 
@@ -68,9 +70,27 @@ public struct Compatibility: Equatable, Sendable {
     public var capture: Bool
 
     public init(live: LiveSnapshot) {
-        level = live.sensorAvailable ? .full : .shortcutsOnly
+        level = live.sensorAvailable ? .full : live.lidSwitchAvailable ? .onOpening : .shortcutsOnly
         lockScreen = live.lockScreenSurfaceAvailable
         animatedLock = live.canLockNow
         capture = live.screenCaptureAllowed
+    }
+}
+
+extension Compatibility.Level {
+    var title: String {
+        switch self {
+        case .full: Strings.foldsWithYourLid
+        case .onOpening: Strings.unfoldsOnOpening
+        case .shortcutsOnly: Strings.shortcutsOnly
+        }
+    }
+
+    var note: String {
+        switch self {
+        case .full: Strings.foldsWithYourLidNote
+        case .onOpening: Strings.unfoldsOnOpeningNote
+        case .shortcutsOnly: Strings.shortcutsOnlyNote
+        }
     }
 }

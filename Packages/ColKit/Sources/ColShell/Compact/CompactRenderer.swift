@@ -46,9 +46,9 @@ final class CompactRenderer {
 
     /// Width each wing needs to show its item of `presentation` comfortably: an icon's wing stays an icon's width
     /// beside a line of text. A side without an item asks for nothing.
-    func wingWidths(for presentation: CompactPresentation?, notchHeight: CGFloat) -> (leading: CGFloat, trailing: CGFloat) {
+    func wingWidths(for presentation: CompactPresentation?, rowHeight: CGFloat) -> (leading: CGFloat, trailing: CGFloat) {
         guard let presentation else { return (0, 0) }
-        let side = WingSlot.side(for: notchHeight)
+        let side = WingSlot.side(for: rowHeight)
         func width(_ item: CompactItem?) -> CGFloat {
             guard let item else { return 0 }
             return itemWidth(item, side: side, textLimit: wingLimit - WingSlot.padding * 2) + WingSlot.padding * 2
@@ -95,7 +95,7 @@ final class CompactRenderer {
     /// Shows `presentation`, positioning each item in the middle of its wing.
     func show(_ presentation: CompactPresentation?, layout: IslandLayout, wings: Wings, canvasHeight: CGFloat) {
         let beneath = wings.beneath && layout.canHangBeneath
-        let side = beneath ? IslandLayout.beneathItem : WingSlot.side(for: layout.notch.height)
+        let side = beneath ? IslandLayout.beneathItem : WingSlot.side(for: layout.rowHeight)
         for (slot, item, isLeading) in [(leading, presentation?.leading, true), (trailing, presentation?.trailing, false)] {
             let center = layout.wingCenter(leading: isLeading, wings: wings)
             // Canvas coordinates are top-left; the layer tree is bottom-left.
@@ -155,7 +155,7 @@ final class CompactRenderer {
 @MainActor
 private final class WingSlot {
     static let padding: CGFloat = 7
-    static func side(for notchHeight: CGFloat) -> CGFloat { max(14, notchHeight - 14) }
+    static func side(for rowHeight: CGFloat) -> CGFloat { max(14, rowHeight - 14) }
 
     let container = CALayer()
     /// Image or symbol contents.

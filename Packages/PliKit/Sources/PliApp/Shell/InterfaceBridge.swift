@@ -5,8 +5,8 @@ import PliUI
 
 /// What the interface shows of the running app, read from the runtime and the Mac.
 enum LiveSnapshotBuilder {
-    static func make(environment: RuntimeEnvironment, sensorAvailable: Bool, lidAngle: Double?, rest: Double?,
-                     cursorHidingAvailable: Bool, permissionRequested: Bool, refused: Set<HotKeys.Action>) -> LiveSnapshot {
+    static func make(environment: RuntimeEnvironment, sensorAvailable: Bool, lidSwitchAvailable: Bool = false,
+                     lidAngle: Double?, rest: Double?, cursorHidingAvailable: Bool, permissionRequested: Bool, refused: Set<HotKeys.Action>) -> LiveSnapshot {
         let display = previewDisplay(in: environment)
         let widthMM = display.map { Double($0.pixelWidth) / $0.pixelsPerMM } ?? PreviewPicture.fallbackWidthMM
         let aspect = display.flatMap { $0.pixelHeight > 0 ? Double($0.pixelWidth) / Double($0.pixelHeight) : nil } ?? 1512.0 / 982.0
@@ -14,6 +14,7 @@ enum LiveSnapshotBuilder {
             lidAngle: sensorAvailable ? lidAngle : nil,
             restAngle: sensorAvailable ? rest : nil,
             sensorAvailable: sensorAvailable,
+            lidSwitchAvailable: lidSwitchAvailable,
             screenCaptureAllowed: environment.screenCaptureAllowed,
             permissionRequested: permissionRequested,
             paused: environment.effectTarget == nil,

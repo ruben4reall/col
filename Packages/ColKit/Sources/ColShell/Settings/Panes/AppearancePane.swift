@@ -14,6 +14,8 @@ struct AppearancePane: View {
     @State private var activitiesBeneath = Preferences.activitiesBeneath
     /// This Mac has a screen with a notch.
     private let hasNotch = NSScreen.screens.contains { $0.safeAreaInsets.top > 0 }
+    /// Its camera sits in a hole of the screen rather than in a notch.
+    private let hasHole = IslandController.shared?.notchMetrics?.hole != nil
     /// Replays the opening of the island in the stage after a change.
     @State private var replay = 0
 
@@ -72,12 +74,16 @@ struct AppearancePane: View {
             Section {
                 if hasNotch {
                     Picker(selection: $notchStyle) {
-                        Text("In the notch", bundle: .module).tag(FloatingStyle.notch)
+                        (hasHole ? Text("Around the camera", bundle: .module) : Text("In the notch", bundle: .module)).tag(FloatingStyle.notch)
                         Text("Below the menu bar", bundle: .module).tag(FloatingStyle.below)
                     } label: {
                         HStack(spacing: 12) {
                             IconTile(symbol: "macbook", tint: .gray)
-                            Text("On the screen with the notch", bundle: .module)
+                            if hasHole {
+                                Text("On the MacBook’s screen", bundle: .module)
+                            } else {
+                                Text("On the screen with the notch", bundle: .module)
+                            }
                         }
                     }
                     .onChange(of: notchStyle) {

@@ -51,6 +51,30 @@ private func stubAddress() -> UnsafeMutableRawPointer {
         #expect(!cursor.isAvailable && count.hides == 0 && !cursor.isHidden)
     }
 
+    /// A space id is 64 bits wide: every function gets it whole. What the move answers is not an error.
+    @Test @MainActor func theSpaceIsNeverCutInHalf() throws {
+        Self.spaces = []
+        let functions = PrivateAPI.SkyLightFunctions(
+            mainConnectionID: { 7 },
+            spaceCreate: { _, _, _ in 0x1_0000_0002 },
+            spaceSetAbsoluteLevel: { _, space, _ in PrivateAPITests.spaces.append(space); return 0 },
+            showSpaces: { _, spaces in
+                PrivateAPITests.spaces += (spaces as? [NSNumber] ?? []).map(\.uint64Value)
+                return 0
+            },
+            spaceAddWindowsAndRemoveFromSpaces: { _, space, _, _ in PrivateAPITests.spaces.append(space); return 3 }
+        )
+        let space = try #require(LockScreenSpace(functions: functions))
+        let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 4, height: 4), styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.orderFrontRegardless()
+        defer { window.close() }
+        #expect(space.adopt(window))
+        #expect(Self.spaces == [0x1_0000_0002, 0x1_0000_0002, 0x1_0000_0002])
+    }
+
+    nonisolated(unsafe) private static var spaces: [UInt64] = []
+
     @Test func theCursorIsHiddenAndShownInPairs() {
         final class Count { var hides = 0; var shows = 0 }
         let count = Count()
