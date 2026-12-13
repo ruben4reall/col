@@ -9,6 +9,7 @@ struct OneIconPane: View {
     @State private var setup = Preferences.oneIconSetup
     @State private var size = Preferences.oneIconSize
     @State private var unfolds = Preferences.oneIconUnfolds
+    @State private var replaces = Preferences.oneIconReplaces
     @State private var moments = Preferences.oneIconMoments
     @State private var profiles = Preferences.oneIconProfiles
     @State private var isNaming = false
@@ -23,7 +24,12 @@ struct OneIconPane: View {
                            detail: "Battery, Wi-Fi, volume and more in a single icon of the menu bar. Point at it and it unfolds; click it and its panel opens.",
                            isOn: $isOn)
                     .onChange(of: isOn) { Preferences.oneIconEnabled = isOn }
-                if isOn {
+                if isOn, ReplacedIcons.isOffered {
+                    IconToggle(symbol: "eye.slash.fill", tint: .gray, title: "Take out macOS’s own icons",
+                               detail: "Battery, Wi-Fi, Sound and Bluetooth leave the menu bar while this icon shows them. They come back when you turn this off or quit Col.",
+                               isOn: $replaces)
+                        .onChange(of: replaces) { Preferences.oneIconReplaces = replaces }
+                } else if isOn {
                     IconRow(symbol: "eye.slash.fill", tint: .gray, title: Text("macOS’s own icons", bundle: .module),
                             detail: Text("Battery, Wi-Fi and Sound can leave the menu bar now: macOS has a switch for each in its settings.", bundle: .module)) {
                         Button {

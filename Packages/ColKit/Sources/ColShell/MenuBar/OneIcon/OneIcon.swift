@@ -14,6 +14,7 @@ final class OneIcon: NSObject {
     private(set) var setup = OneIconSetup()
 
     @ObservationIgnored private weak var system: SystemActivities?
+    @ObservationIgnored private let macIcons = ReplacedIcons()
     @ObservationIgnored private var item: NSStatusItem?
     @ObservationIgnored private var pointer: OneIconPointer?
     @ObservationIgnored private var panel: OneIconPanelController?
@@ -66,12 +67,14 @@ final class OneIcon: NSObject {
             makeItem()
         }
         pointer?.isActive = Preferences.oneIconUnfolds && !setup.unfolded.isEmpty
+        macIcons.replace(Preferences.oneIconReplaces && ReplacedIcons.isOffered ? shown : [])
         if pointer?.isActive == false, panel == nil { fold(immediately: true) }
         readings.need(needed, watched: isUnfolded || panel != nil)
         redraw(crossing: former != setup)
     }
 
     func stop() {
+        macIcons.replace([])
         guard item != nil else { return }
         closePanel()
         hover?.cancel()
@@ -90,6 +93,11 @@ final class OneIcon: NSObject {
         }
         item = nil
         pointer = nil
+    }
+
+    /// What the icon shows without its panel, folded or unfolded.
+    private var shown: Set<MacReading> {
+        Preferences.oneIconUnfolds ? setup.inTheMark.union(setup.unfolded) : setup.inTheMark
     }
 
     private var needed: Set<MacReading> {
@@ -116,7 +124,7 @@ final class OneIcon: NSObject {
             button.imagePosition = .imageOnly
             let pointer = OneIconPointer(frame: button.bounds)
             pointer.autoresizingMask = [.width, .height]
-            pointer.onMove = { [weak self] x in self?.pointerMoved(to: x) }
+            pointer.onMove = { [weak self] in self?.pointerMoved() }
             pointer.onExit = { [weak self] in self?.pointerLeft() }
             button.addSubview(pointer)
             self.pointer = pointer
@@ -192,15 +200,17 @@ final class OneIcon: NSObject {
         guard unfolding == foldTarget, crossing == 1 else { return }
         animation?.invalidate()
         animation = nil
+        // The readings came to the pointer, which may not move again.
+        if isUnfolded, panel == nil { highlight() }
     }
 
     // MARK: Unfolding
 
-    private func pointerMoved(to x: CGFloat) {
+    private func pointerMoved() {
         hover?.cancel()
         hover = nil
         if isUnfolded {
-            highlight(at: x)
+            highlight()
             return
         }
         guard NSEvent.pressedMouseButtons == 0 else { return }
@@ -234,6 +244,7 @@ final class OneIcon: NSObject {
         if reducesMotion {
             unfolding = 1
             paint()
+            highlight()
         } else {
             animate()
         }
@@ -252,18 +263,23 @@ final class OneIcon: NSObject {
         }
     }
 
-    private func highlight(at x: CGFloat) {
-        let reading = reading(at: x)
+    private func highlight() {
+        let reading = readingUnderPointer
         guard reading != highlighted else { return }
         highlighted = reading
         paint()
     }
 
-    /// The reading under `x`, in the button; nil while the icon is folded.
-    private func reading(at x: CGFloat) -> MacReading? {
-        guard isUnfolded, let button = item?.button, let image = button.image else { return nil }
-        let origin = (button.bounds.width - image.size.width) / 2
-        return OneIconDrawing.reading(at: x - origin, of: segments, side: CGFloat(Preferences.oneIconSize.side))
+    /// The reading under the pointer; nil while the icon is folded, or when the pointer is elsewhere (a click from
+    /// VoiceOver). Asked of the pointer itself: macOS 27 draws the menu bar in its own process, and the events it passes
+    /// on give the middle of the icon for a click and an old place while the icon widens.
+    private var readingUnderPointer: MacReading? {
+        guard isUnfolded, let button = item?.button, let image = button.image, let window = button.window else { return nil }
+        let frame = window.convertToScreen(button.convert(button.bounds, to: nil))
+        let pointer = NSEvent.mouseLocation
+        guard frame.minX...frame.maxX ~= pointer.x, pointer.y >= frame.minY - 2 else { return nil }
+        let origin = frame.midX - image.size.width / 2
+        return OneIconDrawing.reading(at: pointer.x - origin, of: segments, side: CGFloat(Preferences.oneIconSize.side))
     }
 
     // MARK: Moments
@@ -312,11 +328,13 @@ final class OneIcon: NSObject {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             closePanel()
-            menu().popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
+            // Given to the item for one click, so macOS places it as any other menu of the menu bar.
+            item?.menu = menu()
+            button.performClick(nil)
+            item?.menu = nil
             return
         }
-        let x = event.map { button.convert($0.locationInWindow, from: nil).x }
-        let reading = x.flatMap { self.reading(at: $0) }
+        let reading = readingUnderPointer
         if let panel {
             // A second click closes it; one on another reading goes to its page.
             if let reading, panel.reading != reading, Preferences.oneIconPanelShows(reading) { panel.show(reading) } else { closePanel() }
@@ -395,7 +413,7 @@ extension OneIconProfile {
 
 /// Tells where the pointer is over the icon, without taking its clicks.
 private final class OneIconPointer: NSView {
-    var onMove: ((CGFloat) -> Void)?
+    var onMove: (() -> Void)?
     var onExit: (() -> Void)?
     var isActive = true
 
@@ -405,8 +423,8 @@ private final class OneIconPointer: NSView {
         addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect], owner: self))
     }
 
-    override func mouseEntered(with event: NSEvent) { if isActive { onMove?(convert(event.locationInWindow, from: nil).x) } }
-    override func mouseMoved(with event: NSEvent) { if isActive { onMove?(convert(event.locationInWindow, from: nil).x) } }
+    override func mouseEntered(with event: NSEvent) { if isActive { onMove?() } }
+    override func mouseMoved(with event: NSEvent) { if isActive { onMove?() } }
     override func mouseExited(with event: NSEvent) { if isActive { onExit?() } }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }

@@ -21,6 +21,43 @@ struct OneIconModelTests {
         #expect(MacReadings.interval(for: [.disk], watched: false) == 60)
     }
 
+    /// Control Centre's preferences and Col's memory, in the test's hands.
+    private final class FakeBar {
+        var settings: [String: Int] = [:]
+        var former: [String: Int] = [:]
+        @MainActor var icons: ReplacedIcons {
+            ReplacedIcons(store: .init(read: { self.settings[$0] }, write: { self.settings[$0] = $1 },
+                                       former: { self.former }, remember: { self.former = $0 }))
+        }
+    }
+
+    @Test func takesOutMacIconsAndPutsThemBackAsTheyWere() {
+        let bar = FakeBar()
+        bar.settings = ["WiFi": 18, "Bluetooth": 24]
+        bar.icons.replace([.battery, .wifi, .bluetooth, .memory])
+        #expect(bar.settings == ["Battery": 24, "WiFi": 24, "Bluetooth": 24])
+        // Again, as after a crash and a new launch: what was there before is not forgotten.
+        bar.icons.replace([.battery, .wifi, .bluetooth])
+        #expect(bar.former == ["Battery": ReplacedIcons.unset, "WiFi": 18])
+        // One the icon no longer shows comes back alone.
+        bar.icons.replace([.battery])
+        #expect(bar.settings == ["Battery": 24, "WiFi": 18, "Bluetooth": 24])
+        bar.icons.replace([])
+        // Bluetooth was out before Col: it stays out.
+        #expect(bar.settings == ["WiFi": 18, "Bluetooth": 24])
+        #expect(bar.former.isEmpty)
+    }
+
+    @Test func leavesAnIconThePersonBroughtBack() {
+        let bar = FakeBar()
+        bar.icons.replace([.volume])
+        bar.settings["Sound"] = 18
+        bar.icons.replace([.volume])
+        #expect(bar.settings["Sound"] == 18)
+        bar.icons.replace([])
+        #expect(bar.settings["Sound"] == 18)
+    }
+
     @Test func listsEachNetworkOnce() {
         let spots = WiFiReader.merged([
             .init(name: "Cafe", rssi: -50, isSecure: false, isKnown: false),

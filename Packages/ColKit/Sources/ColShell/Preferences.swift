@@ -432,6 +432,17 @@ enum Preferences {
         get { bool("oneIcon.moments", default: true) }
         set { defaults.set(newValue, forKey: "oneIcon.moments"); changed() }
     }
+    /// Takes macOS's own icons out of the menu bar for the readings the one icon shows. Off until asked for: they are
+    /// macOS's settings.
+    static var oneIconReplaces: Bool {
+        get { bool("oneIcon.replaces", default: false) }
+        set { defaults.set(newValue, forKey: "oneIcon.replaces"); changed() }
+    }
+    /// What macOS's icons were set to before Col took them out, by their names in Control Centre's preferences.
+    static var oneIconTakenOut: [String: Int] {
+        get { defaults.dictionary(forKey: "oneIcon.takenOut") as? [String: Int] ?? [:] }
+        set { if newValue.isEmpty { defaults.removeObject(forKey: "oneIcon.takenOut") } else { defaults.set(newValue, forKey: "oneIcon.takenOut") } }
+    }
     static func oneIconPanelShows(_ reading: MacReading) -> Bool { bool("oneIcon.panel.\(reading.rawValue)", default: true) }
     static func setOneIconPanel(_ reading: MacReading, shown: Bool) {
         defaults.set(shown, forKey: "oneIcon.panel.\(reading.rawValue)")

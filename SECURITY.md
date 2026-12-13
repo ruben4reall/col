@@ -151,6 +151,9 @@ processor and the disks from macOS's public interfaces, only for the readings th
 you click, it turns the Wi-Fi on or off and joins a network (Core WLAN), connects or lets go of a Bluetooth device, and
 sets the volume, the output and the charge limit. The password you type to join a network is handed to macOS and not
 kept. The names of the networks and the Mac's address on yours are shown, never written down or sent.
+When you turn on "Take out macOS's own icons", Col writes up to four values in Control Centre's preferences
+(`com.apple.controlcenter`, this Mac only: `Battery`, `WiFi`, `Bluetooth`, `Sound`), the ones macOS's own settings write,
+remembers what they were, and puts them back when you turn it off or quit.
 
 The microphone's mute (the Live page's button, or ⌃⌥⌘M once you turn it on) sets the default microphone's own mute,
 or turns its input volume to zero when it has none, and needs no permission. What Col muted is written in its

@@ -37,7 +37,8 @@ struct OneIconSegment: Equatable {
 @MainActor
 enum OneIconDrawing {
     private static let gap: CGFloat = 12
-    private static let inset: CGFloat = 2
+    /// Room at the right end for the lit reading's rounded edge.
+    private static let inset: CGFloat = gap / 2
 
     // MARK: Images
 

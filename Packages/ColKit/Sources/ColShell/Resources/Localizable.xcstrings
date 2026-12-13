@@ -68818,6 +68818,134 @@
           }
         }
       }
+    },
+    "Take out macOS’s own icons": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enlever les icônes de macOS"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbole von macOS entfernen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder de symbolen van macOS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Togli le icone di macOS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar los iconos de macOS"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirar os ícones do macOS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSのアイコンを外す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 아이콘 빼기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 macOS 自带的图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 macOS 內建的圖像"
+          }
+        }
+      }
+    },
+    "Battery, Wi-Fi, Sound and Bluetooth leave the menu bar while this icon shows them. They come back when you turn this off or quit Col.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batterie, le Wi-Fi, le son et le Bluetooth quittent la barre des menus tant que cette icône les affiche. Ils reviennent si vous désactivez ceci ou quittez Col."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie, WLAN, Ton und Bluetooth verlassen die Menüleiste, solange dieses Symbol sie anzeigt. Sie kommen zurück, wenn Sie dies ausschalten oder Col beenden."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterij, wifi, geluid en Bluetooth verdwijnen uit de menubalk zolang dit symbool ze toont. Ze komen terug als je dit uitzet of Col stopt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteria, Wi-Fi, suono e Bluetooth lasciano la barra dei menu finché questa icona li mostra. Tornano quando disattivi questa opzione o esci da Col."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La batería, el Wi-Fi, el sonido y el Bluetooth salen de la barra de menús mientras este icono los muestra. Vuelven al desactivar esto o salir de Col."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bateria, Wi-Fi, som e Bluetooth saem da barra de menus enquanto este ícone os mostra. Eles voltam quando você desativa isto ou encerra o Col."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアイコンが表示している間、バッテリー、Wi-Fi、サウンド、Bluetoothはメニューバーから外れます。オフにするかColを終了すると元に戻ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 아이콘이 표시하는 동안 배터리, Wi-Fi, 사운드, Bluetooth가 메뉴 막대에서 빠집니다. 이 옵션을 끄거나 Col을 종료하면 다시 나타납니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此图标显示电池、Wi-Fi、声音和蓝牙时，它们会离开菜单栏。关闭此选项或退出 Col 后会恢复。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此圖像顯示電池、Wi-Fi、聲音和藍牙時，它們會離開選單列。關閉此選項或結束 Col 後會恢復。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

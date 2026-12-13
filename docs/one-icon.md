@@ -3,8 +3,11 @@
 Battery, Wi-Fi, volume and more, folded into a single icon of the menu bar. Point at it and it unfolds into one icon
 per reading; click it and a panel opens. It is off until you turn it on, in Settings, One icon.
 
-Once it is there, macOS's own battery, Wi-Fi and sound icons can go: the same page opens the settings of macOS that
-hold their switches. Col never hides them by itself.
+Once it is there, macOS's own icons can go, to save their room: **Take out macOS's own icons**, on the same page, takes
+the battery, Wi-Fi, sound and Bluetooth ones out of the menu bar while the one icon shows the same reading, folded or
+unfolded. They come back as they were when you turn this off, turn the one icon off, or quit Col. It is off until you
+ask: these are macOS's own settings, the ones its Menu Bar page writes. If Col ends without putting them back, its next
+launch does, or that page of macOS's settings. Before macOS 27, which follows them at once, Col opens that page instead.
 
 The first time, the icon lands at the right end, beside Control Centre. Hold Command and drag it to put it elsewhere:
 macOS remembers its place.

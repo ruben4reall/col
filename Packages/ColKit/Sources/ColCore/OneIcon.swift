@@ -101,7 +101,7 @@ public enum OneIconMath {
     /// 3 h 05 as "3 h 05", under an hour "48 min": hours and minutes as `locale` writes them.
     public static func duration(minutes: Int, locale: Locale = .autoupdatingCurrent) -> String {
         let allowed: Set<Duration.UnitsFormatStyle.Unit> = minutes >= 60 ? [.hours, .minutes] : [.minutes]
-        return Duration.seconds(minutes * 60).formatted(.units(allowed: allowed, width: .narrow).locale(locale))
+        return Duration.seconds(minutes * 60).formatted(.units(allowed: allowed, width: .abbreviated).locale(locale))
     }
 
     /// How long the Mac has been on: days and hours, then hours and minutes.

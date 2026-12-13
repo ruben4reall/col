@@ -103,8 +103,8 @@ struct OneIconTests {
 
     @Test func durationsReadAsThePersonWritesThem() {
         let english = Locale(identifier: "en_US")
-        #expect(OneIconMath.duration(minutes: 35, locale: english) == "35m")
-        #expect(OneIconMath.duration(minutes: 185, locale: english) == "3h 5m")
+        #expect(OneIconMath.duration(minutes: 35, locale: english) == "35 min")
+        #expect(OneIconMath.duration(minutes: 185, locale: english) == "3 hr, 5 min")
         #expect(OneIconMath.uptime(seconds: 93_600, locale: english).contains("1 day"))
     }
 }

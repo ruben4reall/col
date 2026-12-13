@@ -102,7 +102,7 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
 - **One icon for the battery, the Wi-Fi and the volume.** A ring, a symbol and four dots in a single icon of the menu
   bar. Point at it and it unfolds; click it and a panel opens with a page for each of eight readings, to join a
   network, connect a device or choose the output. You choose what it shows, its colour and its size, and keep profiles.
-  Off until you turn it on. [How it works](docs/one-icon.md).
+  On macOS 27 it can take macOS's own icons out of the menu bar, and put them back. Off until you turn it on. [How it works](docs/one-icon.md).
 - **Tools.** A timer that counts down in the wings, Pomodoro, the weather, a colour picker, a camera mirror, system
   stats with the graphics processor, the battery of your mouse, keyboard and trackpad, keep awake, downloads, Zen's
   downloads too with its extension.
