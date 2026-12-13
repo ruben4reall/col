@@ -131,7 +131,7 @@ private struct PliLook: View {
         let state = interface.presetState
         let isBlur = interface.settings.general.rendering == .alwaysBasic
         Section {
-            Picker(selection: Binding(get: { state.preset.id }, set: choose)) {
+            Picker(selection: Binding(get: { state.preset.id }, set: { choose($0) })) {
                 ForEach(interface.presets.builtIns) { Text(Strings.presetName($0)).tag($0.id) }
                 if !interface.presets.userPresets.isEmpty {
                     Divider()
