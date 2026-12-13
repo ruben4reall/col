@@ -235,6 +235,8 @@ private struct TabButton<Icon: View>: View {
                     Circle().fill(Color.orange).frame(width: 6, height: 6).offset(x: -2, y: 2)
                 }
             }
+            // The whole height of the row answers: easier to hit, the more so with a finger.
+            .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
@@ -260,6 +262,7 @@ private struct BarButton<Icon: View>: View {
                 .foregroundStyle(hovering ? Color.white : Theme.secondaryText)
                 .frame(width: cell, height: 24)
                 .background { if hovering { Capsule().fill(Color.white.opacity(0.06)) } }
+                .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())

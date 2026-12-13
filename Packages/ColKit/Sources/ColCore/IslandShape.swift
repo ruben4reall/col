@@ -159,24 +159,39 @@ public struct IslandLayout: Equatable, Sendable {
         self.sideRoom = sideRoom
     }
 
-    /// The style in effect, nil for an island hanging from a real notch.
+    /// The style in effect, nil for an island hanging from a real notch. Around a camera in a hole of the screen there is
+    /// nothing to hang from: the island is a capsule on the camera's line, or sits below the menu bar.
     public var style: FloatingStyle? {
-        if notch.isHardware { return floating == .below ? .below : nil }
+        if notch.isHardware {
+            if floating == .below { return .below }
+            return notch.hole == nil ? nil : .pill
+        }
         return floating
     }
+
+    /// The island is a capsule around a camera in a hole of the screen.
+    public var circlesCamera: Bool { notch.hole != nil && style == .pill }
+
+    /// Height of the row the camera is in: what the closed island's items and the open island's tabs are centred on.
+    public var rowHeight: CGFloat { circlesCamera ? pillHeight : notch.height }
+
+    /// Width of the island with nothing to show.
+    var bareWidth: CGFloat { circlesCamera ? notch.hole?.width ?? notch.width : notch.width }
 
     /// The island sits in the menu bar row, where menus and icons around it must stay clear: under a real notch, as a
     /// drawn notch, or as a pill.
     public var sharesMenuBar: Bool { style != .below }
 
-    /// The island hangs from the top edge, as a real or a drawn notch: an activity with no room beside the camera can
-    /// go beneath it.
-    public var canHangBeneath: Bool { style == nil || style == .notch }
+    /// An activity with no room beside the camera can go beneath it: in a strip of the island that hangs from the top
+    /// edge, as a real or a drawn notch, or in a small capsule of its own under a camera in a hole.
+    public var canHangBeneath: Bool { style == nil || style == .notch || circlesCamera }
 
     /// Height of the strip beneath the camera, its items' height, and how far they keep from its rounded corners.
     public static let beneathHeight: CGFloat = 22
     public static let beneathItem: CGFloat = 15
     public static let beneathInset: CGFloat = 13
+    /// Distance from the menu bar down to the strip when it floats on its own.
+    static let beneathDrop: CGFloat = 4
     /// Room between the two items of the strip.
     public static let beneathGap: CGFloat = 8
     /// Widest the two items of the strip may be together, the gap between them included.
@@ -216,6 +231,13 @@ public struct IslandLayout: Equatable, Sendable {
             // In the menu bar, clear of the top edge: a capsule closed, a card with four round corners open.
             shape.earRadius = 0
             shape.gap = pillInset
+            if wings.beneath, state != .expanded, canHangBeneath {
+                // Under the camera's line, below the menu bar: macOS's island and the menus keep theirs.
+                shape.gap = notch.height + Self.beneathDrop
+                shape.height = Self.beneathHeight + 4 + (state == .peek ? 4 : 0)
+                shape.cornerRadius = shape.height / 2
+                return shape
+            }
             switch state {
             case .collapsed:
                 shape.height = pillHeight
@@ -235,7 +257,7 @@ public struct IslandLayout: Equatable, Sendable {
     static let floatingGap: CGFloat = 6
 
     /// Distance between the pill and the top edge, and its height: centred in the menu bar.
-    var pillInset: CGFloat { max(2, min(3, (notch.height - 16) / 2)) }
+    var pillInset: CGFloat { notch.hole?.inset ?? max(2, min(3, (notch.height - 16) / 2)) }
     var pillHeight: CGFloat { notch.height - pillInset * 2 }
 
     private func attachedShape(for state: IslandState, wings: Wings) -> IslandShape {
@@ -252,10 +274,11 @@ public struct IslandLayout: Equatable, Sendable {
         }
         let span = wings.leading + wings.trailing
         let offset = (wings.trailing - wings.leading) / 2
+        let middle = wings.isEmpty ? bareWidth : notch.width
         switch state {
         case .collapsed:
             return IslandShape(
-                width: notch.width + span,
+                width: middle + span,
                 height: notch.height,
                 earRadius: wings.isEmpty ? 4 : Self.wingEar,
                 cornerRadius: wings.isEmpty ? 9 : 12,
@@ -263,13 +286,13 @@ public struct IslandLayout: Equatable, Sendable {
             )
         case .peek:
             return IslandShape(
-                width: notch.width + span + peekSwell(wings), height: notch.height + Self.peekRise,
+                width: middle + span + peekSwell(wings), height: notch.height + Self.peekRise,
                 earRadius: wings.isEmpty ? Self.ear : Self.wingEar, cornerRadius: 13, offset: offset
             )
         case .expanded:
             return IslandShape(
                 width: max(size.open.width, notch.width + 160),
-                height: notch.height + size.open.content,
+                height: rowHeight + size.open.content,
                 earRadius: 14,
                 cornerRadius: 34
             )
@@ -281,6 +304,8 @@ public struct IslandLayout: Equatable, Sendable {
     private func peekSwell(_ wings: Wings) -> CGFloat {
         guard wings.isEmpty else { return Self.peekSwellWithWings }
         guard let sideRoom else { return Self.peekSwell }
+        // Around a hole the room is measured from what the island keeps clear, and the bare island is well inside it.
+        if circlesCamera { return sideRoom > 0 ? Self.peekSwell : 0 }
         let ear = style == .pill ? 0 : Self.ear
         return min(Self.peekSwell, max(0, (sideRoom - ear) * 2)).rounded(.down)
     }
@@ -310,7 +335,8 @@ public struct IslandLayout: Equatable, Sendable {
             let collapsed = shape(for: .collapsed, wings: wings)
             let half = notch.width / 2 - Self.beneathInset
             let x = leading ? -half + wings.leading / 2 : half - wings.trailing / 2
-            return CGPoint(x: canvasSize.width / 2 + x, y: collapsed.gap + notch.height + Self.beneathHeight / 2)
+            let y = circlesCamera ? collapsed.gap + collapsed.height / 2 : collapsed.gap + notch.height + Self.beneathHeight / 2
+            return CGPoint(x: canvasSize.width / 2 + x, y: y)
         }
         let offset = notch.width / 2 + (leading ? wings.leading : wings.trailing) / 2
         let collapsed = shape(for: .collapsed, wings: wings)
@@ -322,6 +348,14 @@ public struct IslandLayout: Equatable, Sendable {
     public var contentFrame: CGRect {
         let open = shape(for: .expanded)
         return CGRect(x: (canvasSize.width - open.width) / 2, y: open.gap, width: open.width, height: open.height)
+    }
+
+    /// Where the pointer is on the island, top-left origin: the shape, and for a capsule in the menu bar the few points
+    /// above it too, so a pointer pushed against the top edge of the screen still finds it.
+    public func hoverFrame(for state: IslandState, wings: Wings = .none) -> CGRect {
+        let frame = frame(for: state, wings: wings)
+        guard style == .pill, frame.minY < notch.height else { return frame }
+        return CGRect(x: frame.minX, y: 0, width: frame.width, height: frame.maxY)
     }
 
     /// Bounding box of the shape for a state in the canvas, top-left origin.
