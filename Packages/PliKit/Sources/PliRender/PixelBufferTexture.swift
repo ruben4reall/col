@@ -27,6 +27,11 @@ public final class PixelBufferImporter: @unchecked Sendable {
         self.cache = cache
     }
 
+    /// Lets go of the pictures nobody reads any more. Left alone, the cache keeps the last one until the next.
+    public func flush() {
+        CVMetalTextureCacheFlush(cache, 0)
+    }
+
     public func texture(for pixelBuffer: CVPixelBuffer) throws -> PixelBufferTexture {
         guard CVPixelBufferGetPixelFormatType(pixelBuffer) == kCVPixelFormatType_32BGRA,
               CVPixelBufferGetIOSurface(pixelBuffer) != nil else { throw RenderError.allocationFailed }

@@ -13,7 +13,9 @@ import QuartzCore
 public final class GlassSurfaceView: NSView {
     public let renderer: GlassRenderer
     private let importer: PixelBufferImporter
-    private let metalLayer = CAMetalLayer()
+    /// Only while it draws. Made smaller, a Metal layer still keeps the three pictures it last drew, each the size of the
+    /// screen (69 MB on a 14-inch MacBook Pro): the one way to have them back is to let the layer itself go.
+    private var metalLayer: CAMetalLayer?
     private var source: PreparedSource?
     private var displayLink: CADisplayLink?
     private var frameHandler: (@MainActor (CFTimeInterval) -> Void)?
@@ -22,22 +24,11 @@ public final class GlassSurfaceView: NSView {
         self.renderer = renderer
         importer = try PixelBufferImporter(device: renderer.device)
         super.init(frame: frame)
-        metalLayer.device = renderer.device
-        metalLayer.pixelFormat = .bgra8Unorm
-        metalLayer.colorspace = CGColorSpace(name: CGColorSpace.displayP3)
-        metalLayer.wantsExtendedDynamicRangeContent = false
-        metalLayer.framebufferOnly = true
-        metalLayer.isOpaque = false
-        metalLayer.maximumDrawableCount = 3
-        metalLayer.allowsNextDrawableTimeout = true
         wantsLayer = true
-        updateDrawableSize()
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    public override func makeBackingLayer() -> CALayer { metalLayer }
 
     public override var isOpaque: Bool { false }
 
@@ -58,8 +49,12 @@ public final class GlassSurfaceView: NSView {
     }
 
     /// Pixels of the drawable: the view's bounds at its window's backing scale.
-    public var drawableSize: CGSize { metalLayer.drawableSize }
+    public var drawableSize: CGSize {
+        CGSize(width: max(bounds.width * scale, 1), height: max(bounds.height * scale, 1))
+    }
     public var hasSource: Bool { source != nil }
+    /// False until the first frame, and after `rest()`.
+    public var holdsFrames: Bool { metalLayer != nil }
 
     /// Takes a new picture: maps it without a copy and builds its blur pyramid on the GPU. The pyramid is queued
     /// before any later frame on the same queue, so the next `draw` can use it at once.
@@ -75,15 +70,16 @@ public final class GlassSurfaceView: NSView {
     /// Lets the picture go (spec 7.2: released 1 s after returning to rest).
     public func clearSource() {
         source = nil
+        importer.flush()
     }
 
     /// Draws one frame now; without a picture, black. False when no drawable was available.
     @discardableResult
     public func draw(progress: Double, parameters: GlassParameters, pixelsPerMM: Double,
                      quality: RenderQuality = .full, reduceMotion: Bool = false) -> Bool {
-        let size = metalLayer.drawableSize
-        guard size.width >= 1, size.height >= 1,
-              let drawable = metalLayer.nextDrawable(),
+        let layer = metalLayer ?? makeMetalLayer()
+        let size = layer.drawableSize
+        guard let drawable = layer.nextDrawable(),
               let buffer = renderer.commandQueue.makeCommandBuffer() else { return false }
         if let source {
             let geometry = GlassGeometry(width: Double(size.width), height: Double(size.height), pixelsPerMM: pixelsPerMM)
@@ -101,13 +97,13 @@ public final class GlassSurfaceView: NSView {
         return true
     }
 
-    /// Presents a fully transparent frame, so an old picture can never flash when the view is shown again.
-    public func presentClear() {
-        guard metalLayer.drawableSize.width >= 1, let drawable = metalLayer.nextDrawable(),
-              let buffer = renderer.commandQueue.makeCommandBuffer(),
-              clear(drawable.texture, alpha: 0, into: buffer) else { return }
-        buffer.present(drawable)
-        buffer.commit()
+    /// Off screen until the next `draw`: the view shows nothing, so an old picture can never flash when it comes back,
+    /// and holds no picture of its own.
+    public func rest() {
+        guard let layer = metalLayer else { return }
+        metalLayer = nil
+        withoutAnimation { layer.removeFromSuperlayer() }
+        importer.flush()
     }
 
     /// Standalone pacing: calls `handler` on every refresh of the display this view is on, up to 120 Hz.
@@ -130,11 +126,38 @@ public final class GlassSurfaceView: NSView {
         frameHandler?(link.targetTimestamp)
     }
 
+    private var scale: CGFloat { window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2 }
+
+    private func makeMetalLayer() -> CAMetalLayer {
+        let new = CAMetalLayer()
+        new.device = renderer.device
+        new.pixelFormat = .bgra8Unorm
+        new.colorspace = CGColorSpace(name: CGColorSpace.displayP3)
+        new.wantsExtendedDynamicRangeContent = false
+        new.framebufferOnly = true
+        new.isOpaque = false
+        new.maximumDrawableCount = 3
+        new.allowsNextDrawableTimeout = true
+        metalLayer = new
+        updateDrawableSize()
+        withoutAnimation { layer?.addSublayer(new) }
+        return new
+    }
+
     private func updateDrawableSize() {
-        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
-        metalLayer.contentsScale = scale
-        let size = CGSize(width: max(bounds.width * scale, 1), height: max(bounds.height * scale, 1))
-        if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
+        guard let metalLayer else { return }
+        withoutAnimation {
+            metalLayer.contentsScale = scale
+            metalLayer.frame = bounds
+        }
+        if metalLayer.drawableSize != drawableSize { metalLayer.drawableSize = drawableSize }
+    }
+
+    private func withoutAnimation(_ change: () -> Void) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        change()
+        CATransaction.commit()
     }
 
     private func clear(_ texture: MTLTexture, alpha: Double, into buffer: MTLCommandBuffer) -> Bool {

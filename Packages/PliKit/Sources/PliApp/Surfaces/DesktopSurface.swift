@@ -113,7 +113,7 @@ final class DesktopSurface {
 
     func hide(fade: Double) {
         isVisible = false
-        window.dismiss(fade: fade) { [weak self] in self?.glass?.presentClear() }
+        window.dismiss(fade: fade) { [weak self] in self?.glass?.rest() }
     }
 
     func close() {

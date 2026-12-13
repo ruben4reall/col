@@ -47,6 +47,9 @@ import Testing
         let sample = try #require(sensor.latest)
         #expect(sensor.isAvailable)
         #expect((0...180).contains(sample.angle))
+        let resting = sample.sequence
+        try await Task.sleep(for: .milliseconds(1200))
+        #expect((sensor.latest?.sequence ?? 0) > resting + 2)   // at rest it goes on reading, twice a second at least
         sensor.setMode(.active(hz: 120))
         let before = sample.sequence
         try await Task.sleep(for: .milliseconds(200))

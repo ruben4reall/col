@@ -25,7 +25,7 @@ public enum LidSensorUpdate: Sendable, Equatable {
 
 /// How often the sensor is read (spec 10.3).
 public enum LidPollingMode: Sendable, Equatable {
-    /// Lid at rest: pushed reports, plus `LidSensor.restPollingHz` reads per second.
+    /// Lid at rest: pushed reports, plus readings as `LidPace` spaces them.
     case rest
     /// During a gesture: reads at the display's rate.
     case active(hz: Double)

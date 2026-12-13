@@ -49,8 +49,43 @@ struct GlassSurfaceViewTests {
         try view.setSource(try pixelBuffer(width: 128, height: 80), halfResolution: false)
         #expect(view.hasSource)
         #expect(view.draw(progress: 0.5, parameters: .duo, pixelsPerMM: 10, quality: .light, reduceMotion: true))
-        view.presentClear()
         view.clearSource()
         #expect(!view.hasSource)
+    }
+
+    /// Tells when the object it is attached to goes.
+    private final class Departure {
+        let gone: () -> Void
+        init(_ gone: @escaping () -> Void) { self.gone = gone }
+        deinit { gone() }
+    }
+
+    /// The picture of the desktop is not kept in memory once the fold is over, and no later than that.
+    @Test func thePictureIsLetGo() async throws {
+        let view = try GlassSurfaceView(renderer: try GlassRenderer(), frame: NSRect(x: 0, y: 0, width: 64, height: 40))
+        nonisolated(unsafe) var gone = false
+        try autoreleasepool {
+            let picture = try pixelBuffer(width: 128, height: 80)
+            objc_setAssociatedObject(picture, "departure", Departure { gone = true }, .OBJC_ASSOCIATION_RETAIN)
+            try view.setSource(picture, halfResolution: false)
+            #expect(view.draw(progress: 0.5, parameters: .duo, pixelsPerMM: 10))
+        }
+        autoreleasepool { view.clearSource() }
+        for _ in 0..<50 where !gone { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(gone)
+    }
+
+    /// At rest it holds no picture of its own, and the next frame is whole again.
+    @Test func atRestItHoldsNothing() throws {
+        let view = try GlassSurfaceView(renderer: try GlassRenderer(), frame: NSRect(x: 0, y: 0, width: 64, height: 40))
+        #expect(!view.holdsFrames)
+        #expect(view.draw(progress: 0.5, parameters: .duo, pixelsPerMM: 10))
+        #expect(view.holdsFrames && view.layer?.sublayers?.count == 1)
+        view.rest()
+        view.setFrameSize(NSSize(width: 32, height: 20))
+        #expect(!view.holdsFrames && view.layer?.sublayers?.isEmpty != false)
+        #expect(view.draw(progress: 0.5, parameters: .duo, pixelsPerMM: 10))
+        let metal = try #require(view.layer?.sublayers?.first as? CAMetalLayer)
+        #expect(metal.drawableSize == view.drawableSize && metal.frame == view.bounds)
     }
 }
