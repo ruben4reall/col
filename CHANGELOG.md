@@ -13,6 +13,9 @@ Each release's section is what Col's update window and the GitHub release show. 
   island now takes the shape of a capsule on the camera's line, all but invisible at rest, with its activities on each
   side of the camera, and opens around it. A finger opens it, a tap elsewhere closes it, and the menu bar's drawers and
   panels answer to touch as well. Built from the measurements published for that Mac, not yet tried on one.
+- **A damaged document never takes Col down**: converting a file with impossible numbers in it (letters of any size, a
+  picture with more pixels than memory, a sheet repeated without end) could stop the app or keep it busy for ever. Such
+  a file now converts as well as it can, or is refused. Tried on three thousand files damaged on purpose.
 
 ## 3.4.0 (2026-12-13)
 
