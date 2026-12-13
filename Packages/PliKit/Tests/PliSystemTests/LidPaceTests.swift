@@ -23,6 +23,13 @@ import Testing
         #expect(LidPace.busy <= LidPace.handsLeave)
     }
 
+    /// A moving lid is read on time; the rest may wait for company, never longer than half as much again.
+    @Test func macOSMayGroupTheReadingsAtRest() {
+        #expect(LidPace.leeway(LidPace.moving) == 0)
+        #expect(LidPace.leeway(LidPace.ready) == LidPace.ready / 2)
+        #expect(LidPace.leeway(LidPace.dark) == LidPace.dark / 2)
+    }
+
     @Test func readsSeldomWhenNobodyIsThere() {
         #expect(delay(sinceInput: 600) == LidPace.calm)
         #expect(delay(lowPower: true) == LidPace.calm)

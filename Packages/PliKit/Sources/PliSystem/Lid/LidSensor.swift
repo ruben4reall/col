@@ -85,6 +85,8 @@ final class LidSensorWorker: @unchecked Sendable {
     private var mode: LidPollingMode = .rest
     private var failures = 0
     private var angle: Double?
+    /// Where the lid last stood still, and when it left.
+    private var restingAngle: Double?
     private var movedAt = -Double.infinity
     private var featureReport = [UInt8](repeating: 0, count: LidReport.length)
     private let inputReport = UnsafeMutablePointer<UInt8>.allocate(capacity: 64)
@@ -166,6 +168,7 @@ final class LidSensorWorker: @unchecked Sendable {
             guard let timer, timer === pollTimer else { return }
             readAgain(in: LidPace.now(sinceMove: HostClock.now() - movedAt, angle: angle))
         }
+        CFRunLoopTimerSetTolerance(timer, LidPace.leeway(delay))
         CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
         pollTimer = timer
     }
@@ -209,15 +212,18 @@ final class LidSensorWorker: @unchecked Sendable {
     private func publish(_ angle: Double) {
         let now = HostClock.now()
         let (changed, flipped) = book.withLock { book in (book.record(angle: angle, at: now), book.setAvailable(true)) }
-        if let before = self.angle, before != angle {
+        self.angle = angle
+        if abs(angle - (restingAngle ?? angle)) >= LidPace.movesBy {
+            restingAngle = angle
             movedAt = now
             // Told by a pushed report, the next reading may be a while away.
             if case .rest = mode, pollTimer != nil {
                 stopPolling()
                 readAgain(in: LidPace.moving)
             }
+        } else if restingAngle == nil {
+            restingAngle = angle
         }
-        self.angle = angle
         if flipped { continuation.yield(.availabilityChanged(true)) }
         if changed { continuation.yield(.angleChanged) }
     }

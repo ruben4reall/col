@@ -17,7 +17,11 @@ public enum LidPace {
     public static let movingLasts = 0.6
     public static let handsLeave = 0.4
     public static let calmAfter = 120.0
+    /// The display's state costs more to ask than all the rest together: not worth it so soon after an input.
+    static let maySleepAfter = 10.0
     public static let shutBelow = 10.0
+    /// At rest the sensor hesitates between two neighbouring degrees: only more than that is a lid that moves.
+    public static let movesBy = 2.0
 
     public static func delay(sinceMove: Double, sinceInput: Double, angle: Double?, displayAsleep: Bool, lowPower: Bool) -> Double {
         if sinceMove < movingLasts { return moving }
@@ -26,12 +30,17 @@ public enum LidPace {
         return lowPower || sinceInput > calmAfter ? calm : ready
     }
 
-    /// Asked before every wait: together these take a few microseconds, a fiftieth of a reading.
+    /// How late a reading may come, for macOS to serve it along with other work instead of waking the processor for it
+    /// alone. A moving lid does not wait.
+    public static func leeway(_ delay: Double) -> Double { delay <= moving ? 0 : delay / 2 }
+
+    /// Asked before every wait.
     static func now(sinceMove: Double, angle: Double?) -> Double {
+        if sinceMove < movingLasts { return moving }
         let anyInput = CGEventType(rawValue: ~0) ?? .mouseMoved
-        return delay(sinceMove: sinceMove,
-                     sinceInput: CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: anyInput),
-                     angle: angle, displayAsleep: CGDisplayIsAsleep(CGMainDisplayID()) != 0,
+        let sinceInput = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: anyInput)
+        return delay(sinceMove: sinceMove, sinceInput: sinceInput, angle: angle,
+                     displayAsleep: sinceInput > maySleepAfter && CGDisplayIsAsleep(CGMainDisplayID()) != 0,
                      lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
     }
 }

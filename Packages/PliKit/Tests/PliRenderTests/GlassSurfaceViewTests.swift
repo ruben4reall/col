@@ -75,16 +75,17 @@ struct GlassSurfaceViewTests {
         #expect(gone)
     }
 
-    /// At rest the layer holds a single clear pixel, not a picture the size of the screen; the next frame is whole again.
+    /// At rest it holds no picture of its own, and the next frame is whole again.
     @Test func atRestItHoldsNothing() throws {
         let view = try GlassSurfaceView(renderer: try GlassRenderer(), frame: NSRect(x: 0, y: 0, width: 64, height: 40))
-        let full = view.drawableSize
+        #expect(!view.holdsFrames)
         #expect(view.draw(progress: 0.5, parameters: .duo, pixelsPerMM: 10))
+        #expect(view.holdsFrames && view.layer?.sublayers?.count == 1)
         view.rest()
-        #expect(view.drawableSize == CGSize(width: 1, height: 1))
-        view.setFrameSize(NSSize(width: 64, height: 40))
-        #expect(view.drawableSize == CGSize(width: 1, height: 1))
+        view.setFrameSize(NSSize(width: 32, height: 20))
+        #expect(!view.holdsFrames && view.layer?.sublayers?.isEmpty != false)
         #expect(view.draw(progress: 0.5, parameters: .duo, pixelsPerMM: 10))
-        #expect(view.drawableSize == full)
+        let metal = try #require(view.layer?.sublayers?.first as? CAMetalLayer)
+        #expect(metal.drawableSize == view.drawableSize && metal.frame == view.bounds)
     }
 }
