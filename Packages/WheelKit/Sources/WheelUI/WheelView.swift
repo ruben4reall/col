@@ -348,7 +348,7 @@ enum WheelLabel {
             .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
         let text = item.title.uppercased(with: .current)
         // A format is a word on its own, larger; a tool's name sits under its picture.
-        let sizes: [CGFloat] = symbol == nil ? [13, 12, 11, 10, 9] : [8.8, 8.4, 8, 7.6]
+        let sizes: [CGFloat] = symbol == nil ? [13, 12, 11, 10, 9] : [8.8, 8.4, 8, 7.6, 7.2]
         let gap: CGFloat = symbol == nil ? 0 : 4
         let picture = symbol.map { image -> CGSize in
             let fit = min(1, 17 / image.size.height)
@@ -395,12 +395,22 @@ enum WheelLabel {
         return (context.makeImage(), size)
     }
 
-    /// The text on one line, then on two, cut at the space nearest the middle.
+    /// The text on one line, then on two and on three, cut at the spaces that leave the shortest lines.
     private static func candidates(_ text: String) -> [[String]] {
         let words = text.split(separator: " ").map(String.init)
-        guard words.count > 1 else { return [[text]] }
-        let cuts = (1..<words.count).map { [words[..<$0].joined(separator: " "), words[$0...].joined(separator: " ")] }
-        let best = cuts.min { max($0[0].count, $0[1].count) < max($1[0].count, $1[1].count) }!
-        return [[text], best]
+        var all = [[text]]
+        for lines in 2...3 where words.count >= lines {
+            if let best = cuts(of: words, into: lines).min(by: { longest($0) < longest($1) }) { all.append(best) }
+        }
+        return all
+    }
+
+    private static func longest(_ lines: [String]) -> Int { lines.map(\.count).max() ?? 0 }
+
+    private static func cuts(of words: [String], into lines: Int) -> [[String]] {
+        guard lines > 1 else { return [[words.joined(separator: " ")]] }
+        return (1...(words.count - lines + 1)).flatMap { first in
+            cuts(of: Array(words[first...]), into: lines - 1).map { [words[..<first].joined(separator: " ")] + $0 }
+        }
     }
 }
