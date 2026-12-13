@@ -111,7 +111,7 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
   (macOS 26.4 or later on Apple silicon). Settings, Battery shows its capacity, cycles, temperature and charger.
 - **Col Clock and Pli.** A screen saver with the time, large and quiet on black. And, as you close the lid, your desktop
   folding on the hinge like a sheet of glass (macOS 26 or later): your wallpaper without any permission, your windows too
-  with Screen Recording.
+  with Screen Recording. It follows the lid's angle, or, on a MacBook that does not tell it, unfolds as you open the lid.
 - **Privacy at a glance.** The app using your microphone or camera, right where the camera is, and a button to mute
   your Mac's microphone (⌃⌥⌘M too, if you turn it on). Col unmutes it when you turn the setting off or quit; after a
   crash, it stays muted until Col opens again.
@@ -339,8 +339,9 @@ opens and thrown away as it closes, and the Liquid Glass under them only draws w
 - **In the notch** on MacBook Pro 14 and 16 inch (2021 and later) and MacBook Air 13 and 15 inch (M2 and later).
 - **A pill in the menu bar** on every other Mac and on external displays, clear of the top edge; or Col's own notch,
   or a capsule below the menu bar (Settings, Appearance, Shape).
-- **The MacBook Pro with Apple's own Dynamic Island** (OLED, November 2026): its top already holds Apple's island.
-  Choose Below the menu bar in Settings, Appearance, Shape, so Col floats under it. Not tested on that Mac yet.
+- **Around the camera** on the MacBook Pro with a touch display and Apple's own Dynamic Island (OLED, November 2026):
+  Col becomes a capsule that leaves Apple's island its room, and answers to a finger. Built from the measurements
+  published for that Mac, not tried on one yet. Below the menu bar (Settings, Appearance, Shape) stays available.
 - Without Device Control and Data Access (Accessibility before macOS 27), Col cannot see the menu bar, so activities
   show beneath the camera rather than over what it cannot see.
 
