@@ -1116,9 +1116,13 @@ public final class IslandController {
             }
         case "oneicon":
             // `-ColDemoIcon folded`, `unfolded`, `panel` or a reading's name: the one icon with fixed values, as asked.
+            #if DEBUG
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 MainActor.assumeIsolated { OneIcon.shared.showDemo(UserDefaults.standard.string(forKey: "ColDemoIcon") ?? "panel") }
             }
+            #else
+            break
+            #endif
         case "wheel", "wheel-result", "wheel-work":
             // `-ColDemoFile` is the file dragged. `wheel` opens the wheel `-ColDemoWheel` names in the middle of the screen
             // and, given `-ColDemoPetal convert.pdf`, drops the file on that petal. The others show the card alone.
