@@ -288,7 +288,8 @@ final class PDFSVGColorSpace {
             var hival: CGPDFInteger = 0
             _ = CGPDFArrayGetInteger(array, 2, &hival)
             let table = PDFSVGObj.element(array, 3).flatMap { PDFSVGObj.bytes(of: $0) } ?? []
-            return PDFSVGColorSpace(.indexed(base, hival: max(0, Int(hival)), table: table), components: 1)
+            // A palette has 256 colours at most.
+            return PDFSVGColorSpace(.indexed(base, hival: min(max(0, Int(hival)), 255), table: table), components: 1)
         case "Separation":
             var colorant: UnsafePointer<Int8>?
             _ = CGPDFArrayGetName(array, 1, &colorant)

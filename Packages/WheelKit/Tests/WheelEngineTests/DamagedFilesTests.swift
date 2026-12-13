@@ -53,10 +53,11 @@ import Testing
 
     /// A picture that claims two thousand million bits per sample, or more pixels than memory, is drawn as it can be or left out.
     @Test(.timeLimit(.minutes(1)), arguments: ["/Width 8 /Height 8 /BitsPerComponent 2147483648", "/Width 99999 /Height 99999 /BitsPerComponent 8",
-                                               "/Width 99999999999 /Height 8 /BitsPerComponent 1"])
+                                               "/Width 99999999999 /Height 8 /BitsPerComponent 1",
+                                               "/Width 8 /Height 8 /BitsPerComponent 8 /ColorSpace [/Indexed /DeviceRGB 9223372036854775807 <FF0000>]"])
     func aPictureOfAnySizeInAPDF(_ claims: String) throws {
         let pixels = String(repeating: "0123456789", count: 20)
-        let mask = "<< /Type /XObject /Subtype /Image \(claims) /ColorSpace /DeviceGray /Length 200 >>\nstream\n\(pixels)\nendstream"
+        let mask = "<< /Type /XObject /Subtype /Image \(claims.contains("/ColorSpace") ? claims : claims + " /ColorSpace /DeviceGray") /Length 200 >>\nstream\n\(pixels)\nendstream"
         let document = try file("picture.pdf", Self.pdf([
             "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 200 200] >>",
             "<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /A 5 0 R /B 6 0 R >> >> >>",
