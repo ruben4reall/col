@@ -59,7 +59,7 @@ final class LockScreenSurface {
     func hide(fade: Double) {
         isVisible = false
         window.dismiss(fade: fade) { [weak self] in
-            self?.glass.presentClear()
+            self?.glass.rest()
             self?.glass.clearSource()
         }
     }

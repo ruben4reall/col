@@ -17,6 +17,7 @@ public final class GlassSurfaceView: NSView {
     private var source: PreparedSource?
     private var displayLink: CADisplayLink?
     private var frameHandler: (@MainActor (CFTimeInterval) -> Void)?
+    private var isResting = false
 
     public init(renderer: GlassRenderer, frame: NSRect = .zero) throws {
         self.renderer = renderer
@@ -81,6 +82,10 @@ public final class GlassSurfaceView: NSView {
     @discardableResult
     public func draw(progress: Double, parameters: GlassParameters, pixelsPerMM: Double,
                      quality: RenderQuality = .full, reduceMotion: Bool = false) -> Bool {
+        if isResting {
+            isResting = false
+            updateDrawableSize()
+        }
         let size = metalLayer.drawableSize
         guard size.width >= 1, size.height >= 1,
               let drawable = metalLayer.nextDrawable(),
@@ -101,9 +106,12 @@ public final class GlassSurfaceView: NSView {
         return true
     }
 
-    /// Presents a fully transparent frame, so an old picture can never flash when the view is shown again.
-    public func presentClear() {
-        guard metalLayer.drawableSize.width >= 1, let drawable = metalLayer.nextDrawable(),
+    /// Off screen until the next `draw`: the layer shows a single clear pixel, so an old picture can never flash when
+    /// the view is shown again, and lets go of its own, each the size of the screen (23 MB on a 14-inch MacBook Pro).
+    public func rest() {
+        isResting = true
+        metalLayer.drawableSize = CGSize(width: 1, height: 1)
+        guard let drawable = metalLayer.nextDrawable(),
               let buffer = renderer.commandQueue.makeCommandBuffer(),
               clear(drawable.texture, alpha: 0, into: buffer) else { return }
         buffer.present(drawable)
@@ -131,6 +139,7 @@ public final class GlassSurfaceView: NSView {
     }
 
     private func updateDrawableSize() {
+        guard !isResting else { return }
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
         metalLayer.contentsScale = scale
         let size = CGSize(width: max(bounds.width * scale, 1), height: max(bounds.height * scale, 1))
