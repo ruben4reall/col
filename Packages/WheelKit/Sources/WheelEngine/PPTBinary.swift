@@ -280,11 +280,16 @@ final class PPTDocumentReader {
 
     private func child(_ r: PPTRecord, _ type: Int) -> PPTRecord? { children(r).first { $0.type == type } }
 
-    private func find(_ r: PPTRecord, _ type: Int) -> [PPTRecord] {
+    /// Records nest a few levels deep in a real presentation; a damaged one can claim thousands, which the stack would
+    /// not hold.
+    private static let deepest = 64
+
+    private func find(_ r: PPTRecord, _ type: Int, depth: Int = 0) -> [PPTRecord] {
+        guard depth < Self.deepest else { return [] }
         var out: [PPTRecord] = []
         for c in children(r) {
             if c.type == type { out.append(c) }
-            if c.isContainer { out += find(c, type) }
+            if c.isContainer { out += find(c, type, depth: depth + 1) }
         }
         return out
     }

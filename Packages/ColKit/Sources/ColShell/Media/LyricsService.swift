@@ -110,7 +110,7 @@ actor LyricsService {
             URLQueryItem(name: "track_name", value: query.cleanTitle),
             URLQueryItem(name: "artist_name", value: query.mainArtist),
         ] + (query.album.isEmpty ? [] : [URLQueryItem(name: "album_name", value: query.album)])
-          + (query.duration > 0 ? [URLQueryItem(name: "duration", value: String(Int(query.duration.rounded())))] : [])
+          + (query.duration > 0 ? [URLQueryItem(name: "duration", value: String(query.duration.wholeSeconds))] : [])
         switch await request(exact.url!, as: Record.self) {
         case .success(let record?): return (answer(from: record), record)
         case .failure: return (.unavailable, nil)

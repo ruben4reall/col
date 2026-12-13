@@ -16,6 +16,11 @@ Each release's section is what Col's update window and the GitHub release show. 
 - **The fold of the desktop on every MacBook**: it followed the lid's angle, which some MacBooks do not tell. On those,
   the desktop now waits folded while the lid is shut and unfolds as you open it. The settings say which of the two your
   Mac does. Rehearsed by hiding the sensor of a recent MacBook, not yet tried on one that has none.
+- **A live stream with no end** no longer upsets the music: a player that gives an infinite length stopped the part of
+  Col that reads what plays, and a length beyond reason could take the app down.
+- **A damaged document never takes Col down**: converting a file with impossible numbers in it (letters of any size, a
+  picture with more pixels than memory, a sheet repeated without end) could stop the app or keep it busy for ever. Such
+  a file now converts as well as it can, or is refused. Tried on three thousand files damaged on purpose.
 - **Lighter at rest**: with Pli on, Col reads the lid's angle as often as it can matter, no more, and keeps no picture
   the size of the screen once the fold is over: half the processor time, and some 20 MB less memory.
 

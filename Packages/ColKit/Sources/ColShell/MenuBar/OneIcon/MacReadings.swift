@@ -47,6 +47,7 @@ final class MacReadings {
     @ObservationIgnored private var isWatched = false
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var ticks: [[UInt64]] = []
+    @ObservationIgnored private var ticksAt = Date.distantPast
     @ObservationIgnored private var bytes: (in: UInt64, out: UInt64, at: Date)?
     @ObservationIgnored private var diskReadAt = Date.distantPast
     @ObservationIgnored private var powerObserver: NSObjectProtocol?
@@ -198,6 +199,10 @@ final class MacReadings {
     }
 
     private func sampleProcessor() {
+        // The icon unfolding or folding asks at once: over a few milliseconds, the ticks would say anything.
+        let date = Date()
+        if !ticks.isEmpty, (0..<0.5).contains(date.timeIntervalSince(ticksAt)) { return }
+        ticksAt = date
         let now = SystemStatsModel.cpuTicks()
         defer { ticks = now }
         guard !ticks.isEmpty else { return }
@@ -258,17 +263,20 @@ final class MacReadings {
 
     /// The disks the Finder shows, the Mac's own first; free space counts what macOS can clear on demand, as the Finder does.
     nonisolated static func mounted() -> [Volume] {
-        let keys: Set<URLResourceKey> = [.volumeLocalizedNameKey, .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,
-                                         .volumeTotalCapacityKey, .volumeIsInternalKey, .volumeIsBrowsableKey]
+        let keys: Set<URLResourceKey> = [.volumeLocalizedNameKey, .volumeAvailableCapacityKey, .volumeTotalCapacityKey, .volumeIsInternalKey,
+                                         .volumeIsBrowsableKey]
         return (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: Array(keys), options: .skipHiddenVolumes) ?? [])
             .compactMap { url -> Volume? in
                 guard let values = try? url.resourceValues(forKeys: keys), values.volumeIsBrowsable ?? true,
                       let total = values.volumeTotalCapacity, total > 0 else { return nil }
-                let important = Double(values.volumeAvailableCapacityForImportantUsage ?? 0)
-                // Disks that are not the Mac's own often leave that figure at zero.
-                let free = important > 0 ? important : Double(values.volumeAvailableCapacity ?? 0)
+                let isInternal = values.volumeIsInternal ?? false
+                // What macOS can clear is asked of the Mac's own disks only: the others have nothing to say about it, and a
+                // disk image answers with an error.
+                let important = isInternal
+                    ? (try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage : nil
+                let free = important.map(Double.init).flatMap { $0 > 0 ? $0 : nil } ?? Double(values.volumeAvailableCapacity ?? 0)
                 return Volume(id: url, name: values.volumeLocalizedName ?? url.lastPathComponent, free: free, total: Double(total),
-                              isInternal: values.volumeIsInternal ?? false)
+                              isInternal: isInternal)
             }
             .sorted { ($0.id.path == "/" ? 0 : 1, $0.name) < ($1.id.path == "/" ? 0 : 1, $1.name) }
     }

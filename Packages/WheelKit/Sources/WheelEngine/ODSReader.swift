@@ -125,14 +125,16 @@ enum ODSReader {
             s.elapsedHours = el == "time-style" && a.get("truncate-on-overflow", prefer: "number") == "false"
         case "number", "scientific-number", "fraction":
             guard s.numberStyle != nil else { break }
-            let decimals = a.int("decimal-places") ?? 0
-            let minInt = a.int("min-integer-digits") ?? 1
+            // More digits than a number shows: the file is damaged, not precise.
+            func digits(_ key: String) -> Int? { a.int(key).map { min($0, 30) } }
+            let decimals = digits("decimal-places") ?? 0
+            let minInt = digits("min-integer-digits") ?? 1
             let grouping = a.get("grouping") == "true"
             var code = grouping ? "#,##" + String(repeating: "0", count: max(1, minInt)) : String(repeating: "0", count: max(1, minInt))
             if grouping && minInt > 1 { code = "#," + String(repeating: "0", count: minInt) }
             if decimals > 0 { code += "." + String(repeating: "0", count: decimals) }
-            if el == "scientific-number" { code += "E+" + String(repeating: "0", count: max(2, a.int("min-exponent-digits") ?? 2)) }
-            if el == "fraction" { code = "# " + String(repeating: "?", count: max(1, a.int("min-numerator-digits") ?? 1)) + "/" + String(repeating: "?", count: max(1, a.int("min-denominator-digits") ?? 1)) }
+            if el == "scientific-number" { code += "E+" + String(repeating: "0", count: max(2, digits("min-exponent-digits") ?? 2)) }
+            if el == "fraction" { code = "# " + String(repeating: "?", count: max(1, digits("min-numerator-digits") ?? 1)) + "/" + String(repeating: "?", count: max(1, digits("min-denominator-digits") ?? 1)) }
             s.numberStyle!.code += code
         case "year": s.numberStyle?.code += a.get("style") == "long" ? "yyyy" : "yy"
         case "month":
@@ -183,7 +185,7 @@ enum ODSReader {
             s.columnCursor += n
         case "table-row":
             guard s.tableDepth == 1 else { break }
-            s.rowRepeat = max(1, a.int("number-rows-repeated") ?? 1)
+            s.rowRepeat = min(max(1, a.int("number-rows-repeated") ?? 1), SpreadsheetLimits.maxRows)
             s.rowCells = []; s.rowPendingEmpty = 0; s.rowMerges = []; s.col = 0
             s.rowStyle = a.get("default-cell-style-name", prefer: "table")
         case "table-cell", "covered-table-cell":
@@ -266,7 +268,7 @@ enum ODSReader {
 
     private static func finishCell(_ s: ParseState) {
         guard let a = s.cellAttrs else { return }
-        let repeatCount = max(1, a.int("number-columns-repeated") ?? 1)
+        let repeatCount = min(max(1, a.int("number-columns-repeated") ?? 1), SpreadsheetLimits.maxColumns)
         var value: SheetValue = .empty
         var code: String?
 

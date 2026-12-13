@@ -34,6 +34,8 @@ enum RichLimits {
     static let inlineDepth = 24
     /// Tables inside tables, and other wrappers inside each other in Word documents.
     static let tableDepth = 12
+    /// Columns a table may have or a cell may span; Word stops at 63.
+    static let tableColumns = 1000
     static let xmlDepth = 64
     /// Element nesting an XML part may have at all (libxml2's own default): deeper ones are refused before
     /// parsing, since building and freeing such a tree recurses once per level.
