@@ -242,6 +242,7 @@ public enum Strings {
     public static let demoFootnote = String(localized: "Fold, hold, then unfold, without moving the lid.", bundle: .module)
     public static let animatedLockFootnote = String(localized: "Fold, lock your Mac, then unfold the wallpaper on the lock screen.", bundle: .module)
     public static let noSensorTriggerNote = String(localized: "This Mac has no lid angle sensor.", bundle: .module)
+    public static let lidSwitchTriggerNote = String(localized: "This Mac has no lid angle sensor: the desktop waits folded while the lid is shut, and unfolds as you open it.", bundle: .module)
 
     public static func shortcutValue(_ combo: String) -> String {
         String(format: String(localized: "Shortcut: %@", bundle: .module), combo)
@@ -376,6 +377,8 @@ extension Strings {
     public static let foldsWithYourLid = String(localized: "Folds with your lid", bundle: .module)
     public static let shortcutsOnly = String(localized: "Shortcuts only", bundle: .module)
     public static let foldsWithYourLidNote = String(localized: "Pli reads your lid's angle: everything works on this Mac.", bundle: .module)
+    public static let unfoldsOnOpening = String(localized: "Unfolds as you open the lid", bundle: .module)
+    public static let unfoldsOnOpeningNote = String(localized: "The hinge of this Mac does not tell its angle. The desktop waits folded while the lid is shut, and the shortcuts fold it at any time.", bundle: .module)
     public static let shortcutsOnlyNote = String(localized: "Pli cannot read a lid on this Mac. The demo, the animated lock and the unlock reveal still work with their shortcuts.", bundle: .module)
     public static let lockScreenShort = String(localized: "Lock screen", bundle: .module)
     public static let works = String(localized: "Works", bundle: .module)

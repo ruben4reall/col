@@ -99,9 +99,10 @@ public struct RuntimeEnvironment: Sendable, Equatable {
 
     public var builtInDisplay: DisplayDescription? { displays.first(where: \.isBuiltIn) }
 
-    public func capabilities(lidSensorAvailable: Bool) -> Capabilities {
+    public func capabilities(lidSensorAvailable: Bool, lidSwitchAvailable: Bool = false) -> Capabilities {
         Capabilities(
             hasLidSensor: lidSensorAvailable,
+            hasLidSwitch: lidSwitchAvailable,
             builtInDisplayAvailable: builtInDisplay != nil,
             screenCaptureAllowed: screenCaptureAllowed,
             lockScreenSurfaceAvailable: lockScreenSurfaceAvailable && effectTarget != nil,

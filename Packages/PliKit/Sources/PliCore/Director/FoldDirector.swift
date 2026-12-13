@@ -60,6 +60,14 @@ public struct FoldDirector: Sendable {
     /// Frame time since `willSleep` without a `didWake`: frames only run while the Mac is awake.
     private var framesWhileAsleep = 0.0
 
+    // Without an angle sensor (see `goesByLidSwitch`).
+    private var lidIsShut = false
+    /// The lid was shut and nothing has unfolded since.
+    private var owesUnfold = false
+    private var sleeping = false
+    /// A timed unfold waits for the first frame on screen: the display lights up a moment after the Mac wakes.
+    public private(set) var awaitsFirstFrame = false
+
     public init(settings: PliSettings = .default, capabilities: Capabilities = Capabilities()) {
         self.settings = settings
         self.capabilities = capabilities
@@ -104,11 +112,25 @@ public struct FoldDirector: Sendable {
             if phase == .inactive { out.append(.releaseSnapshot(after: 0)) } else { onCaptureReady(now: now, into: &out) }
         case .captureFailed:
             if phase != .inactive { onCaptureFailed(now: now, into: &out) }
+        case .lidShut:
+            lidIsShut = true
+            if phase != .inactive { onLidShut(now: now, into: &out) }
+        case .lidOpened(let locked):
+            lidIsShut = false
+            // Asleep, the wake that follows does it.
+            if phase != .inactive, !sleeping { onLidOpened(locked: locked, now: now, into: &out) }
         case .willSleep:
+            sleeping = true
             if phase != .inactive { onWillSleep(now: now, into: &out) }
             sensorWatch = .asleep
             framesWhileAsleep = 0
         case .didWake(let locked):
+            sleeping = false
+            if goesByLidSwitch, lidIsShut {
+                // Awake with the lid still shut: the fold waits for it to open, or for the cap.
+                framesWhileAsleep = 0
+                break
+            }
             sensorWatch = .waitingForSample
             lid.resetSilence()
             if phase != .inactive { onDidWake(locked: locked, now: now, into: &out) }
@@ -130,6 +152,12 @@ public struct FoldDirector: Sendable {
 
     private var lidFeaturesOn: Bool {
         settings.triggers.lidClose && capabilities.hasLidSensor && capabilities.builtInDisplayAvailable
+    }
+
+    /// No angle to follow, only a lid that shuts and opens: the desktop waits folded while it is shut, and unfolds in
+    /// its own time as it opens.
+    private var goesByLidSwitch: Bool {
+        settings.triggers.lidClose && !capabilities.hasLidSensor && capabilities.hasLidSwitch && capabilities.builtInDisplayAvailable
     }
 
     private var usesCapture: Bool {
@@ -184,6 +212,7 @@ public struct FoldDirector: Sendable {
     private mutating func onTick(now: Double, into out: inout [DirectorCommand]) {
         let dt = lastTick.map { (now - $0).clamped(to: 0...0.1) } ?? 0
         lastTick = now
+        if awaitsFirstFrame { startUnfoldNow(now) }
         lid.advance(to: now, dt: dt)
         if let start = sequenceStart, now - start > Self.sequenceCap {
             goIdle(fade: Self.failFade, into: &out)
@@ -302,6 +331,9 @@ public struct FoldDirector: Sendable {
             foldForSleep(into: &out)
         case .awaitingUnlock where lid.isLowered:
             foldForSleep(into: &out)
+        case .idle where goesByLidSwitch && lidIsShut:
+            // Shut, but awake long enough for the fold to be let go: the Mac wakes folded all the same.
+            onLidShut(now: now, into: &out)
         case .idle, .awaitingUnlock, .inactive:
             break
         case .folding:
@@ -324,8 +356,50 @@ public struct FoldDirector: Sendable {
         }
     }
 
+    // MARK: - A lid without an angle
+
+    /// The lid is shut: the screen goes dark within a moment, and what it shows when it lights up again is already
+    /// folded.
+    private mutating func onLidShut(now: Double, into out: inout [DirectorCommand]) {
+        guard goesByLidSwitch else { return }
+        owesUnfold = true
+        if phase != .folded { holdFolded(now: now, into: &out) }
+    }
+
+    private mutating func onLidOpened(locked: Bool, now: Double, into out: inout [DirectorCommand]) {
+        guard goesByLidSwitch, owesUnfold else { return }
+        // The Mac stayed awake long enough for the fold to be let go: it folds again, to unfold.
+        if phase == .idle { holdFolded(now: now, into: &out) }
+        onDidWake(locked: locked, now: now, into: &out)
+    }
+
+    /// Folded until the lid opens, the way a fold waits for the wake.
+    private mutating func holdFolded(now: Double, into out: inout [DirectorCommand]) {
+        lastTick = now
+        sensorWatch = .asleep
+        framesWhileAsleep = 0
+        awaitsFirstFrame = false
+        showDesktop(hidingCursor: false, into: &out)
+        foldForSleep(into: &out)
+    }
+
+    /// The unfold starts with the first frame the display can show, so none of it plays in the dark.
+    private mutating func startUnfoldNow(_ now: Double) {
+        awaitsFirstFrame = false
+        switch phase {
+        case .lockUnfolding(let animation?):
+            phase = .lockUnfolding(TimedAnimation(animation.direction, start: now, duration: animation.duration))
+        case .revealing(_, let animation?):
+            phase = .revealing(requestedAt: now, animation: TimedAnimation(animation.direction, start: now, duration: animation.duration))
+        default:
+            return
+        }
+        sequenceStart = now
+    }
+
     private mutating func onDidWake(locked: Bool, now: Double, into out: inout [DirectorCommand]) {
         guard phase == .folded else { return }
+        owesUnfold = false
         lastTick = now
         zeroSince = nil
         if locked {
@@ -333,6 +407,11 @@ public struct FoldDirector: Sendable {
             if settings.triggers.onUnlock == .never { hideDesktop(fade: 0, into: &out) }
             if lockVisible, lidFeaturesOn {
                 phase = .lockUnfolding(nil)
+                sequenceStart = now
+                setLockPolling(true, into: &out)
+            } else if lockVisible, goesByLidSwitch {
+                phase = .lockUnfolding(TimedAnimation(.unfold, start: now, duration: scaled(settings.motion.lockScreenUnfoldSeconds)))
+                awaitsFirstFrame = true
                 sequenceStart = now
                 setLockPolling(true, into: &out)
             } else {
@@ -453,6 +532,7 @@ public struct FoldDirector: Sendable {
         } else {
             let animation = TimedAnimation(.unfold, start: now, duration: scaled(settings.motion.unlockRevealSeconds))
             phase = .revealing(requestedAt: now, animation: animation)
+            awaitsFirstFrame = goesByLidSwitch
             sequenceStart = now
             showDesktop(into: &out)
             render(.desktop, progress: 1, into: &out)
@@ -575,6 +655,7 @@ public struct FoldDirector: Sendable {
             case .arming(_, false), .folding, .folded: goIdle(fade: 0, into: &out)
             default: break
             }
+            owesUnfold = false
         }
     }
 
@@ -667,6 +748,7 @@ public struct FoldDirector: Sendable {
         setLockPolling(false, into: &out)
         zeroSince = nil
         sequenceStart = nil
+        awaitsFirstFrame = false
         if armGate == .open, let angle = lid.angle, let preArm = lid.preArmAngle, angle < preArm + Self.disarmMargin {
             armGate = .waitForLidBelowStart
         }

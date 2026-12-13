@@ -3,9 +3,9 @@ import PliApp
 import PliUI
 
 /// Pli as one of Col's options: as the lid closes, the desktop turns to a sheet of glass that folds on the hinge,
-/// following the lid's real angle. Off, nothing of Pli runs, not even its renderer. On, it needs macOS 26 or later,
-/// and it waits while the standalone Pli app runs, since two folds at once would draw over each other. Its settings
-/// are its own, kept apart from the Pli app's.
+/// following the lid's real angle; on a MacBook whose hinge has no sensor, it unfolds as the lid opens. Off, nothing
+/// of Pli runs, not even its renderer. On, it needs macOS 26 or later, and it waits while the standalone Pli app runs,
+/// since two folds at once would draw over each other. Its settings are its own, kept apart from the Pli app's.
 @MainActor
 @Observable
 final class PliFold {
@@ -64,6 +64,11 @@ final class PliFold {
     var interface: InterfaceModel? {
         guard status == .running, #available(macOS 26, *) else { return nil }
         return (runner as? PliFoldRunner)?.interface
+    }
+
+    /// `-ColDemo lid`: the lid shuts and opens, without touching it.
+    func rehearseLid() {
+        if #available(macOS 26, *) { (runner as? PliFoldRunner)?.rehearseLid() }
     }
 
     private func activate() {
@@ -134,7 +139,7 @@ private final class PliFoldRunner {
     var interface: InterfaceModel { model.interface }
 
     init(settings: UserDefaults) {
-        model = AppModel(options: LaunchOptions(hosted: true), defaults: settings, updater: NoUpdates()) { display in
+        model = AppModel(options: LaunchOptions(ignoresLidSensor: LaunchOptions.current.ignoresLidSensor, hosted: true), defaults: settings, updater: NoUpdates()) { display in
             // Col's own reader: the picture macOS really shows, never one that would ask for a folder.
             NSScreen.screens
                 .first { $0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID == display }
@@ -147,5 +152,9 @@ private final class PliFoldRunner {
 
     func stop() {
         model.stop()
+    }
+
+    func rehearseLid() {
+        model.rehearseLid()
     }
 }

@@ -18,10 +18,11 @@ struct TriggersPane: View {
                     NoirCard {
                         NoirRow(symbol: "laptopcomputer", tint: Color(red: 0.04, green: 0.52, blue: 1),
                                 title: Strings.lidClose,
-                                note: live.sensorAvailable ? Strings.lidCloseFootnote : Strings.noSensorTriggerNote,
-                                dimmed: !live.sensorAvailable, showsDivider: false) {
-                            Toggle(isOn: toggle(\.triggers.lidClose, Strings.lidClose, available: live.sensorAvailable)) { Text(Strings.lidClose) }
-                                .toggleStyle(.switch).tint(Noir.green).labelsHidden().disabled(!live.sensorAvailable)
+                                note: live.sensorAvailable ? Strings.lidCloseFootnote
+                                    : live.lidSwitchAvailable ? Strings.lidSwitchTriggerNote : Strings.noSensorTriggerNote,
+                                dimmed: !live.foldsWithLid, showsDivider: false) {
+                            Toggle(isOn: toggle(\.triggers.lidClose, Strings.lidClose, available: live.foldsWithLid)) { Text(Strings.lidClose) }
+                                .toggleStyle(.switch).tint(Noir.green).labelsHidden().disabled(!live.foldsWithLid)
                         }
                         NoirRow(symbol: "lock.fill", tint: Color(red: 0.37, green: 0.36, blue: 0.9),
                                 title: Strings.unfoldOnLockScreen,

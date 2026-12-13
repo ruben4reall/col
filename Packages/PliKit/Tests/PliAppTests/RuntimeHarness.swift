@@ -6,6 +6,7 @@ import PliCore
 @MainActor final class RuntimeHarness {
     let scheduler = VirtualScheduler()
     let sensor: FakeLidSensor
+    let lidSwitch: FakeLidSwitch
     let snapshotter: FakeSnapshotter
     let wallpapers: FakeWallpapers
     let surfaces: FakeSurfaces
@@ -16,14 +17,16 @@ import PliCore
     let environment: FakeEnvironment
     let runtime: DirectorRuntime
 
-    init(settings: PliSettings = .default, environment: RuntimeEnvironment = .macBook, sensorAvailable: Bool = true, rest: Double? = 110) {
+    init(settings: PliSettings = .default, environment: RuntimeEnvironment = .macBook, sensorAvailable: Bool = true,
+         lidSwitchAvailable: Bool = false, rest: Double? = 110) {
         sensor = FakeLidSensor(available: sensorAvailable)
+        lidSwitch = FakeLidSwitch(available: lidSwitchAvailable)
         snapshotter = FakeSnapshotter(scheduler: scheduler)
         wallpapers = FakeWallpapers(scheduler: scheduler)
         surfaces = FakeSurfaces(scheduler: scheduler)
         self.environment = FakeEnvironment(environment)
         runtime = DirectorRuntime(settings: settings, adapters: DirectorRuntime.Adapters(
-            sensor: sensor, snapshotter: snapshotter, wallpapers: wallpapers, surfaces: surfaces, cursor: cursor,
+            sensor: sensor, lidSwitch: lidSwitch, snapshotter: snapshotter, wallpapers: wallpapers, surfaces: surfaces, cursor: cursor,
             locker: locker, lockState: lockState, clock: clock, scheduler: scheduler, environment: self.environment))
         runtime.start()
         if let rest { setLid(rest) }
@@ -35,6 +38,12 @@ import PliCore
     /// The lid is at `angle` now. At rest the sensor's stream wakes the runtime; during frames the tick reads it.
     func setLid(_ angle: Double) {
         if sensor.publish(angle, at: now), !clock.isRunning { runtime.sensorUpdated(.angleChanged) }
+    }
+
+    /// The lid is shut, or opened, and macOS says so at once.
+    func shutLid(_ shut: Bool = true) {
+        lidSwitch.isShut = shut
+        lidSwitch.check()
     }
 
     /// Advances time frame by frame. `lid(t)` is the lid angle at time t, read like the sensor (whole degrees);
