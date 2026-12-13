@@ -826,10 +826,10 @@ final class PDFPageContent {
             let lastVisible = r.glyphs.lastIndex { !$0.isSpace && !$0.text.allSatisfy(\.isWhitespace) }
             let visible = lastVisible.map { along(r.glyphs[$0].x0 + r.glyphs[$0].width) } ?? s0
             let size = abs(r.fontSize) * hypot(m.c, m.d)
-            let perp = origin.x * up.dx + origin.y * up.dy
+            let perp = Double(origin.x * up.dx + origin.y * up.dy)
             let asc = (f?.ascent ?? 0.8) * r.fontSize, desc = (f?.descent ?? -0.2) * r.fontSize
             let hiPoint = CGPoint(x: 0, y: r.rise + asc).applying(m), loPoint = CGPoint(x: 0, y: r.rise + desc).applying(m)
-            let hi = hiPoint.x * up.dx + hiPoint.y * up.dy, lo = loPoint.x * up.dx + loPoint.y * up.dy
+            let hi = Double(hiPoint.x * up.dx + hiPoint.y * up.dy), lo = Double(loPoint.x * up.dx + loPoint.y * up.dy)
             // Text placed with absurd numbers (a 1e300 pt font, a 1e30 scale) is never on the page; leaving it out
             // keeps infinities and NaN away from hit-testing, the window and the gate's pixel arithmetic.
             guard [perp, s0, s1, visible, size, lo, hi].allSatisfy({ $0.isFinite && abs($0) < 1e7 }) else { return nil }
