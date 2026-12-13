@@ -76,16 +76,19 @@ struct OneIconPictures {
             let few = OneIconComposer.segments([.network, .volume, .wifi, .battery], from: half)
             let face = OneIconComposer.face(OneIconSetup(), readings: usual)
             let steps: [CGFloat] = [0, 0.2, 0.4, 0.6, 0.8, 1]
-            let rows: [[NSImage]] = [
-                [usual, half, low, full].map { draw(OneIconSetup(), $0) } + profiles.map { draw($0, usual) },
-                colours.map { draw($0, half) },
-                odd.map { draw($0, usual) },
-                OneIconSize.allCases.map { draw(OneIconSetup(), usual, $0.side) }
-                    + [MacReading.volume, .battery, .bluetooth].map {
-                        OneIconDrawing.folded(OneIconComposer.moment($0, symbol: $0 == .bluetooth ? "airpodspro" : nil, setup: OneIconSetup(), readings: usual), side: 20)
-                    },
-                [OneIconDrawing.unfolded(segments, face: face, side: 20, progress: 1, highlighted: .memory)],
-            ] + steps.map { [OneIconDrawing.unfolded(few, face: face, side: 20, progress: $0, highlighted: nil)] }
+            func moment(_ reading: MacReading, _ symbol: String? = nil) -> NSImage {
+                OneIconDrawing.folded(OneIconComposer.moment(reading, symbol: symbol, setup: OneIconSetup(), readings: usual), side: 20)
+            }
+            // Row by row: in one expression, older compilers give up on the types.
+            var states: [NSImage] = [usual, half, low, full].map { draw(OneIconSetup(), $0) }
+            states += profiles.map { draw($0, usual) }
+            var sizes: [NSImage] = OneIconSize.allCases.map { draw(OneIconSetup(), usual, CGFloat($0.side)) }
+            sizes += [moment(.volume), moment(.battery), moment(.bluetooth, "airpodspro")]
+            var rows: [[NSImage]] = [states, colours.map { draw($0, half) }, odd.map { draw($0, usual) }, sizes]
+            rows.append([OneIconDrawing.unfolded(segments, face: face, side: 20, progress: 1, highlighted: .memory)])
+            for step in steps {
+                rows.append([OneIconDrawing.unfolded(few, face: face, side: 20, progress: step, highlighted: nil)])
+            }
             try paint(rows, scale: 6, dark: dark, to: "marks-\(dark ? "dark" : "light").png")
             try paint(Array(rows.prefix(5)), scale: 2, dark: dark, to: "marks-\(dark ? "dark" : "light")-true.png")
         }
@@ -115,7 +118,8 @@ struct OneIconPictures {
         let icon = OneIcon.shared
         icon.readings.showDemo()
         for dark in [true, false] {
-            for page in [nil] + MacReading.allCases.map(Optional.some) {
+            let pages: [MacReading?] = [nil] + MacReading.allCases.map { $0 }
+            for page in pages {
                 let view = OneIconPanelView(icon: icon, model: OneIconPanelModel(page: page)) { _ in }
                     .background(dark ? Color(red: 0.15, green: 0.155, blue: 0.17) : Color(red: 0.955, green: 0.96, blue: 0.97))
                 try await shoot(view, width: OneIconPanelController.width, height: nil, dark: dark, to: "panel-\(page?.rawValue ?? "list")-\(dark ? "dark" : "light").png")
