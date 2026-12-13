@@ -3,6 +3,48 @@
     <channel>
         <title>Islet</title>
         <item>
+            <title>3.4.0</title>
+            <pubDate>Sun, 13 Dec 2026 14:57:43 +0100</pubDate>
+            <link>https://getcol.vercel.app</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/ruben4reall/col/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>3.4.0</sparkle:version>
+            <sparkle:shortVersionString>3.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- **A wheel on the files you drag** (off until you turn it on, in Settings, File wheel): start dragging a file in the
+  Finder or any app, tap a key, and a wheel of petals opens under the pointer. Shift converts (pictures, PDFs,
+  documents, spreadsheets, presentations, books, sound, video, archives), Command opens the tools (compress, crop,
+  resize, adjust, annotate, redact, add a background, edit and sign a PDF, organize its pages, protect it, trim, split,
+  merge, mute, change the speed, take a frame…), Control sends the file on (AirDrop, copy, move, the shelf, or a small
+  picture that floats above your windows). The original never changes: the result lands beside it, and the island shows
+  it for a moment, ready to be dragged on or undone. Everything happens on your Mac, without any permission.
+- **Yours to shape**: each wheel and each petal has its own switch, with the three keys, the look (frosted glass or
+  black, like the island), the sounds, the taps under the finger, and whether the island opens on the result.
+- **Sound and video** use the FFmpeg you installed, or Col's own build, fetched once and checked before it is used.
+- **One icon for your battery, Wi-Fi and volume** (off until you turn it on, in Settings, One icon): a ring, a symbol
+  and four dots in a single icon of the menu bar. Point at it and it unfolds into one icon per reading; click it and a
+  panel opens, with a page for each: battery, Wi-Fi, Bluetooth, volume, network activity, memory, processor, disk. Join
+  a network, connect a device, choose the output, set the charge limit, all from there.
+- **Made your way**: what goes in the ring, the centre and the dots, ten colours, three sizes, what unfolds and what
+  the panel lists, and profiles to switch to with a right-click. Col reads only what shows.
+- **Room in the menu bar**: on macOS 27 a switch takes macOS's own battery, Wi-Fi, sound and Bluetooth icons out while
+  the one icon shows them, and puts them back as they were when you turn it off or quit Col.
+- **Pli folds without any permission**: until now, without Screen Recording, closing the lid only brought a blur too
+  faint to see. Your wallpaper now folds on the hinge, following the lid's angle; allow Screen Recording and your
+  windows fold with it.
+- **Pli's settings, in Col's**: the glass, the lid, the shortcuts and a MacBook to try them on are all in Settings, Pli,
+  in Col's ten languages, with a button that plays the fold on your screen. No second window any more.
+- **What's new in Col 3.4**: the card the island shows once after an update presents the wheel and the one icon, each
+  with the button that turns it on.
+- **Nothing cut short, again**: the Battery page's day card says "24h" when "Last 24 hours" does not fit. In the Small
+  island the Pomodoro's phase stays on one line ("Concentration" in French), and a model server on the AI page shows
+  its model's name, or its own name alone, instead of "qw…4 GB".
+- **VoiceOver**: Pli's settings say durations in full, "45 milliseconds" rather than "45 ms".
+- **The drawers' icon stays in sight on macOS 27**: it comes up beside Control Centre as it should, instead of at the far
+  left of the icons, where a full menu bar hides it. Its right-click menu no longer loses its first line.
+]]></description>
+            <enclosure url="https://github.com/ruben4reall/col/releases/download/v3.4.0/Col-3.4.0.dmg" length="25379954" type="application/octet-stream" sparkle:edSignature="dfnitxlNa8V8BAFa+1JjkUPkB0kvqIO9GLXYxYzdHeeYD0ZFgGbXfw/vL63Yy3z59wtT2XLyw2dTRqPO0KXdCQ=="/>
+        </item>
+        <item>
             <title>3.3.1</title>
             <pubDate>Thu, 10 Dec 2026 05:12:07 +0100</pubDate>
             <link>https://getcol.vercel.app</link>
