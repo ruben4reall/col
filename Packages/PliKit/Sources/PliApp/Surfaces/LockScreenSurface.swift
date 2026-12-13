@@ -46,7 +46,7 @@ final class LockScreenSurface {
     /// Moves the window into the lock screen space again. After every order front, and after a wake (spec R3).
     func adopt() {
         guard isVisible else { return }
-        if !space.adopt(window) { Log.surfaces.error("the lock screen space refused the window") }
+        if !space.adopt(window) { Log.surfaces.error("no lock screen space for the window") }
     }
 
     /// Without a wallpaper yet, black: the fold is complete, and nothing else may show.
