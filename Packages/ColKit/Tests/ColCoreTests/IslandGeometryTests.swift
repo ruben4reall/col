@@ -384,3 +384,72 @@ struct DrawnNotchTests {
         #expect(!IslandLayout(notch: notch, floating: .below).canHangBeneath)
     }
 }
+
+/// Around a camera in a hole of the screen, where macOS draws an island of its own.
+struct HoleIslandTests {
+    let layout = IslandLayout(notch: HoleMetricsTests.metrics, size: .small)
+    /// macOS's island grown for an activity: about 140 points, on the camera's line.
+    let grown: CGFloat = 140
+
+    @Test func floatsOnTheCamerasLine() {
+        let rest = layout.shape(for: .collapsed)
+        #expect(rest.isFloating)
+        #expect(rest.gap == 5)
+        #expect(rest.height == 35)
+        #expect(rest.width == 59)
+        #expect(layout.rowHeight == 35)
+        #expect(layout.sharesMenuBar)
+    }
+
+    @Test func itsWingsStartBeyondMacOSsIsland() {
+        let wings = Wings(40)
+        #expect(layout.shape(for: .collapsed, wings: wings).width == layout.notch.width + 80)
+        let center = layout.canvasSize.width / 2
+        #expect(center - layout.wingCenter(leading: true, wings: wings).x - 20 >= grown / 2)
+        #expect(layout.wingCenter(leading: false, wings: wings).x - 20 - center >= grown / 2)
+        // On the middle line of the camera.
+        #expect(layout.wingCenter(leading: true, wings: wings).y == 22.5)
+    }
+
+    @Test func withNoRoomItGoesUnderTheMenuBarNotOverIt() {
+        let beneath = Wings.beneath(leading: 15, trailing: 60)
+        let strip = layout.frame(for: .collapsed, wings: beneath)
+        #expect(layout.canHangBeneath)
+        #expect(strip.minY > layout.notch.height)
+        #expect(layout.windowSize(for: .collapsed, wings: beneath).height == strip.maxY)
+        let item = layout.wingCenter(leading: false, wings: beneath)
+        #expect(item.y == strip.midY)
+        #expect(item.x + 30 < strip.maxX)
+        // The menus keep their clicks and their pointer.
+        #expect(layout.hoverFrame(for: .collapsed, wings: beneath) == strip)
+    }
+
+    @Test func opensAsACardThatKeepsTheCameraInItsTopRow() {
+        let open = layout.shape(for: .expanded)
+        #expect(open.gap == 5)
+        #expect(open.height == 35 + layout.size.open.content)
+        #expect(open.width >= layout.notch.width + 160)
+    }
+
+    @Test func thePointerFindsItAgainstTheTopEdge() {
+        let hover = layout.hoverFrame(for: .collapsed)
+        #expect(hover.minY == 0)
+        #expect(hover.maxY == 40)
+        #expect(hover.height >= 36)
+    }
+
+    @Test func itSwellsOnlyWhereTheMenusLeaveRoom() {
+        var layout = layout
+        layout.sideRoom = 0
+        #expect(layout.shape(for: .peek).width == 59)
+        layout.sideRoom = 30
+        #expect(layout.shape(for: .peek).width == 73)
+    }
+
+    @Test func belowTheMenuBarItIsTheSameIslandAsAnywhere() {
+        let below = IslandLayout(notch: HoleMetricsTests.metrics, size: .small, floating: .below)
+        #expect(below.style == .below)
+        #expect(!below.circlesCamera)
+        #expect(below.shape(for: .collapsed).gap > below.notch.height)
+    }
+}

@@ -133,7 +133,7 @@ final class IslandView: NSView {
         compact.layer.frame = canvas
         compact.setScale(scale)
         contentModel.notchWidth = layout.notch.width
-        contentModel.notchHeight = layout.notch.height
+        contentModel.notchHeight = layout.rowHeight
         contentModel.pageScale = layout.size.contentScale
         hostingView?.frame = flipped(layout.contentFrame)
         placeGlass(layout)
@@ -163,13 +163,14 @@ final class IslandView: NSView {
     }
 
     /// An island without a notch to hide behind can rest as a small pill or a drawn notch, or fade away entirely
-    /// while idle and closed, leaving only its hover area. Below a real notch it always fades away.
+    /// while idle and closed, leaving only its hover area. Below a real notch it always fades away. Around a camera in
+    /// a hole macOS draws the resting island: Col's is there too faint to see, only so a click or a finger finds it.
     private func setIdleVisibility(state: IslandState, wings: Wings, animated: Bool) {
         guard let layout else { return }
         shownWings = wings
         let idle = layout.style != nil && state == .collapsed && wings.isEmpty
         let hidden = idle && (!restVisible || layout.notch.isHardware)
-        let target: Float = hidden ? 0 : 1
+        let target: Float = hidden ? (layout.circlesCamera ? Self.faintest : 0) : 1
         for layer in [backdrop.layer, glassHost.layer, fade.layer, contentContainer.layer].compactMap({ $0 }) where layer.opacity != target {
             if animated {
                 let fade = CABasicAnimation(keyPath: "opacity")
@@ -181,6 +182,9 @@ final class IslandView: NSView {
             layer.opacity = target
         }
     }
+
+    /// The least a window must draw somewhere for macOS to give it the clicks there.
+    private static let faintest: Float = 0.06
 
     /// Morphs the island to `state` with `wings`. `completion` runs once the motion has settled.
     func transition(to state: IslandState, wings: Wings, completion: @escaping @MainActor () -> Void) {
@@ -449,7 +453,7 @@ final class IslandView: NSView {
     private func track(_ state: IslandState, wings: Wings) {
         guard let layout else { return }
         if let trackingArea { removeTrackingArea(trackingArea) }
-        trackedRect = flipped(layout.frame(for: state, wings: wings))
+        trackedRect = flipped(layout.hoverFrame(for: state, wings: wings))
         let area = NSTrackingArea(rect: trackedRect, options: [.mouseEnteredAndExited, .activeAlways], owner: self)
         addTrackingArea(area)
         trackingArea = area

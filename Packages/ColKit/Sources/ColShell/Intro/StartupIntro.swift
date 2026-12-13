@@ -315,7 +315,7 @@ final class StartupIntro {
         let layout = setup.layout
         let wings = setup.wings
         let beneath = wings.beneath && layout.canHangBeneath
-        let side = beneath ? IslandLayout.beneathItem : max(14, layout.notch.height - 14)
+        let side = beneath ? IslandLayout.beneathItem : max(14, layout.rowHeight - 14)
         let shift = canvas.width / 2 - layout.canvasSize.width / 2
         func center(leading: Bool) -> CGPoint {
             let point = layout.wingCenter(leading: leading, wings: wings)
