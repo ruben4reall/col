@@ -20,6 +20,8 @@ enum IslandRoute: Hashable {
     case menuBarAccess
     /// What a new major version brings, once after the update; never a tab.
     case whatsNew
+    /// What the wheel is doing, or just made; never a tab.
+    case wheel
 
     var symbol: String {
         switch self {
@@ -31,6 +33,7 @@ enum IslandRoute: Hashable {
         case .souffleur: "text.aligncenter"
         case .menuBarAccess: "accessibility"
         case .whatsNew: "sparkles"
+        case .wheel: "circle.hexagongrid.fill"
         }
     }
 }

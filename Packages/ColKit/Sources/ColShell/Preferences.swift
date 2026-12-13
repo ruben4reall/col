@@ -1,5 +1,7 @@
 import Foundation
 import ColCore
+import WheelEngine
+import WheelUI
 
 /// How fast the island moves.
 enum MotionStyle: String, CaseIterable, Identifiable {
@@ -402,5 +404,82 @@ enum Preferences {
     static var confirmedWidgetCalls: Set<String> {
         get { Set(defaults.stringArray(forKey: "confirmedWidgetCalls") ?? []) }
         set { defaults.set(newValue.sorted(), forKey: "confirmedWidgetCalls") }
+    }
+
+    // MARK: Wheel
+
+    /// Drag a file and tap a key: a wheel of formats, tools and actions opens under the pointer. Off until asked for,
+    /// as it gives a meaning to keys the Finder also reads during a drag.
+    static var wheelEnabled: Bool {
+        get { bool("wheelEnabled", default: false) }
+        set { defaults.set(newValue, forKey: "wheelEnabled"); changed() }
+    }
+
+    /// Each of the three wheels can be left out.
+    static func wheelShows(_ mode: WheelMode) -> Bool { bool("wheel.\(mode.rawValue).on", default: true) }
+    static func setWheel(_ mode: WheelMode, shown: Bool) {
+        defaults.set(shown, forKey: "wheel.\(mode.rawValue).on")
+        changed()
+    }
+
+    static func wheelKey(_ mode: WheelMode) -> WheelKeys.Key {
+        defaults.string(forKey: "wheel.\(mode.rawValue).key").flatMap(WheelKeys.Key.init) ?? WheelKeys.standard.keys[mode]!
+    }
+
+    /// Gives a wheel a key. The wheel that had it takes this one's former key, so two never share one.
+    static func setWheelKey(_ key: WheelKeys.Key, for mode: WheelMode) {
+        let former = wheelKey(mode)
+        for other in WheelMode.allCases where other != mode && wheelKey(other) == key {
+            defaults.set(former.rawValue, forKey: "wheel.\(other.rawValue).key")
+        }
+        defaults.set(key.rawValue, forKey: "wheel.\(mode.rawValue).key")
+        changed()
+    }
+
+    /// The keys of the wheels that are on.
+    static var wheelKeys: WheelKeys {
+        WheelKeys(Dictionary(uniqueKeysWithValues: WheelMode.allCases.filter(wheelShows).map { ($0, wheelKey($0)) }))
+    }
+
+    /// The petals someone turned on or off. The others follow the engine's own choice, which may change with it.
+    private static var wheelPetals: [String: Bool] { defaults.dictionary(forKey: "wheelPetals") as? [String: Bool] ?? [:] }
+    static func wheelHas(_ petal: String) -> Bool { wheelPetals[petal] ?? !WheelEngine.offAtFirst.contains(petal) }
+    static func setWheelPetal(_ petal: String, on: Bool) { setWheelPetals([petal], on: on) }
+    static func setWheelPetals(_ petals: [String], on: Bool) {
+        var all = wheelPetals
+        for petal in petals { all[petal] = on }
+        defaults.set(all, forKey: "wheelPetals")
+        changed()
+    }
+    static func resetWheelPetals() {
+        defaults.removeObject(forKey: "wheelPetals")
+        changed()
+    }
+
+    static var wheelStyle: WheelStyle {
+        get { WheelStyle(rawValue: defaults.string(forKey: "wheelStyle") ?? "") ?? .glass }
+        set { defaults.set(newValue.rawValue, forKey: "wheelStyle"); changed() }
+    }
+
+    static var wheelSounds: Bool {
+        get { bool("wheelSounds", default: true) }
+        set { defaults.set(newValue, forKey: "wheelSounds"); changed() }
+    }
+
+    static var wheelHaptics: Bool {
+        get { bool("wheelHaptics", default: true) }
+        set { defaults.set(newValue, forKey: "wheelHaptics"); changed() }
+    }
+
+    /// The island opens on what a petal made, ready to be dragged on; off, it only says it is done.
+    static var wheelOpensIsland: Bool {
+        get { bool("wheelOpensIsland", default: true) }
+        set { defaults.set(newValue, forKey: "wheelOpensIsland"); changed() }
+    }
+
+    /// What a petal makes also waits on the shelf.
+    static var wheelFillsShelf: Bool {
+        get { bool("wheelFillsShelf", default: false) }
+        set { defaults.set(newValue, forKey: "wheelFillsShelf"); changed() }
     }
 }

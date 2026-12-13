@@ -1,6 +1,7 @@
 import AppKit
 import ColCore
 import ColPrompter
+import WheelEngine
 
 /// Owns the island on the screen that has the notch: places the panel, runs the interaction rules, keeps the board
 /// of live activities, and turns all of it into motion.
@@ -147,6 +148,7 @@ public final class IslandController {
             }
         }
         downloads.onEvent = { [weak self] event in self?.downloadEvent(event) }
+        connectWheel()
         timer.remove = { [weak self] id in self?.removeActivity(id) }
         agents.onChange = { [weak self] in self?.agentsChanged() }
         agents.onRequest = { [weak self] in
@@ -599,6 +601,40 @@ public final class IslandController {
         }
     }
 
+    // MARK: Wheel
+
+    private func connectWheel() {
+        let wheel = FileWheel.shared
+        wheel.post = { [weak self] activity in self?.post(activity) }
+        wheel.remove = { [weak self] id in self?.removeActivity(id) }
+        wheel.addToShelf = { [weak self] files in self?.shelf.add(files) }
+        wheel.showCard = { [weak self] in self?.showWheelCard() }
+    }
+
+    /// A petal has made something: the island opens on it, ready to be dragged on, then tucks back in. It stays while
+    /// the pointer is on it.
+    private func showWheelCard() {
+        guard ![.greeting, .souffleur].contains(navigation.route), !prompterInNotch else { return }
+        navigation.jump(to: .wheel)
+        if machine.state != .expanded { openedByRequest = true }
+        send(.requested)
+        closeWheelCard(after: FileWheel.shared.outcome?.problem == nil ? 5 : 8, for: FileWheel.shared.outcome?.id)
+    }
+
+    private func closeWheelCard(after delay: TimeInterval, for id: UUID?) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            MainActor.assumeIsolated {
+                // A newer result keeps its own time.
+                guard let self, self.navigation.route == .wheel, FileWheel.shared.outcome?.id == id else { return }
+                guard !self.machine.pointerInside, NSEvent.pressedMouseButtons == 0 else { return self.closeWheelCard(after: 2, for: id) }
+                self.send(.dismissed)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    MainActor.assumeIsolated { if self.navigation.route == .wheel, self.machine.state != .expanded { self.navigation.jumpHome() } }
+                }
+            }
+        }
+    }
+
     /// Two fingers sideways on the closed island change track while music plays.
     private func compactSwipe(_ step: Int) {
         guard media.hasPlayer, shownActivity?.id.hasPrefix("media") == true else { return }
@@ -850,6 +886,7 @@ public final class IslandController {
     private func preferencesChanged() {
         if Preferences.hotKeyEnabled { hotKey?.register() } else { hotKey?.unregister() }
         if Preferences.watchesDownloads { downloads.start() } else { downloads.stop() }
+        FileWheel.shared.update()
         environmentChanged()
         machine.opensOnHover = Preferences.opensOnHover
         system.startKeyTapIfAllowed()
@@ -960,6 +997,7 @@ public final class IslandController {
         hotKey = HotKey { [weak self] in self?.toggleFromShortcut() }
         if Preferences.hotKeyEnabled { hotKey?.register() }
         if Preferences.watchesDownloads { downloads.start() }
+        FileWheel.shared.update()
         BrowserBridge.refreshIfConnected()
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
@@ -1074,6 +1112,23 @@ public final class IslandController {
             if let presentation = PrivacyIndicator.presentation(microphone: true, camera: false, muted: false, appIcon: true) {
                 post(Activity(id: "privacy", priority: .standard, compact: presentation, updated: Date()))
             }
+        case "wheel", "wheel-result", "wheel-work":
+            // `-ColDemoFile` is the file dragged. `wheel` opens the wheel `-ColDemoWheel` names in the middle of the screen
+            // and, given `-ColDemoPetal convert.pdf`, drops the file on that petal. The others show the card alone.
+            let demo = UserDefaults.standard.string(forKey: "ColDemo")
+            let file = URL(fileURLWithPath: UserDefaults.standard.string(forKey: "ColDemoFile") ?? "/System/Library/CoreServices/DefaultDesktop.heic")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                MainActor.assumeIsolated {
+                    if demo == "wheel" {
+                        let mode = WheelMode(rawValue: UserDefaults.standard.string(forKey: "ColDemoWheel") ?? "") ?? .convert
+                        let frame = self?.screen?.frame ?? .zero
+                        FileWheel.shared.demo(mode, for: [file], at: CGPoint(x: frame.midX, y: frame.midY), petal: UserDefaults.standard.string(forKey: "ColDemoPetal"))
+                    } else {
+                        FileWheel.shared.showDemo([file], fraction: demo == "wheel-work" ? 0.62 : nil)
+                        self?.showWheelCard()
+                    }
+                }
+            }
         default:
             break
         }
@@ -1176,6 +1231,7 @@ public final class IslandController {
         // Every icon back in the menu bar before anything else goes.
         MenuBarDrawers.shared.stop()
         PliFold.shared.stop()
+        FileWheel.shared.quit()
         unreadableRetry?.cancel()
         unreadableRetry = nil
         // A microphone Col muted is not left muted with nothing to show it.
@@ -1432,7 +1488,7 @@ public final class IslandController {
     /// The island is open on a note that closes on its own schedule: the hello, what's new, a card, a word about the
     /// menu bar or Souffleur.
     private var showingNote: Bool {
-        [.greeting, .whatsNew, .menuBarAccess, .souffleur, .device].contains(navigation.route)
+        [.greeting, .whatsNew, .menuBarAccess, .souffleur, .device, .wheel].contains(navigation.route)
     }
 
     /// The open island has no wings; its content replaces them.

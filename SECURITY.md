@@ -23,6 +23,8 @@ Everything Col reads, writes or runs, and why.
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` and the picture it names | Read only: your wallpaper, so the settings previews are drawn on it. A picture in Desktop, Documents, iCloud Drive or on another volume is skipped for the Mac's default wallpaper, so nothing asks for a permission | While a settings pane shows a preview |
 | `~/Downloads` | Read only: the names of the files a browser is still writing, to show their progress | While Downloads in progress is on |
 | Beside a file on the shelf, or `~/Library/Caches/Col/Shelf/` when its folder cannot be written | What the shelf's tools make: a converted or resized image, a .zip, never over an existing file. A .zip of several files is made from copies in a temporary folder (clones on the same volume), removed at once | When you choose a tool from a file's menu |
+| Beside the file you dropped on the wheel | What its petals make, never over an existing file; the original is only read, except by Move, which moves it where you choose. When its folder cannot be written, Col says so and makes nothing | When you drop a file on a petal or save in one of its editors |
+| `~/Library/Application Support/Col/Tools/ffmpeg-<version>/` | Col's build of FFmpeg, for sound and video. Removed from Settings, File wheel | The first time a petal needs it, if you have not installed FFmpeg |
 | `~/.local/bin/colctl` | A link to the `colctl` command inside the app, or to Homebrew's link to it when Homebrew installed Col, never to a file that cannot run | When you install the command or connect an agent, and on the first launch after an update from Islet if Islet had installed its command. At each launch, a link left leading nowhere or into Islet.app leads to Col again |
 | `~/.local/bin/islet` | The command's name before Islet became Col: hooks installed then still call it, so it now links to `colctl` | Only if Islet had installed it: on the first launch after the update, when you connect an agent, and at each launch if it leads nowhere or into Islet.app |
 | `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/settings.json`, `~/.cursor/hooks.json`, `~/.copilot/hooks/col.json` | Col's hooks, added next to yours; the previous file is kept as `<file>.col-backup`, readable by you only | Read to show which agents are connected; written when you connect one, and disconnecting removes them |
@@ -50,6 +52,11 @@ Copies that password managers mark as concealed or transient are skipped.
   in the script) and brings it forward. macOS asks for Automation the first time; refused, Col only brings the app
   forward. VS Code, Cursor, Windsurf and Zed are asked to
   open the session's folder, which brings its window forward; other apps are only brought forward.
+- FFmpeg, when a petal of the file wheel works on sound or video: the one in `~/.local/bin`, `/opt/homebrew/bin` or
+  `/usr/local/bin` if you installed it, else Col's own build. It gets the file's path and nothing from the network, and
+  stops when you cancel or quit. `cwebp` and `img2webp`, from the same places, are used for WebP if they are there.
+- `/usr/bin/ditto`, `/usr/bin/tar`, `/usr/bin/gzip` and `/usr/bin/bzip2`, for the wheel's archives. An archive whose
+  files would land outside its own folder is refused.
 - `/usr/bin/git`, when you install an extension from a repository with `colctl extensions install`: a shallow clone,
   without submodules and with hooks turned off, into a temporary folder that is removed afterwards.
 - Tiroir, the menu bar app the drawers come from, when it is open and you turn on Tidy the menu bar into drawers: Col
@@ -99,6 +106,10 @@ Copies that password managers mark as concealed or transient are skipped.
 - A widget's button, when you press it: one request to its address, never redirected. The first time that widget's
   button calls it, the island shows the host on its own line and the whole address, and asks. Only http and https,
   without a user part (`name@host`), which could dress one host up as another.
+- The file wheel's sound and video tools, the first time a petal needs them and only if you have not installed FFmpeg:
+  one file of 11.5 MB, over https, from the `media-tools` release of Col's GitHub page. Its size and its SHA-256 are
+  written in the app; anything else is thrown away. Nothing about your files is sent. A web page, a picture or a book
+  dropped on the wheel is drawn offline, without its scripts and without anything it would load from the internet.
 - Nothing else. No account, no telemetry, no analytics, no crash reports.
 
 ### Permissions
@@ -129,6 +140,10 @@ leave whole apps out of the menu bar; while something is hidden, a global monito
 permission) lifts that request while the pointer rests on the clock, so Notification Center opens. Its shortcuts are
 Carbon hot keys, which hear their own keys and nothing else. When you turn it off, quit Col, or Col stops without
 quitting, every icon comes back: the status item and the request belong to Col's process and end with it.
+
+The file wheel, off by default, needs no permission. While it is on, Col hears when the mouse button goes down and
+comes up in other apps (a global monitor of clicks, which macOS allows to any app); only while the button is held does
+it look at the drag's pasteboard, to know whether files are moving, and at the modifier keys.
 
 The microphone's mute (the Live page's button, or ⌃⌥⌘M once you turn it on) sets the default microphone's own mute,
 or turns its input volume to zero when it has none, and needs no permission. What Col muted is written in its

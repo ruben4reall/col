@@ -1,7 +1,7 @@
 # Third-party notices
 
-The app contains no third-party code apart from [Sparkle](https://sparkle-project.org) (MIT), which installs updates.
-Two techniques it uses were learned from open source projects, credited here:
+The app contains [Sparkle](https://sparkle-project.org) (MIT), which installs updates, and the work behind the file
+wheel's petals, from [YummyOrange](#the-file-wheel) (MIT). Two techniques it uses were learned from open source projects, credited here:
 
 - **Now playing on macOS 15.4 and later**: running a helper library inside `/usr/bin/perl`, which macOS entitles to
   read MediaRemote. Approach from [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van
@@ -60,6 +60,42 @@ hidden app's icon by letting it through the restriction and pressing it. Rewritt
 
 The divider: a status item that grows wide enough to push the icons on its left off the screen, the technique the
 drawers use on macOS 26. <https://github.com/dwarvesf/hidden>, Copyright (c) 2019 Dwarves Foundation, MIT License.
+
+## The file wheel
+
+The conversions, the tools and the editors behind the file wheel's petals (`Packages/WheelKit/Sources/WheelEngine`)
+come from [YummyOrange](https://github.com/furqan4545/yummyorange), version 1.0.20, by Furqan Ali, under the MIT
+License. Col changed them: their texts, their look, how a job is stopped, and what reports to the island. The wheel
+itself, its gesture and its settings (`WheelUI`, `ColShell`) are Col's own.
+
+```
+MIT License
+
+Copyright (c) 2026 Epoxlab LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+Sound and video go through [FFmpeg](https://ffmpeg.org), which is not inside the app. Col uses the one you installed,
+or fetches its own build the first time a petal needs it: FFmpeg 9.0.2 under the GNU LGPL 2.1 or later, run as a
+separate program. Its sources, its configure lines and the licences of the libraries it includes are published beside
+it, and `scripts/build-media-tools.sh` makes the same file again.
 
 ## The logos of AI apps and agents
 

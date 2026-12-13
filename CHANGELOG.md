@@ -4,6 +4,16 @@ Each release's section is what Col's update window and the GitHub release show. 
 
 ## Unreleased
 
+- **A wheel on the files you drag** (off until you turn it on, in Settings, File wheel): start dragging a file in the
+  Finder or any app, tap a key, and a wheel of petals opens under the pointer. Shift converts (pictures, PDFs,
+  documents, spreadsheets, presentations, books, sound, video, archives), Command opens the tools (compress, crop,
+  resize, adjust, annotate, redact, add a background, edit and sign a PDF, organize its pages, protect it, trim, split,
+  merge, mute, change the speed, take a frame…), Control sends the file on (AirDrop, copy, move, the shelf, or a small
+  picture that floats above your windows). The original never changes: the result lands beside it, and the island shows
+  it for a moment, ready to be dragged on or undone. Everything happens on your Mac, without any permission.
+- **Yours to shape**: each wheel and each petal has its own switch, with the three keys, the look (frosted glass or
+  black, like the island), the sounds, the taps under the finger, and whether the island opens on the result.
+- **Sound and video** use the FFmpeg you installed, or Col's own build, fetched once and checked before it is used.
 - **What's new in Col 3.3**: the card the island shows once after an update still introduced Col 3.2. It now presents
   Battery care, the Small island, Col Clock, Pli and Zen's downloads, with a button that opens the Battery page to set
   the charge limit, where the Mac offers one. In the Small island its long words break at a hyphen, never mid-letter.
