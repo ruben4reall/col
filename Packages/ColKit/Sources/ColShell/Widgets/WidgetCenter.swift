@@ -331,8 +331,8 @@ final class WidgetCenter {
     }
 }
 
-/// Where a widget's request may be redirected: within its own origin, or nowhere. A redirect refused leaves its 3xx
-/// as the answer.
+/// Where a request to an address the user gave (a widget's, a model server's) may be redirected: within its own origin,
+/// or nowhere. A redirect refused leaves its 3xx as the answer.
 final class RedirectPolicy: NSObject, URLSessionTaskDelegate, Sendable {
     let redirects: WidgetCenter.Redirects
 
