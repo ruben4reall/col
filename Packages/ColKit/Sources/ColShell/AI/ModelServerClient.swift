@@ -2,6 +2,7 @@ import Foundation
 import ColCore
 
 /// Asks model servers what they hold. Short timeouts: a server that does not answer within a moment is down for now.
+/// A redirect is followed only within the server's own origin, so its token never reaches another address.
 actor ModelServerClient {
     static let shared = ModelServerClient()
 
@@ -12,7 +13,9 @@ actor ModelServerClient {
         configuration.timeoutIntervalForRequest = 2.5
         configuration.timeoutIntervalForResource = 4
         configuration.waitsForConnectivity = false
-        session = URLSession(configuration: configuration)
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.httpShouldSetCookies = false
+        session = URLSession(configuration: configuration, delegate: RedirectPolicy(.sameOrigin), delegateQueue: nil)
     }
 
     /// What a server holds now, read from the endpoints its kind has.

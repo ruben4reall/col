@@ -7,6 +7,8 @@ Each release's section is what Col's update window and the GitHub release show. 
 - **The island says when a new version is ready**: "Col 3.5 is available", with a button that installs it and one for
   later. It waits for a moment when you are at your Mac and nothing else is on the island, and mentions the same version
   at most every three days. Until now the update window could open behind your other windows, unseen.
+- **What you ask a model stays with its server**: a server that answered with a redirect could send the question, and the
+  token that opens it, on to another address. Col now refuses to follow.
 
 ## 3.4.0 (2026-12-13)
 
