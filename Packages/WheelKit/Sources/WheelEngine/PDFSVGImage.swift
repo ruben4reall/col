@@ -16,11 +16,24 @@ enum PDFSVGImage {
     /// The largest image side embedded; bigger images are scaled down.
     static let maxSide = 8000
 
+    /// A picture's size as its dictionary gives it, or nil when no picture could have it: a damaged file can claim any
+    /// number, and the memory would be taken before a single sample is read.
+    private static func pixels(_ width: Int?, _ height: Int?) -> (Int, Int)? {
+        guard let width, let height, width > 0, height > 0, width < 100_000, height < 100_000,
+              width * height <= 1 << 28 else { return nil }
+        return (width, height)
+    }
+
+    /// Bits per sample: one of the five PDF has, 8 for anything else.
+    private static func depth(_ bits: Int?) -> Int {
+        guard let bits, [1, 2, 4, 8, 16].contains(bits) else { return 8 }
+        return bits
+    }
+
     static func encode(_ stream: CGPDFStreamRef, inline: Bool, spaces: (CGPDFObjectRef) -> PDFSVGColorSpace?,
                        fill: (CGFloat, CGFloat, CGFloat), mode: String) -> Encoded? {
         guard let dict = CGPDFStreamGetDictionary(stream),
-              let width = PDFSVGObj.int(dict, "Width", "W"), let height = PDFSVGObj.int(dict, "Height", "H"),
-              width > 0, height > 0, width < 100_000, height < 100_000 else { return nil }
+              let (width, height) = pixels(PDFSVGObj.int(dict, "Width", "W"), PDFSVGObj.int(dict, "Height", "H")) else { return nil }
         let isStencil = PDFSVGObj.bool(dict, "ImageMask", "IM") ?? false
         var format = CGPDFDataFormat.raw
         guard let data = CGPDFStreamCopyData(stream, &format) as Data? else { return nil }
@@ -33,7 +46,7 @@ enum PDFSVGImage {
         }
 
         let space = PDFSVGObj.object(dict, "ColorSpace", "CS").flatMap(spaces)
-        let bpc = PDFSVGObj.int(dict, "BitsPerComponent", "BPC") ?? 8
+        let bpc = depth(PDFSVGObj.int(dict, "BitsPerComponent", "BPC"))
         let softMask = PDFSVGObj.stream(dict, "SMask")
         let maskStream = PDFSVGObj.stream(dict, "Mask")
         let colorKey = PDFSVGObj.numbers(PDFSVGObj.array(dict, "Mask"))
@@ -229,6 +242,7 @@ enum PDFSVGImage {
             }
         }
         // Manual conversion to RGB.
+        func byte(_ v: CGFloat) -> UInt8 { UInt8(min(255, max(0, Int(v * 255)))) }
         var rgb = [UInt8](repeating: 0, count: width * height * 3)
         var table: [[UInt8]] = []
         if n == 1 {
@@ -236,7 +250,7 @@ enum PDFSVGImage {
                 var t = CGFloat(v) / 255
                 if let d = decodeArray, d.count == 2 { t = d[0] + t * (d[1] - d[0]) }
                 let c = space.rgb([t])
-                return [UInt8(c.0 * 255), UInt8(c.1 * 255), UInt8(c.2 * 255)]
+                return [byte(c.0), byte(c.1), byte(c.2)]
             }
         }
         var cache: [[UInt8]: [UInt8]] = [:]
@@ -248,7 +262,7 @@ enum PDFSVGImage {
                 let key = Array(samples[(i * n)..<(i * n + n)])
                 if let hit = cache[key] { px = hit } else {
                     let c = space.rgb(key.map { CGFloat($0) / 255 })
-                    px = [UInt8(c.0 * 255), UInt8(c.1 * 255), UInt8(c.2 * 255)]
+                    px = [byte(c.0), byte(c.1), byte(c.2)]
                     if cache.count < 65536 { cache[key] = px }
                 }
             }
@@ -276,14 +290,14 @@ enum PDFSVGImage {
             return ok ? out : nil
         }
         if let smask = PDFSVGObj.stream(dict, "SMask"), let md = CGPDFStreamGetDictionary(smask),
-           let mw = PDFSVGObj.int(md, "Width"), let mh = PDFSVGObj.int(md, "Height"), mw > 0, mh > 0 {
+           let (mw, mh) = pixels(PDFSVGObj.int(md, "Width"), PDFSVGObj.int(md, "Height")) {
             var format = CGPDFDataFormat.raw
             guard let data = CGPDFStreamCopyData(smask, &format) as Data? else { return nil }
             var image: CGImage?
             if format != .raw, let src = CGImageSourceCreateWithData(data as CFData, nil) {
                 image = CGImageSourceCreateImageAtIndex(src, 0, nil)
             } else {
-                let mbpc = PDFSVGObj.int(md, "BitsPerComponent") ?? 8
+                let mbpc = depth(PDFSVGObj.int(md, "BitsPerComponent"))
                 let samples = unpack(data, width: mw, height: mh, components: 1, bpc: mbpc, keepIndices: false)
                 let decode = PDFSVGObj.numbers(PDFSVGObj.array(md, "Decode"))
                 let provider = CGDataProvider(data: Data(samples) as CFData)!
@@ -297,7 +311,7 @@ enum PDFSVGImage {
             return image.flatMap(gray)
         }
         if let mask = PDFSVGObj.stream(dict, "Mask"), let md = CGPDFStreamGetDictionary(mask),
-           let mw = PDFSVGObj.int(md, "Width"), let mh = PDFSVGObj.int(md, "Height"), mw > 0, mh > 0,
+           let (mw, mh) = pixels(PDFSVGObj.int(md, "Width"), PDFSVGObj.int(md, "Height")),
            let data = PDFSVGObj.data(mask) {
             let decode = PDFSVGObj.numbers(PDFSVGObj.array(md, "Decode"))
             let inverted = decode.count >= 2 && decode[0] > decode[1]

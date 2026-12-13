@@ -356,6 +356,12 @@ final class PDFSVGFunction {
             let size = PDFSVGObj.numbers(PDFSVGObj.array(dict, "Size")).map { max(1, Int($0)) }
             let bits = PDFSVGObj.int(dict, "BitsPerSample") ?? 8
             guard !size.isEmpty, [1, 2, 4, 8, 12, 16, 24, 32].contains(bits), range.count >= 2 else { return nil }
+            // The table cannot hold more samples than the stream has bits: past that, the sizes are damaged.
+            var samples = 1
+            for side in size {
+                guard side <= data.count * 8 / samples else { return nil }
+                samples *= side
+            }
             var encode = PDFSVGObj.numbers(PDFSVGObj.array(dict, "Encode"))
             if encode.count != size.count * 2 { encode = size.flatMap { [0, CGFloat($0 - 1)] } }
             var decode = PDFSVGObj.numbers(PDFSVGObj.array(dict, "Decode"))
