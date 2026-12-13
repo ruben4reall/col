@@ -43,3 +43,40 @@ struct NotchMetricsTests {
         #expect(notch.isHardware == false)
     }
 }
+
+/// A camera in a hole of the screen, as on the MacBook Pro with a touch display.
+struct HoleMetricsTests {
+    /// What such a Mac reports: 59 points free around the camera, a safe area of 40, a menu bar of 45.
+    static let metrics = NotchMetrics.resolve(
+        screenWidth: 1512, safeAreaTop: 40, leftAreaWidth: 726.5, rightAreaWidth: 726.5, menuBarHeight: 45
+    )
+
+    @Test func tellsAHoleFromANotch() {
+        #expect(Self.metrics.hole == NotchMetrics.Hole(width: 59, inset: 5))
+        #expect(Self.metrics.isHardware)
+        #expect(Self.metrics.centerX == 756)
+        #expect(Self.metrics.height == 45)
+    }
+
+    @Test(arguments: [0.55, 0.75, 1, 1.3]) func whateverTheSizeOfText(scale: CGFloat) {
+        func resolve(gap: CGFloat, safe: CGFloat, bar: CGFloat) -> NotchMetrics {
+            let side = (1512 - gap * scale) / 2
+            return .resolve(screenWidth: 1512, safeAreaTop: safe * scale, leftAreaWidth: side, rightAreaWidth: side, menuBarHeight: bar * scale)
+        }
+        #expect(resolve(gap: 59, safe: 40, bar: 45).hole != nil)
+        #expect(resolve(gap: 188, safe: 32, bar: 37).hole == nil)
+    }
+
+    @Test func aHiddenMenuBarKeepsTheIslandInPlace() {
+        let notch = NotchMetrics.resolve(screenWidth: 1512, safeAreaTop: 40, leftAreaWidth: 726.5, rightAreaWidth: 726.5, menuBarHeight: 0)
+        #expect(notch.hole?.inset == 5)
+        #expect(notch.height == 45)
+    }
+
+    @Test func theExampleIsAHoleAtTheScaleOfTheMenuBar() {
+        #expect(NotchMetrics.exampleHole(menuBarHeight: 45, screenWidth: 1512) == Self.metrics)
+        let small = NotchMetrics.exampleHole(menuBarHeight: 24, screenWidth: 1280)
+        #expect(small.hole != nil)
+        #expect(abs(small.height - 24) < 1)
+    }
+}

@@ -161,5 +161,10 @@ public final class PanelController {
                 Task { @MainActor in self?.close() }
             })
         }
+        if NSScreen.anyTakesTouch {
+            observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.close() }
+            })
+        }
     }
 }

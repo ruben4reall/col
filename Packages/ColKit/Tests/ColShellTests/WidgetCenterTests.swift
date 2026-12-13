@@ -5,7 +5,7 @@ import Testing
 
 /// A small HTTP server on this Mac only, answering each request with what `answer` gives for its path, and keeping
 /// every request's head to look at.
-private final class LoopbackServer: @unchecked Sendable {
+final class LoopbackServer: @unchecked Sendable {
     let port: UInt16
     private let fd: Int32
     private let lock = NSLock()

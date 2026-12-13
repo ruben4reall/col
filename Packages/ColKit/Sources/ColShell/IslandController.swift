@@ -39,6 +39,9 @@ public final class IslandController {
     private var prompterInNotch = false
     /// A field of the open island has the keyboard: the island stays open until it gives it back.
     private var keyboardTaken = false
+    /// Fingers on the island, on a screen that takes touch, and the moment it closes when none comes back.
+    private var touchWatch: TouchWatch?
+    private var touchTimer: Task<Void, Never>?
     /// A field types in the island: it stays open while the pointer wanders. Taken for the arrows only, it does not.
     private var keyboardTyping = false
     /// The first-launch welcome has been shown, by the greeting or by its safety delay.
@@ -119,6 +122,7 @@ public final class IslandController {
         root.wantsLayer = true
         panel.contentView = root
         root.addSubview(islandView)
+        touchWatch = TouchWatch(root) { [weak self] in self?.touched() }
         islandView.onEvent = { [weak self] event in self?.send(event) }
         media.onChange = { [weak self] trackChanged in self?.mediaChanged(trackChanged: trackChanged) }
         lyrics.onLineChange = { [weak self] in
@@ -606,12 +610,12 @@ public final class IslandController {
     private func keyboardLost() {
         guard keyboardTaken else { return }
         keyboardTaken = false
-        let wasTyping = keyboardTyping
         keyboardTyping = false
         panel.acceptsKeyboard = false
         ai.ask.editing = false
         clipboard.searching = false
-        if wasTyping, machine.state == .expanded, !machine.pointerInside { perform(.startExitTimer) }
+        // A click or a tap elsewhere closes the island the shortcut or a finger opened: no pointer will leave it.
+        if machine.state == .expanded, !machine.pointerInside { perform(.startExitTimer) }
     }
 
     /// Opens the island for a moment to show a change made in the settings, then tucks it back in, unless the
@@ -825,8 +829,8 @@ public final class IslandController {
         let rightItems = [menus.rightStart, statusItemsEdge ?? notchRight].compactMap { $0 }
         freeRight = WingBudget.free(notchEdge: notchRight, nearestItem: rightItems.min(), leftSide: false)
         // Without a notch, menus can reach the middle of the menu bar on a small screen: the resting island then
-        // keeps out of their way.
-        if layout.notch.isHardware {
+        // keeps out of their way. Around a hole they can come closer to the camera than the island does.
+        if layout.notch.isHardware, layout.notch.hole == nil {
             restBlocked = false
         } else {
             let leftReach = (menus.leftEnd ?? -.greatestFiniteMagnitude) + WingBudget.margin
@@ -1162,6 +1166,11 @@ public final class IslandController {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 MainActor.assumeIsolated { self?.showWhatsNewIfDue(force: true) }
             }
+        case "open":
+            // Pressed with the pointer elsewhere, as a finger does it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                MainActor.assumeIsolated { self?.send(.pressed) }
+            }
         case "update":
             // A newer version that does not exist: "Install…" looks for the real one.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
@@ -1297,7 +1306,7 @@ public final class IslandController {
         // Col's icon on the left and four bars on the right, placed by the same rules as a song's.
         let presentation = CompactPresentation(leading: .symbol("app.fill"), trailing: .equalizer(tint: .white, playing: true))
         let wings = wingPlacement(for: presentation, layout: layout)
-        let side = (wings.beneath ? IslandLayout.beneathItem : max(14, layout.notch.height - 14)) * 1.15
+        let side = (wings.beneath ? IslandLayout.beneathItem : max(14, layout.rowHeight - 14)) * 1.15
         let icon = AppIcons.draw(NSApp.applicationIconImage, pixels: Int((side * screen.backingScaleFactor).rounded(.up)))
         let intro = StartupIntro(StartupIntro.Setup(
             screen: screen, layout: layout, wings: wings, restVisible: islandView.restVisible,
@@ -1402,13 +1411,15 @@ public final class IslandController {
     /// free space, and when none is left, or the menu bar cannot be read, the activity goes beneath the camera. A
     /// resting pill that menus reach shows nothing at all.
     private func wingPlacement(for presentation: CompactPresentation?, layout: IslandLayout) -> Wings {
-        if restBlocked { return .none }
-        let requested = islandView.compact.wingWidths(for: presentation, notchHeight: layout.notch.height)
+        let beneath = islandView.compact.beneathWings(for: presentation, layout: layout)
+        // Menus or icons reach the middle of the menu bar: an island around a hole shows the activity under it.
+        if restBlocked { return layout.canHangBeneath ? beneath : .none }
+        let requested = islandView.compact.wingWidths(for: presentation, rowHeight: layout.rowHeight)
         guard layout.sharesMenuBar else { return Wings(leading: requested.leading, trailing: requested.trailing) }
         return WingBudget.placement(
             leading: requested.leading,
             trailing: requested.trailing,
-            beneath: islandView.compact.beneathWings(for: presentation, layout: layout),
+            beneath: beneath,
             left: freeLeft,
             right: freeRight,
             readable: menuBarReadable,
@@ -1529,10 +1540,15 @@ public final class IslandController {
             menuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY,
             floating: Preferences.floatingStyle
         )
+        // `-ColHole YES` lays the island out around the hole of a MacBook Pro with a touch display.
+        let example = UserDefaults.standard.bool(forKey: "ColHole")
+        if example {
+            notch = .exampleHole(menuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY, screenWidth: screen.frame.width)
+        }
         // `-ColCenterX 300` moves an island without a notch along the menu bar, so a notched Mac can show and film it
-        // away from its camera housing (with `-ColNoNotch YES`).
+        // away from its camera housing (with `-ColNoNotch YES` or `-ColHole YES`).
         let shift = UserDefaults.standard.double(forKey: "ColCenterX")
-        if !notch.isHardware, shift > 0 { notch.centerX = shift }
+        if !notch.isHardware || example, shift > 0 { notch.centerX = shift }
         let style = notch.isHardware ? Preferences.notchStyle : Preferences.floatingStyle
         let layout = IslandLayout(notch: notch, size: Preferences.islandSize, floating: style, sideRoom: self.layout?.sideRoom,
                                   wingLimit: Preferences.wingLimit)
@@ -1602,6 +1618,8 @@ public final class IslandController {
         switch event {
         case .pointerEntered: WelcomeWindow.shared.gesture(.hover)
         case .swipedDown: WelcomeWindow.shared.gesture(.swipeDown)
+        // Pressed with the pointer elsewhere: a finger did.
+        case .pressed: if !machine.pointerInside, !islandView.containsPointer { touched() }
         default: break
         }
         if event == .pointerEntered || event == .pressed { openedByRequest = false }
@@ -1643,6 +1661,19 @@ public final class IslandController {
         perform(.cancelHoverTimer)
         perform(.cancelExitTimer)
     }
+
+    /// A finger is on the island. Lifted, it leaves nothing behind that could be seen going away, as a pointer does: a
+    /// tap elsewhere closes the island (it loses the keyboard), and so does a while without a touch.
+    private func touched() {
+        touchTimer?.cancel()
+        touchTimer = after(Self.touchLinger) { controller in
+            guard controller.machine.state == .expanded, !controller.machine.pointerInside, !controller.keyboardTyping,
+                  controller.agents.pending.isEmpty, !controller.showingNote else { return }
+            controller.send(.dismissed)
+        }
+    }
+
+    private static let touchLinger: Duration = .seconds(30)
 
     /// Moves the island to the machine's state and the current wings.
     private func reshape(from previous: IslandState) {

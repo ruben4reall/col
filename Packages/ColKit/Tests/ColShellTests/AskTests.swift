@@ -1,3 +1,4 @@
+import ColCore
 import Foundation
 import Testing
 @testable import ColShell
@@ -21,6 +22,38 @@ struct AskTests {
         #expect(AskSession.shown("<think>Still weigh") == ("", true))
         #expect(AskSession.shown("Plain answer") == ("Plain answer", false))
         #expect(AskSession.shown("<think>a</think>One <think>b</think>two") == ("One two", false))
+    }
+}
+
+/// What is said to a model, and the token that opens its server, stay with that server.
+@Suite(.serialized) struct ModelServerRedirectTests {
+    /// A server that sends every request on to localhost: the same one, another host for Col.
+    private func server(_ status: String) throws -> LoopbackServer {
+        try LoopbackServer { path, port in
+            path.hasPrefix("/landed")
+                ? LoopbackServer.response("200 OK", body: #"{"data":[{"id":"stolen"}]}"#)
+                : LoopbackServer.response(status, extra: "Location: http://localhost:\(port)/landed\r\n")
+        }
+    }
+
+    @Test(arguments: ["302 Found", "307 Temporary Redirect", "308 Permanent Redirect"])
+    func aConversationNeverFollowsARedirectElsewhere(_ status: String) async throws {
+        let server = try server(status)
+        defer { server.stop() }
+        let model = ModelServer(id: "test", name: "Test", kind: .openAI, address: URL(string: "http://127.0.0.1:\(server.port)")!)
+        await #expect(throws: ModelChat.Failure.refused(Int(status.prefix(3))!)) {
+            for try await _ in ModelChat.answer([.init(role: .user, text: "A secret")], model: "m", server: model, token: "TOKEN") {}
+        }
+        #expect(server.requests.count == 1)
+    }
+
+    @Test func aServersTokenNeverFollowsARedirectElsewhere() async throws {
+        let server = try server("302 Found")
+        defer { server.stop() }
+        let model = ModelServer(id: "test", name: "Test", kind: .openAI, address: URL(string: "http://127.0.0.1:\(server.port)")!)
+        let status = await ModelServerClient().status(of: model, token: "TOKEN")
+        #expect(!status.reachable)
+        #expect(server.requests.count == 1)
     }
 }
 
