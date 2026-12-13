@@ -78,6 +78,8 @@ struct XLSCompoundFile {
             let start = Self.u32(dirBytes, p + 116)
             var size = Int(Self.u32(dirBytes, p + 120))
             if major >= 4 { size |= Int(Self.u32(dirBytes, p + 124)) << 32 }
+            // A stream is never larger than its file: damaged, the size can be anything, negative included.
+            size = min(max(0, size), b.count)
             list.append(Entry(name: name, type: type, start: start, size: size))
             p += 128
         }

@@ -912,7 +912,7 @@ enum RichDOCXReader {
                 var column = 0
                 var cells: [Cell] = []
                 if let before = RichDOCXReader.child(RichDOCXReader.child(tr, "trPr"), "gridBefore").flatMap({ RichDOCXReader.attr($0, "val") }).flatMap(Int.init) {
-                    column += before
+                    column += min(max(0, before), RichLimits.tableColumns)
                 }
                 var items: [XMLElement] = []
                 for k in RichDOCXReader.kids(tr) {
@@ -921,7 +921,7 @@ enum RichDOCXReader {
                 }
                 for tc in items {
                     let tcPr = RichDOCXReader.child(tc, "tcPr")
-                    let span = RichDOCXReader.child(tcPr, "gridSpan").flatMap { RichDOCXReader.attr($0, "val") }.flatMap(Int.init) ?? 1
+                    let span = RichDOCXReader.child(tcPr, "gridSpan").flatMap { RichDOCXReader.attr($0, "val") }.flatMap(Int.init).map { min($0, RichLimits.tableColumns) } ?? 1
                     var merge: String?
                     if let vm = RichDOCXReader.child(tcPr, "vMerge") { merge = RichDOCXReader.attr(vm, "val") ?? "continue" }
                     cells.append(Cell(element: tc, column: column, span: max(1, span), merge: merge))

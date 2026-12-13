@@ -107,8 +107,11 @@ final class PDFSVGFont {
             } else {
                 scale = 0.001
             }
-            for (i, w) in PDFSVGObj.numbers(PDFSVGObj.array(dict, "Widths")).enumerated() {
-                widths[UInt32(first + i)] = w * scale
+            // One-byte codes: a /FirstChar outside 0…255 only moves widths to codes no string can show.
+            if (0...255).contains(first) {
+                for (i, w) in PDFSVGObj.numbers(PDFSVGObj.array(dict, "Widths")).prefix(256).enumerated() {
+                    widths[UInt32(first + i)] = w * scale
+                }
             }
             defaultWidth = (PDFSVGObj.number(descriptor, "MissingWidth") ?? 0) * scale
             setUpSimpleEncoding(dict, baseFont: baseFont, descriptor: descriptor)
@@ -246,18 +249,21 @@ final class PDFSVGFont {
         var out: [UInt32: CGFloat] = [:]
         var i = 0
         let n = CGPDFArrayGetCount(w)
+        // Character ids are 0…65535: a damaged font can name any other number, which is skipped.
+        let cids = 0...0xFFFF
         while i < n {
             var first: CGPDFReal = 0
             guard CGPDFArrayGetNumber(w, i, &first) else { i += 1; continue }
             var list: CGPDFArrayRef?
             if CGPDFArrayGetArray(w, i + 1, &list), let list {
-                for (k, v) in PDFSVGObj.numbers(list).enumerated() { out[UInt32(Int(first) + k)] = v / 1000 }
+                let start = Int(first)
+                for (k, v) in PDFSVGObj.numbers(list).enumerated() where cids.contains(start + k) { out[UInt32(start + k)] = v / 1000 }
                 i += 2
             } else {
                 var last: CGPDFReal = 0, width: CGPDFReal = 0
                 guard CGPDFArrayGetNumber(w, i + 1, &last), CGPDFArrayGetNumber(w, i + 2, &width) else { break }
                 if last >= first && last - first < 65536 {
-                    for c in Int(first)...Int(last) { out[UInt32(c)] = width / 1000 }
+                    for c in Int(first)...Int(last) where cids.contains(c) { out[UInt32(c)] = width / 1000 }
                 }
                 i += 3
             }
