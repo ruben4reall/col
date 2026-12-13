@@ -23,7 +23,7 @@ public final class Divider: DividerControlling {
     /// Relaxed, the divider keeps one point: macOS 26 may never give a zero-length item a window.
     static let relaxedLength: CGFloat = 1
     static let savedPositionKey = "tiroir.divider.position"
-    /// macOS orders items by this distance from the right end: Tiroir's icon has 0 and its drawers 1 and up; every
+    /// macOS orders items by this distance from the right end: Tiroir's icon has a half and its drawers 1 and up; every
     /// other item remembers more.
     static let firstPlace: Double = 60
 
