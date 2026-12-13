@@ -22,9 +22,8 @@ Each release's section is what Col's update window and the GitHub release show. 
   the panel lists, and profiles to switch to with a right-click. Col reads only what shows.
 - **Room in the menu bar**: on macOS 27 a switch takes macOS's own battery, Wi-Fi, sound and Bluetooth icons out while
   the one icon shows them, and puts them back as they were when you turn it off or quit Col.
-- **What's new in Col 3.3**: the card the island shows once after an update still introduced Col 3.2. It now presents
-  Battery care, the Small island, Col Clock, Pli and Zen's downloads, with a button that opens the Battery page to set
-  the charge limit, where the Mac offers one. In the Small island its long words break at a hyphen, never mid-letter.
+- **What's new in Col 3.4**: the card the island shows once after an update presents the wheel and the one icon, each
+  with the button that turns it on.
 - **Nothing cut short, again**: the Battery page's day card says "24h" when "Last 24 hours" does not fit. In the Small
   island the Pomodoro's phase stays on one line ("Concentration" in French), and a model server on the AI page shows
   its model's name, or its own name alone, instead of "qw…4 GB".
