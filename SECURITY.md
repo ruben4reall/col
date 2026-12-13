@@ -127,7 +127,8 @@ a second into the bars' heights, then dropped, never recorded or sent). The colo
 sampler, which asks for nothing.
 
 Also, only if you turn on what needs it: Location, for the weather where you are, asked when you turn the weather on
-without typing a city, and read once per refresh at the accuracy of a town. Caps Lock, when you turn it on, uses the
+without typing a city, and read once per refresh at the accuracy of a town; and for the names of the Wi-Fi networks in
+the one icon's panel, asked when you press its button, where Col reads no position at all. Caps Lock, when you turn it on, uses the
 same Accessibility permission to watch the modifier keys only: never what you type, and nothing is held back. The
 batteries of your accessories are read from IOKit's registry, and the text of an image on the shelf is read by
 Vision on your Mac.
@@ -144,6 +145,12 @@ quitting, every icon comes back: the status item and the request belong to Col's
 The file wheel, off by default, needs no permission. While it is on, Col hears when the mouse button goes down and
 comes up in other apps (a global monitor of clicks, which macOS allows to any app); only while the button is held does
 it look at the drag's pasteboard, to know whether files are moving, and at the modifier keys.
+
+The one icon, off by default, reads the battery, the volume, the Wi-Fi, the network's counters, the memory, the
+processor and the disks from macOS's public interfaces, only for the readings that show. From its panel, and only when
+you click, it turns the Wi-Fi on or off and joins a network (Core WLAN), connects or lets go of a Bluetooth device, and
+sets the volume, the output and the charge limit. The password you type to join a network is handed to macOS and not
+kept. The names of the networks and the Mac's address on yours are shown, never written down or sent.
 
 The microphone's mute (the Live page's button, or ⌃⌥⌘M once you turn it on) sets the default microphone's own mute,
 or turns its input volume to zero when it has none, and needs no permission. What Col muted is written in its
