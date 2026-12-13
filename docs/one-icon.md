@@ -6,6 +6,9 @@ per reading; click it and a panel opens. It is off until you turn it on, in Sett
 Once it is there, macOS's own battery, Wi-Fi and sound icons can go: the same page opens the settings of macOS that
 hold their switches. Col never hides them by itself.
 
+The first time, the icon lands at the right end, beside Control Centre. Hold Command and drag it to put it elsewhere:
+macOS remembers its place.
+
 ## Reading it
 
 The icon has three places, and each holds the reading you choose, or nothing:
