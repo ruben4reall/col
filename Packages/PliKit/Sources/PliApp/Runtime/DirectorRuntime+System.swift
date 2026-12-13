@@ -7,8 +7,10 @@ extension DirectorRuntime {
     public func handle(_ event: SystemEvent) {
         switch event {
         case .willSleep:
+            adapters.lidSwitch.check()
             send(.willSleep)
         case .didWake:
+            adapters.lidSwitch.check()
             adapters.sensor.didWake()
             adapters.snapshotter.invalidate()
             refreshEnvironment()

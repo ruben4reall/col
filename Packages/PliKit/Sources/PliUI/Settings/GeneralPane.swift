@@ -154,12 +154,12 @@ struct ThisMacCard: View {
             HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        Circle().fill(compatibility.level == .full ? Noir.green : Noir.yellow).frame(width: 9, height: 9)
-                        Text(compatibility.level == .full ? Strings.foldsWithYourLid : Strings.shortcutsOnly)
+                        Circle().fill(compatibility.level == .shortcutsOnly ? Noir.yellow : Noir.green).frame(width: 9, height: 9)
+                        Text(compatibility.level.title)
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Noir.text)
                     }
-                    Text(compatibility.level == .full ? Strings.foldsWithYourLidNote : Strings.shortcutsOnlyNote)
+                    Text(compatibility.level.note)
                         .font(.system(size: 12))
                         .foregroundStyle(Noir.secondary)
                         .fixedSize(horizontal: false, vertical: true)

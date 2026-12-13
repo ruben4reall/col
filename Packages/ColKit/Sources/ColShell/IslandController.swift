@@ -1171,6 +1171,8 @@ public final class IslandController {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 MainActor.assumeIsolated { self?.send(.pressed) }
             }
+        case "lid":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { MainActor.assumeIsolated { PliFold.shared.rehearseLid() } }
         case "update":
             // A newer version that does not exist: "Install…" looks for the real one.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
