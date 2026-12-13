@@ -15,6 +15,8 @@ final class AudioMonitor {
 
     var onVolumeChange: ((_ level: Double, _ muted: Bool) -> Void)?
     var onOutputChange: ((Output) -> Void)?
+    /// Any change of the volume, the mute or the output, whoever made it, for what shows the level all the time.
+    var onAnyChange: (() -> Void)?
     /// Apps recording from the microphone; empty when it is free.
     var onMicrophoneChange: ((_ apps: [NSRunningApplication]) -> Void)?
 
@@ -66,9 +68,11 @@ final class AudioMonitor {
             AudioListener(device, Self.muteAddress) { [weak self] in self?.volumeChanged() },
         ].compactMap { $0 }
         if announce { onOutputChange?(output) }
+        onAnyChange?()
     }
 
     private func volumeChanged() {
+        onAnyChange?()
         guard let volume = currentVolume() else { return }
         defer { lastVolume = volume }
         guard Date() >= quietUntil, lastVolume.map({ $0 != volume }) ?? true else { return }

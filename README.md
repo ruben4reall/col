@@ -99,6 +99,10 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
   PDF) or to send it on. Pictures, PDFs, documents, spreadsheets, sound, video and archives; the original never
   changes, the result lands beside it, and everything happens on your Mac. Off until you turn it on, and every petal
   has its own switch. [How it works](docs/wheel.md).
+- **One icon for the battery, the Wi-Fi and the volume.** A ring, a symbol and four dots in a single icon of the menu
+  bar. Point at it and it unfolds; click it and a panel opens with a page for each of eight readings, to join a
+  network, connect a device or choose the output. You choose what it shows, its colour and its size, and keep profiles.
+  On macOS 27 it can take macOS's own icons out of the menu bar, and put them back. Off until you turn it on. [How it works](docs/one-icon.md).
 - **Tools.** A timer that counts down in the wings, Pomodoro, the weather, a colour picker, a camera mirror, system
   stats with the graphics processor, the battery of your mouse, keyboard and trackpad, keep awake, downloads, Zen's
   downloads too with its extension.
@@ -275,13 +279,14 @@ Each one only if a module you chose needs it:
   to measure the menu bar, so the island never covers it, and, if you turn them on, for the drawers to see which app
   owns each icon and open it. Without it, activities show beneath the camera and every icon stays in the menu bar.
 - **Calendars and Reminders**, for the agenda.
-- **Bluetooth**, for the battery and the model of your headphones.
+- **Bluetooth**, for the battery and the model of your headphones, and for the one icon's list of devices.
 - **Camera**, only while the mirror is open.
 - **Microphone**, for the prompter's voice modes, only while a take runs. The sound is analysed on your Mac and never
   recorded.
 - **Speech Recognition**, for the prompter's Voice Follow, on your Mac only.
 - **Local Network**, for the prompter's phone remote, Col Connect and the AI servers you add on another machine.
-- **Location**, only for the weather where you are, if you turn the weather on without typing a city.
+- **Location**, only for the weather where you are, if you turn the weather on without typing a city, and for the names
+  of the Wi-Fi networks in the one icon's panel: macOS gives them only to apps allowed to use your location.
 - **Automation of Terminal and iTerm2**, the first time you click an agent's session, to bring its tab forward.
 - **Downloads folder**, only if you turn on Downloads in progress, to show the files your browser is still writing.
 - **System Audio Recording**, only if you turn on Bars that follow the sound, so the bars move with the music. The

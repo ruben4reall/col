@@ -14,6 +14,14 @@ Each release's section is what Col's update window and the GitHub release show. 
 - **Yours to shape**: each wheel and each petal has its own switch, with the three keys, the look (frosted glass or
   black, like the island), the sounds, the taps under the finger, and whether the island opens on the result.
 - **Sound and video** use the FFmpeg you installed, or Col's own build, fetched once and checked before it is used.
+- **One icon for your battery, Wi-Fi and volume** (off until you turn it on, in Settings, One icon): a ring, a symbol
+  and four dots in a single icon of the menu bar. Point at it and it unfolds into one icon per reading; click it and a
+  panel opens, with a page for each: battery, Wi-Fi, Bluetooth, volume, network activity, memory, processor, disk. Join
+  a network, connect a device, choose the output, set the charge limit, all from there.
+- **Made your way**: what goes in the ring, the centre and the dots, ten colours, three sizes, what unfolds and what
+  the panel lists, and profiles to switch to with a right-click. Col reads only what shows.
+- **Room in the menu bar**: on macOS 27 a switch takes macOS's own battery, Wi-Fi, sound and Bluetooth icons out while
+  the one icon shows them, and puts them back as they were when you turn it off or quit Col.
 - **What's new in Col 3.3**: the card the island shows once after an update still introduced Col 3.2. It now presents
   Battery care, the Small island, Col Clock, Pli and Zen's downloads, with a button that opens the Battery page to set
   the charge limit, where the Mac offers one. In the Small island its long words break at a hyphen, never mid-letter.

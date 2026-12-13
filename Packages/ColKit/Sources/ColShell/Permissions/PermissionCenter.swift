@@ -39,12 +39,12 @@ final class PermissionCenter {
             switch self {
             case .accessibility: LocalizedStringResource("Lets Col take over the volume and brightness keys, keep its wings clear of the menus and icons of the menu bar, and tidy those icons into drawers. Without it, macOS shows its own display too, and activities show beneath the camera.", bundle: .settings)
             case .calendars: LocalizedStringResource("Shows your next events beside the clock. Without it, the agenda stays empty.", bundle: .settings)
-            case .bluetooth: LocalizedStringResource("Reads the battery of your AirPods and other headphones. Without it, the card shows no battery.", bundle: .settings)
+            case .bluetooth: LocalizedStringResource("Reads the battery of your AirPods and other devices, for their card and for the one icon. Without it, neither shows them.", bundle: .settings)
             case .camera: LocalizedStringResource("Used only while the mirror is open. Seeing that another app uses the camera needs no permission.", bundle: .settings)
             case .microphone: LocalizedStringResource("Lets the prompter roll while you speak and wait when you stop. The sound stays on your Mac and is never recorded.", bundle: .settings)
             case .speech: LocalizedStringResource("Lets Voice Follow keep your place word by word. Recognition runs on your Mac.", bundle: .settings)
             case .audioCapture: LocalizedStringResource("Lets the bars beside the camera follow the music itself. The sound is analysed on your Mac, never recorded or sent. Without it, the bars dance on their own.", bundle: .settings)
-            case .location: LocalizedStringResource("Finds the weather where you are, to about a kilometre: only that rounded position goes to Open-Meteo. Without it, type a city in Settings.", bundle: .settings)
+            case .location: LocalizedStringResource("Finds the weather where you are, to about a kilometre: only that rounded position goes to Open-Meteo. Without it, type a city in Settings. The one icon needs it too, for macOS to name the Wi-Fi networks: those names go nowhere.", bundle: .settings)
             }
         }
 

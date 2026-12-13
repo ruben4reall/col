@@ -97,7 +97,7 @@ final class SettingsModel {
 /// The panes, in the order of the sidebar.
 enum SettingsPane: String, CaseIterable, Identifiable {
     case general, appearance, pages, activities
-    case music, prompter, aiApps, glance, wheel, battery, menuBar, pli
+    case music, prompter, aiApps, glance, wheel, battery, oneIcon, menuBar, pli
     case permissions, shortcuts, developers, about
     case connect
     var id: String { rawValue }
@@ -124,7 +124,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var group: Group {
         switch self {
         case .general, .appearance, .pages, .activities: .island
-        case .music, .prompter, .aiApps, .glance, .wheel, .battery, .menuBar, .pli: .modules
+        case .music, .prompter, .aiApps, .glance, .wheel, .battery, .oneIcon, .menuBar, .pli: .modules
         case .permissions, .shortcuts, .developers, .about, .connect: .app
         }
     }
@@ -139,6 +139,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .prompter: LocalizedStringResource("Prompter", bundle: .settings)
         case .aiApps: LocalizedStringResource("AI apps", bundle: .settings)
         case .glance: LocalizedStringResource("Weather and tools", bundle: .settings)
+        case .oneIcon: LocalizedStringResource("One icon", bundle: .settings)
         case .menuBar: LocalizedStringResource("Menu Bar", bundle: .settings)
         case .battery: LocalizedStringResource("Battery", bundle: .settings)
         case .pli: LocalizedStringResource("Pli", bundle: .settings)
@@ -161,6 +162,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .prompter: LocalizedStringResource("Your script under the camera, at the pace of your voice.", bundle: .settings)
         case .aiApps: LocalizedStringResource("Your AI apps in the notch: their sessions, their requests, their state.", bundle: .settings)
         case .glance: LocalizedStringResource("The weather, Pomodoro, and what the shelf, clipboard and System pages can do.", bundle: .settings)
+        case .oneIcon: LocalizedStringResource("Battery, Wi-Fi, volume and more, folded into a single icon.", bundle: .settings)
         case .menuBar: LocalizedStringResource("The icons of your menu bar, tidied into drawers.", bundle: .settings)
         case .battery: LocalizedStringResource("The charge limit, the battery’s health, and what keeps it young.", bundle: .settings)
         case .pli: LocalizedStringResource("Close the lid: the desktop folds like a sheet of glass.", bundle: .settings)
@@ -183,6 +185,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .prompter: "text.aligncenter"
         case .aiApps: "sparkles"
         case .glance: "cloud.sun.fill"
+        case .oneIcon: "circle.dotted.circle"
         case .menuBar: "menubar.rectangle"
         case .battery: "battery.75percent"
         case .pli: "laptopcomputer"
@@ -205,6 +208,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .prompter: .orange
         case .aiApps: Color(red: 0.36, green: 0.42, blue: 1)
         case .glance: .cyan
+        case .oneIcon: .mint
         case .menuBar: .teal
         case .battery: .green
         case .pli: .cyan
@@ -240,6 +244,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
                        "Graphics processor on the System page", "Convert", "Resize", "Compress", "Text"]
         case .battery: ["Charge limit", "Charge to Full Now", "Optimized Battery Charging", "Maximum capacity", "Charge cycles",
                         "Temperature", "Power adapter", "Health"]
+        case .oneIcon: ["Fold your readings into one icon", "Unfold under the pointer", "Show what just changed", "Ring", "Four dots", "Profiles",
+                        "Ring colour", "Network activity", "Memory", "Processor", "Disk", "Bluetooth", "Volume", "Wi-Fi"]
         case .menuBar: ["Tidy the menu bar into drawers", "Drawers", "Smart Sort", "Hidden icons", "Search icons", "Focus",
                         "Profiles", "Triggers", "Tiroir"]
         case .pli: ["Fold the desktop when the lid closes", "Glass", "Lid", "Hinge", "Lock"]
@@ -350,6 +356,7 @@ struct SettingsView: View {
         case .prompter: PrompterPane()
         case .aiApps: AIAppsPane()
         case .glance: GlancePane()
+        case .oneIcon: OneIconPane()
         case .menuBar: MenuBarPane()
         case .battery: BatteryPane()
         case .pli: PliPane()

@@ -26,7 +26,10 @@ enum BluetoothAccessories {
     }
 
     static func battery(forName name: String) -> AccessoryBattery? {
-        guard let device = device(forName: name) else { return nil }
+        device(forName: name).flatMap(battery(of:))
+    }
+
+    static func battery(of device: IOBluetoothDevice) -> AccessoryBattery? {
         func read(_ key: String) -> Int? {
             guard device.responds(to: Selector(key)), let value = device.value(forKey: key) as? NSNumber else { return nil }
             return AccessoryBattery.level(value.intValue)

@@ -6,67 +6,67 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col reads the battery of your AirPods and other headphones."
+            "value": "Col reads the battery of your AirPods and other Bluetooth devices, and lists them in its menu bar panel."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col lit la batterie de vos AirPods et autres écouteurs."
+            "value": "Col lit la batterie de vos AirPods et de vos autres appareils Bluetooth, et les liste dans son panneau de la barre des menus."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col liest den Batteriestand Ihrer AirPods und anderer Kopfhörer."
+            "value": "Col liest den Batteriestand Ihrer AirPods und anderer Bluetooth-Geräte und listet sie in seinem Fenster in der Menüleiste auf."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col leest het batterijniveau van je AirPods en andere koptelefoons."
+            "value": "Col leest het batterijniveau van je AirPods en andere Bluetooth-apparaten en toont ze in het paneel in de menubalk."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col legge la batteria dei tuoi AirPods e di altre cuffie."
+            "value": "Col legge la batteria dei tuoi AirPods e degli altri dispositivi Bluetooth e li elenca nel suo pannello nella barra dei menu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col lee la batería de tus AirPods y otros auriculares."
+            "value": "Col lee la batería de tus AirPods y otros dispositivos Bluetooth, y los muestra en su panel de la barra de menús."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Col lê a bateria dos seus AirPods e de outros fones de ouvido."
+            "value": "O Col lê a bateria dos seus AirPods e de outros dispositivos Bluetooth e os lista no painel da barra de menus."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colは、AirPodsやそのほかのヘッドフォンのバッテリー残量を読み取ります。"
+            "value": "Colは、AirPodsやそのほかのBluetoothデバイスのバッテリー残量を読み取り、メニューバーのパネルに一覧表示します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col이 AirPods 및 기타 헤드폰의 배터리를 읽습니다."
+            "value": "Col이 AirPods 및 기타 Bluetooth 기기의 배터리를 읽어 메뉴 막대 패널에 표시합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col 会读取你的 AirPods 和其他耳机的电量。"
+            "value": "Col 会读取你的 AirPods 和其他蓝牙设备的电量，并在菜单栏面板中列出它们。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col 會讀取你的 AirPods 和其他耳機的電量。"
+            "value": "Col 會讀取你的 AirPods 和其他藍牙裝置的電量，並在選單列面板中列出它們。"
           }
         }
       }
@@ -566,67 +566,67 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo."
+            "value": "Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo. It also lets macOS give Col the names of the Wi-Fi networks around; those are not sent anywhere."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col affiche la météo là où vous êtes. Seule une position arrondie à un kilomètre près est envoyée à Open-Meteo."
+            "value": "Col affiche la météo là où vous êtes. Seule une position arrondie à un kilomètre près est envoyée à Open-Meteo. Elle permet aussi à macOS de donner à Col le nom des réseaux Wi-Fi autour de vous ; ils ne sont envoyés nulle part."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col zeigt das Wetter an Ihrem Standort. Nur eine auf etwa einen Kilometer gerundete Position wird an Open-Meteo gesendet."
+            "value": "Col zeigt das Wetter an Ihrem Standort. Nur eine auf etwa einen Kilometer gerundete Position wird an Open-Meteo gesendet. Damit kann macOS Col auch die Namen der WLAN-Netzwerke in der Nähe nennen; sie werden nirgendwohin gesendet."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col toont het weer waar je bent. Alleen een tot op ongeveer een kilometer afgeronde positie wordt naar Open-Meteo gestuurd."
+            "value": "Col toont het weer waar je bent. Alleen een tot op ongeveer een kilometer afgeronde positie wordt naar Open-Meteo gestuurd. Daarmee kan macOS Col ook de namen van wifinetwerken in de buurt geven; die worden nergens naartoe gestuurd."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col mostra il meteo dove ti trovi. Solo una posizione arrotondata a circa un chilometro viene inviata a Open-Meteo."
+            "value": "Col mostra il meteo dove ti trovi. Solo una posizione arrotondata a circa un chilometro viene inviata a Open-Meteo. Permette anche a macOS di dare a Col i nomi delle reti Wi-Fi nelle vicinanze; non vengono inviati da nessuna parte."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col muestra el tiempo donde estás. Solo se envía a Open-Meteo una posición redondeada a aproximadamente un kilómetro."
+            "value": "Col muestra el tiempo donde estás. Solo se envía a Open-Meteo una posición redondeada a aproximadamente un kilómetro. También permite que macOS dé a Col los nombres de las redes Wi-Fi cercanas; no se envían a ningún sitio."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Col mostra o tempo onde você está. Só uma posição arredondada para cerca de um quilômetro é enviada ao Open-Meteo."
+            "value": "O Col mostra o tempo onde você está. Só uma posição arredondada para cerca de um quilômetro é enviada ao Open-Meteo. Também permite que o macOS informe ao Col os nomes das redes Wi-Fi próximas; eles não são enviados a lugar nenhum."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colは現在地の天気を表示します。Open-Meteoに送信されるのは、約1キロメートル単位に丸めた位置だけです。"
+            "value": "Colは現在地の天気を表示します。Open-Meteoに送信されるのは、約1キロメートル単位に丸めた位置だけです。また、周囲のWi-Fiネットワークの名前をmacOSから受け取るためにも使われます。名前はどこにも送信されません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col이 현재 위치의 날씨를 표시합니다. 약 1km 단위로 반올림한 위치만 Open-Meteo에 전송됩니다."
+            "value": "Col이 현재 위치의 날씨를 표시합니다. 약 1km 단위로 반올림한 위치만 Open-Meteo에 전송됩니다. 또한 macOS가 주변 Wi-Fi 네트워크의 이름을 Col에 알려 줄 수 있게 합니다. 이름은 어디로도 전송되지 않습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col 会显示你所在位置的天气。只有精确到约 1 公里的位置会发送到 Open-Meteo。"
+            "value": "Col 会显示你所在位置的天气。只有精确到约 1 公里的位置会发送到 Open-Meteo。它还能让 macOS 把附近 Wi-Fi 网络的名称告诉 Col；这些名称不会发送到任何地方。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col 會顯示你所在位置的天氣。只有精確到約 1 公里的位置會傳送至 Open-Meteo。"
+            "value": "Col 會顯示你所在位置的天氣。只有精確到約 1 公里的位置會傳送至 Open-Meteo。它還能讓 macOS 把附近 Wi-Fi 網路的名稱告訴 Col；這些名稱不會傳送到任何地方。"
           }
         }
       }
@@ -636,67 +636,67 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo."
+            "value": "Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo. It also lets macOS give Col the names of the Wi-Fi networks around; those are not sent anywhere."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col affiche la météo là où vous êtes. Seule une position arrondie à un kilomètre près est envoyée à Open-Meteo."
+            "value": "Col affiche la météo là où vous êtes. Seule une position arrondie à un kilomètre près est envoyée à Open-Meteo. Elle permet aussi à macOS de donner à Col le nom des réseaux Wi-Fi autour de vous ; ils ne sont envoyés nulle part."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col zeigt das Wetter an Ihrem Standort. Nur eine auf etwa einen Kilometer gerundete Position wird an Open-Meteo gesendet."
+            "value": "Col zeigt das Wetter an Ihrem Standort. Nur eine auf etwa einen Kilometer gerundete Position wird an Open-Meteo gesendet. Damit kann macOS Col auch die Namen der WLAN-Netzwerke in der Nähe nennen; sie werden nirgendwohin gesendet."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col toont het weer waar je bent. Alleen een tot op ongeveer een kilometer afgeronde positie wordt naar Open-Meteo gestuurd."
+            "value": "Col toont het weer waar je bent. Alleen een tot op ongeveer een kilometer afgeronde positie wordt naar Open-Meteo gestuurd. Daarmee kan macOS Col ook de namen van wifinetwerken in de buurt geven; die worden nergens naartoe gestuurd."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col mostra il meteo dove ti trovi. Solo una posizione arrotondata a circa un chilometro viene inviata a Open-Meteo."
+            "value": "Col mostra il meteo dove ti trovi. Solo una posizione arrotondata a circa un chilometro viene inviata a Open-Meteo. Permette anche a macOS di dare a Col i nomi delle reti Wi-Fi nelle vicinanze; non vengono inviati da nessuna parte."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col muestra el tiempo donde estás. Solo se envía a Open-Meteo una posición redondeada a aproximadamente un kilómetro."
+            "value": "Col muestra el tiempo donde estás. Solo se envía a Open-Meteo una posición redondeada a aproximadamente un kilómetro. También permite que macOS dé a Col los nombres de las redes Wi-Fi cercanas; no se envían a ningún sitio."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Col mostra o tempo onde você está. Só uma posição arredondada para cerca de um quilômetro é enviada ao Open-Meteo."
+            "value": "O Col mostra o tempo onde você está. Só uma posição arredondada para cerca de um quilômetro é enviada ao Open-Meteo. Também permite que o macOS informe ao Col os nomes das redes Wi-Fi próximas; eles não são enviados a lugar nenhum."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colは現在地の天気を表示します。Open-Meteoに送信されるのは、約1キロメートル単位に丸めた位置だけです。"
+            "value": "Colは現在地の天気を表示します。Open-Meteoに送信されるのは、約1キロメートル単位に丸めた位置だけです。また、周囲のWi-Fiネットワークの名前をmacOSから受け取るためにも使われます。名前はどこにも送信されません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col이 현재 위치의 날씨를 표시합니다. 약 1km 단위로 반올림한 위치만 Open-Meteo에 전송됩니다."
+            "value": "Col이 현재 위치의 날씨를 표시합니다. 약 1km 단위로 반올림한 위치만 Open-Meteo에 전송됩니다. 또한 macOS가 주변 Wi-Fi 네트워크의 이름을 Col에 알려 줄 수 있게 합니다. 이름은 어디로도 전송되지 않습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col 会显示你所在位置的天气。只有精确到约 1 公里的位置会发送到 Open-Meteo。"
+            "value": "Col 会显示你所在位置的天气。只有精确到约 1 公里的位置会发送到 Open-Meteo。它还能让 macOS 把附近 Wi-Fi 网络的名称告诉 Col；这些名称不会发送到任何地方。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Col 會顯示你所在位置的天氣。只有精確到約 1 公里的位置會傳送至 Open-Meteo。"
+            "value": "Col 會顯示你所在位置的天氣。只有精確到約 1 公里的位置會傳送至 Open-Meteo。它還能讓 macOS 把附近 Wi-Fi 網路的名稱告訴 Col；這些名稱不會傳送到任何地方。"
           }
         }
       }
