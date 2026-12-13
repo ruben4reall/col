@@ -204,7 +204,12 @@ public final class StatusItemsController {
         let event = NSApp.currentEvent
         let isRightClick = event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true
         if isRightClick, let menu = menuFor?(target) {
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
+            // Given to the item for one click, so macOS places it as any other menu of the menu bar: popped up from the
+            // button, macOS 27 cuts its first line.
+            let item = ([main].compactMap { $0 } + Array(drawerItems.values)).first { $0.button === button }
+            item?.menu = menu
+            button.performClick(nil)
+            item?.menu = nil
             return
         }
         if target == .all, event?.modifierFlags.contains(.option) == true {
