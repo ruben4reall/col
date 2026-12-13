@@ -20,6 +20,8 @@ enum IslandRoute: Hashable {
     case menuBarAccess
     /// What a new major version brings, once after the update; never a tab.
     case whatsNew
+    /// A newer Col is ready to install; never a tab.
+    case update
     /// What the wheel is doing, or just made; never a tab.
     case wheel
 
@@ -33,6 +35,7 @@ enum IslandRoute: Hashable {
         case .souffleur: "text.aligncenter"
         case .menuBarAccess: "accessibility"
         case .whatsNew: "sparkles"
+        case .update: "arrow.down.circle.fill"
         case .wheel: "circle.hexagongrid.fill"
         }
     }

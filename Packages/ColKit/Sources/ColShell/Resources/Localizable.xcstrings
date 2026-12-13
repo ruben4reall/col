@@ -70738,6 +70738,70 @@
           }
         }
       }
+    },
+    "Col installs it in a moment, then opens again by itself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col l’installe en un instant, puis se rouvre tout seul."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col installiert es gleich und öffnet sich dann selbst wieder."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col installeert het in een oogwenk en opent daarna vanzelf weer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col la installa in un attimo, poi si riapre da solo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col la instala en un momento y luego se vuelve a abrir solo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Col instala em um instante e depois abre de novo sozinho."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colがすぐにインストールし、そのあと自動で開き直します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col이 금방 설치한 뒤 저절로 다시 열립니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col 片刻即可完成安装，随后会自动重新打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Col 片刻即可完成安裝，隨後會自動重新打開。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
