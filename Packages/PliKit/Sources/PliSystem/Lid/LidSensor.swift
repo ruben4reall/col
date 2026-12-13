@@ -11,9 +11,6 @@ public final class LidSensor: LidSensing {
     public nonisolated static let productID = 0x8104
     public nonisolated static let usagePage = 0x0020
     public nonisolated static let usage = 0x008A
-    /// Reads per second at rest, on top of pushed reports (spec 10.3). Early check R1 decides whether pushes alone
-    /// are enough; on macOS 26.5 it pushed about once per second, even while the angle changed, so 10 stays.
-    public nonisolated static let restPollingHz = 10.0
     public nonisolated static let reopenAttempts = 3
     public nonisolated static let reopenDelay = 0.2
 
@@ -87,6 +84,8 @@ final class LidSensorWorker: @unchecked Sendable {
     private var keepAlive: CFRunLoopTimer?
     private var mode: LidPollingMode = .rest
     private var failures = 0
+    private var angle: Double?
+    private var movedAt = -Double.infinity
     private var featureReport = [UInt8](repeating: 0, count: LidReport.length)
     private let inputReport = UnsafeMutablePointer<UInt8>.allocate(capacity: 64)
 
@@ -144,20 +143,31 @@ final class LidSensorWorker: @unchecked Sendable {
         self.mode = mode
         stopPolling()
         guard device != nil else { return }
-        let hz: Double
         switch mode {
-        case .rest: hz = LidSensor.restPollingHz
-        case .active(let rate): hz = rate
-        }
-        guard hz > 0 else { return }
-        let interval = 1 / hz
-        let timer = CFRunLoopTimerCreateWithHandler(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + interval, interval, 0, 0) { [unowned self] _ in
+        case .rest:
+            readAgain(in: LidPace.ready)
+        case .active(let hz):
+            guard hz > 0 else { return }
+            let timer = CFRunLoopTimerCreateWithHandler(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + 1 / hz, 1 / hz, 0, 0) { [unowned self] _ in
+                poll()
+            }
+            CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
+            pollTimer = timer
             poll()
         }
-        if case .rest = mode { CFRunLoopTimerSetTolerance(timer, interval / 2) }
+    }
+
+    /// At rest, each reading decides when the next one is due. The reports the sensor pushes are not enough: measured
+    /// on macOS 26.5 and 27.2, it sends about one a second, even while the angle changes.
+    private func readAgain(in delay: Double) {
+        let timer = CFRunLoopTimerCreateWithHandler(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + delay, 0, 0, 0) { [unowned self] timer in
+            poll()
+            // Reading may have reopened the sensor, and started over.
+            guard let timer, timer === pollTimer else { return }
+            readAgain(in: LidPace.now(sinceMove: HostClock.now() - movedAt, angle: angle))
+        }
         CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
         pollTimer = timer
-        if case .active = mode { poll() }
     }
 
     func verifyAfterWake() {
@@ -199,6 +209,15 @@ final class LidSensorWorker: @unchecked Sendable {
     private func publish(_ angle: Double) {
         let now = HostClock.now()
         let (changed, flipped) = book.withLock { book in (book.record(angle: angle, at: now), book.setAvailable(true)) }
+        if let before = self.angle, before != angle {
+            movedAt = now
+            // Told by a pushed report, the next reading may be a while away.
+            if case .rest = mode, pollTimer != nil {
+                stopPolling()
+                readAgain(in: LidPace.moving)
+            }
+        }
+        self.angle = angle
         if flipped { continuation.yield(.availabilityChanged(true)) }
         if changed { continuation.yield(.angleChanged) }
     }
