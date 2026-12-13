@@ -210,6 +210,12 @@ enum Preferences {
         set { defaults.set(newValue, forKey: "showsDeviceCard"); changed() }
     }
 
+    /// The last time the island announced a newer Col.
+    static var updateNotice: UpdateNotice? {
+        get { defaults.data(forKey: "updateNotice").flatMap { try? JSONDecoder().decode(UpdateNotice.self, from: $0) } }
+        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: "updateNotice") }
+    }
+
     /// Step aside while an app is in full screen; brief displays such as the volume still show.
     static var hidesInFullScreen: Bool {
         get { bool("hidesInFullScreen", default: true) }

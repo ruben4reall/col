@@ -8,6 +8,9 @@ public protocol UpdateChecking: AnyObject {
     var automaticallyChecksForUpdates: Bool { get set }
     /// A newer version a scheduled check found, waiting for the user.
     var pendingUpdateVersion: String? { get }
+    /// Called with the version a scheduled check found. Once set, the updater opens no window by itself: the island
+    /// says it, and `checkForUpdates` shows the window.
+    var onPendingUpdate: ((String) -> Void)? { get set }
     func checkForUpdates()
 }
 

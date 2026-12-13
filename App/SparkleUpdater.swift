@@ -28,6 +28,11 @@ final class SparkleUpdater: NSObject, UpdateChecking {
 
     var pendingUpdateVersion: String? { reminders.pendingVersion }
 
+    var onPendingUpdate: ((String) -> Void)? {
+        get { reminders.onPending }
+        set { reminders.onPending = newValue }
+    }
+
     func checkForUpdates() {
         NSApp.activate()
         controller.checkForUpdates(nil)
@@ -35,16 +40,24 @@ final class SparkleUpdater: NSObject, UpdateChecking {
 }
 
 /// Sparkle's gentle reminders, for an app without a Dock icon: a version found by a scheduled check waits in the
-/// settings and the island's menu, instead of an alert that would take focus from the app in use.
+/// settings, and the island says it is there, instead of an alert that would open behind the other windows, or take
+/// focus from the app in use.
 @MainActor
 private final class UpdateReminders: NSObject, @preconcurrency SPUStandardUserDriverDelegate {
     private(set) var pendingVersion: String?
+    var onPending: ((String) -> Void)?
 
     var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    /// Sparkle opens its window only when there is no island to speak for it.
+    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+        onPending == nil
+    }
 
     func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
         guard !state.userInitiated else { return }
         pendingVersion = update.displayVersionString
+        if !handleShowingUpdate { onPending?(update.displayVersionString) }
     }
 
     func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {

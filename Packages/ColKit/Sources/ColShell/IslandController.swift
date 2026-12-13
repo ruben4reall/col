@@ -97,6 +97,8 @@ public final class IslandController {
     private var intro: StartupIntro?
     private var introActive = false
     private var afterIntro: [@MainActor () -> Void] = []
+    /// Waits for a calm moment to announce a newer Col, or for the day to mention it again.
+    private var updateTimer: Timer?
 
     /// The models the island's content reads, kept to draw a second island in the settings.
     private let services: IslandServices
@@ -291,6 +293,79 @@ public final class IslandController {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     MainActor.assumeIsolated { if self.navigation.route == .whatsNew { self.navigation.jumpHome() } }
                 }
+            }
+        }
+    }
+
+    // MARK: Updates
+
+    /// A newer Col was found: the island says so at the next calm moment, then again every few days until it is
+    /// installed or skipped.
+    private func announceUpdates() {
+        guard let checker = Updates.checker else { return }
+        checker.onPendingUpdate = { [weak self] _ in self?.announceUpdateSoon() }
+        if checker.pendingUpdateVersion != nil { announceUpdateSoon() }
+    }
+
+    private func announceUpdateSoon(after delay: TimeInterval = 6) {
+        updateTimer?.invalidate()
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.announceUpdate() }
+        }
+        timer.tolerance = delay / 4
+        RunLoop.main.add(timer, forMode: .common)
+        updateTimer = timer
+    }
+
+    private func announceUpdate() {
+        updateTimer = nil
+        guard let version = Updates.checker?.pendingUpdateVersion else { return }
+        let wait = UpdateNotice.delay(for: version, after: Preferences.updateNotice, now: Date())
+        guard wait == 0 else { return announceUpdateSoon(after: max(60, wait)) }
+        guard isCalm else { return announceUpdateSoon(after: 120) }
+        Preferences.updateNotice = UpdateNotice(version: version, shown: Date())
+        showUpdateNote(version)
+        announceUpdateSoon(after: UpdateNotice.interval)
+    }
+
+    /// Someone is at the Mac and the island is free: closed, with nothing urgent on it, and no full screen, prompter
+    /// or intro in its place.
+    private var isCalm: Bool {
+        let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0) ?? .keyDown)
+        return idle < 60 && WelcomeWindow.hasWelcomed && machine.state != .expanded && !showingNote && !introActive
+            && !prompterInNotch && !fullScreenActive && !hiddenForApp && (shownActivity?.priority ?? .ambient) < .alert
+    }
+
+    private func showUpdateNote(_ version: String) {
+        let note = UpdateNote.shared
+        note.version = version
+        note.install = { [weak self] in
+            self?.tuckUpdateNote()
+            Updates.checker?.checkForUpdates()
+        }
+        note.later = { [weak self] in self?.tuckUpdateNote() }
+        navigation.jump(to: .update)
+        openedByRequest = true
+        send(.requested)
+        closeUpdateNote(after: 12)
+    }
+
+    private func closeUpdateNote(after delay: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.navigation.route == .update else { return }
+                guard !self.machine.pointerInside else { return self.closeUpdateNote(after: 3) }
+                self.tuckUpdateNote()
+            }
+        }
+    }
+
+    private func tuckUpdateNote() {
+        send(.dismissed)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.navigation.route == .update else { return }
+                self.navigation.jumpHome()
             }
         }
     }
@@ -1049,6 +1124,7 @@ public final class IslandController {
         if Preferences.showsOnLockScreen { LockScreenSpace.shared?.adopt(panel) }
         if !WelcomeWindow.hasWelcomed { whenIntroIsOver { [weak self] in self?.greet() } }
         retireSouffleur()
+        announceUpdates()
         followMenuBarAgent()
         startMenuBarDrawers()
         PliFold.shared.start()
@@ -1085,6 +1161,11 @@ public final class IslandController {
         case "whatsnew":
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 MainActor.assumeIsolated { self?.showWhatsNewIfDue(force: true) }
+            }
+        case "update":
+            // A newer version that does not exist: "Install…" looks for the real one.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                MainActor.assumeIsolated { self?.showUpdateNote("9.9") }
             }
         case "menubar":
             // The note about the menu bar, whatever the permission says.
@@ -1244,6 +1325,7 @@ public final class IslandController {
     }
 
     public func stop() {
+        updateTimer?.invalidate()
         // Every icon back in the menu bar before anything else goes.
         MenuBarDrawers.shared.stop()
         PliFold.shared.stop()
@@ -1502,10 +1584,10 @@ public final class IslandController {
         )
     }
 
-    /// The island is open on a note that closes on its own schedule: the hello, what's new, a card, a word about the
-    /// menu bar or Souffleur.
+    /// The island is open on a note that closes on its own schedule: the hello, what's new, a card, a newer version, a
+    /// word about the menu bar or Souffleur.
     private var showingNote: Bool {
-        [.greeting, .whatsNew, .menuBarAccess, .souffleur, .device, .wheel].contains(navigation.route)
+        [.greeting, .whatsNew, .menuBarAccess, .souffleur, .device, .update, .wheel].contains(navigation.route)
     }
 
     /// The open island has no wings; its content replaces them.
