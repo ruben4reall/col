@@ -11,6 +11,8 @@ Each release's section is what Col's update window and the GitHub release show. 
   island the Pomodoro's phase stays on one line ("Concentration" in French), and a model server on the AI page shows
   its model's name, or its own name alone, instead of "qw…4 GB".
 - **VoiceOver**: Pli's settings say durations in full, "45 milliseconds" rather than "45 ms".
+- **The drawers' icon stays in sight on macOS 27**: it comes up beside Control Centre as it should, instead of at the far
+  left of the icons, where a full menu bar hides it.
 
 ## 3.3.1 (2026-12-10)
 

@@ -53,7 +53,7 @@ public final class StatusItemsController {
         }
         // Tiroir's icon first, then the drawers from right to left: macOS puts each new item on the left of the others.
         if wantsMain {
-            if main == nil { main = makeItem(autosaveName: Self.mainAutosaveName, position: 0, target: .all) }
+            if main == nil { main = makeItem(autosaveName: Self.mainAutosaveName, position: Self.rightEnd, target: .all) }
             main?.button?.image = TiroirGlyph.image(isFocusOn ? .focus : (isShowingEverything ? .open : .closed))
             main?.button?.toolTip = isFocusOn ? Strings.focusIsOnHelp : Strings.tiroirIconHelp
             main?.button?.setAccessibilityLabel(Strings.allDrawersLabel)
@@ -154,11 +154,15 @@ public final class StatusItemsController {
     private func place(drawers: [Drawer]) {
         removeAll()
         let defaults = UserDefaults.standard
-        defaults.set(0.0, forKey: Self.positionKey(Self.mainAutosaveName))
+        defaults.set(Self.rightEnd, forKey: Self.positionKey(Self.mainAutosaveName))
         for (offset, drawer) in drawers.reversed().enumerated() {
             defaults.set(Double(offset + 1), forKey: Self.positionKey(Self.autosaveName(for: drawer.id)))
         }
     }
+
+    /// The place of Tiroir's icon, right of its drawers (1 and up). Not zero: macOS 27 reads zero as no place at all and
+    /// puts the icon at the left end, where a full menu bar hides it.
+    nonisolated static let rightEnd = 0.5
 
     nonisolated static func positionKey(_ autosaveName: String) -> String { "NSStatusItem Preferred Position \(autosaveName)" }
 
