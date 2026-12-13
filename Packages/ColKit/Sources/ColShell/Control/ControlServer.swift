@@ -73,7 +73,9 @@ final class ControlServer: @unchecked Sendable {
         }
         listener = fd
         let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
-        source.setEventHandler { [weak self] in self?.accept() }
+        source.setEventHandler { [weak self] in self?.accept(on: fd) }
+        // Closed only once no handler can run on it: its number may be another file's a moment later.
+        source.setCancelHandler { close(fd) }
         source.resume()
         self.source = source
         if Self.customSocket == nil { Self.answerAsIslet(in: Self.supportFolder) }
@@ -93,7 +95,6 @@ final class ControlServer: @unchecked Sendable {
         source?.cancel()
         // Only the Col that made the socket removes it.
         guard listener >= 0 else { return }
-        close(listener)
         listener = -1
         unlink(Self.socketURL.path)
     }
@@ -121,7 +122,7 @@ final class ControlServer: @unchecked Sendable {
         return address
     }
 
-    private func accept() {
+    private func accept(on listener: Int32) {
         let client = Darwin.accept(listener, nil, nil)
         guard client >= 0 else { return }
         var timeout = timeval(tv_sec: 5, tv_usec: 0)

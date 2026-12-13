@@ -15,6 +15,15 @@ enum ModelChat {
         case refused(Int)
     }
 
+    /// No cookies, no cache, and a redirect only within the server's own origin: neither the conversation nor the
+    /// server's token ever follows one to another address.
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.httpShouldSetCookies = false
+        return URLSession(configuration: configuration, delegate: RedirectPolicy(.sameOrigin), delegateQueue: nil)
+    }()
+
     /// Streams the answer to a conversation, piece by piece.
     static func answer(_ messages: [Message], model: String, server: ModelServer, token: String?) -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
@@ -31,7 +40,7 @@ enum ModelChat {
                         "messages": messages.map { ["role": $0.role.rawValue, "content": $0.text] },
                     ]
                     request.httpBody = try JSONSerialization.data(withJSONObject: body)
-                    let (bytes, response) = try await URLSession.shared.bytes(for: request)
+                    let (bytes, response) = try await session.bytes(for: request)
                     guard let http = response as? HTTPURLResponse else { throw Failure.unreachable }
                     guard (200..<300).contains(http.statusCode) else { throw Failure.refused(http.statusCode) }
                     for try await line in bytes.lines {
