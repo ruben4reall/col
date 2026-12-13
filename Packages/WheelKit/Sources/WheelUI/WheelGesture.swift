@@ -62,6 +62,8 @@ struct WheelGesture {
 
     /// A press that hardly moves is a click.
     static let slop: CGFloat = 5
+    /// The pasteboard's count moves before its files are on it: an empty one is asked again for this long.
+    static let patience: TimeInterval = 0.4
 
     var keys = WheelKeys.standard
     /// The files on the drag pasteboard, read once per drag.
@@ -74,6 +76,7 @@ struct WheelGesture {
     private var ignored = false
     private var moved = false
     private var dragged: [URL]?
+    private var countMoved: TimeInterval?
     private var flags: NSEvent.ModifierFlags = []
     private var escaped = false
     private var armed: WheelMode?
@@ -87,6 +90,7 @@ struct WheelGesture {
         ignored = isIgnored(point)
         moved = false
         dragged = nil
+        countMoved = nil
         self.flags = flags
         escaped = false
         // A key already held as the mouse goes down opens its wheel as soon as the drag starts. Not ⌃: pressing with it
@@ -104,7 +108,11 @@ struct WheelGesture {
             return .ended
         }
         if !moved, hypot(input.location.x - origin.x, input.location.y - origin.y) >= Self.slop { moved = true }
-        if dragged == nil, !ignored, input.count != count { dragged = files() }
+        if dragged == nil, !ignored, input.count != count {
+            let found = files(), since = countMoved ?? input.time
+            countMoved = since
+            if !found.isEmpty || input.time - since >= Self.patience { dragged = found }
+        }
 
         // The key that has just gone down decides, whatever else is held: pressing another wheel's key switches to it.
         let tapped = keys.mode(for: input.flags.subtracting(flags))

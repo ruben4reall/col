@@ -64,6 +64,7 @@ public final class WheelView: NSView {
         canvas.layer?.addSublayer(capsule)
         capsuleText.alignmentMode = .center
         capsuleText.truncationMode = .end
+        capsuleText.isWrapped = true
         capsule.addSublayer(capsuleText)
         setAccessibilityElement(false)
     }
@@ -197,33 +198,33 @@ public final class WheelView: NSView {
 
     // MARK: The middle
 
-    private static let capsuleFont = NSFont.systemFont(ofSize: 11.5, weight: .semibold)
-
+    /// What is dragged, or the petal under the pointer: the file in hand hides the petal's own words.
     private func layoutCapsule() {
-        let text = detail
+        let room = (WheelLayout.hole - WheelLayout.rim) * 2 - 8
+        let (text, font) = WheelLabel.wrapped(highlighted.map { items[$0].title } ?? detail, width: room - 12)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
         capsule.isHidden = text.isEmpty
         capsuleFrost.isHidden = text.isEmpty
         guard !text.isEmpty else { return }
-        let words = NSAttributedString(string: text, attributes: [.font: Self.capsuleFont])
-        let width = min(words.size().width.rounded(.up) + 20, (WheelLayout.hole - WheelLayout.rim) * 2 - 8)
-        let height: CGFloat = 24
+        let words = NSAttributedString(string: text, attributes: [.font: font]).size()
+        let width = min(words.width.rounded(.up) + 20, room)
+        let height = max(24, words.height.rounded(.up) + 8), corner: CGFloat = 12
         let frame = CGRect(x: (bounds.midX - width / 2).rounded(), y: (bounds.midY - height / 2).rounded(), width: width.rounded(), height: height)
         capsule.frame = frame
-        capsule.cornerRadius = height / 2
+        capsule.cornerRadius = corner
         capsuleFrost.frame = frame
         capsuleFrost.maskImage = NSImage(size: frame.size, flipped: false) { rect in
-            NSBezierPath(roundedRect: rect, xRadius: height / 2, yRadius: height / 2).fill()
+            NSBezierPath(roundedRect: rect, xRadius: corner, yRadius: corner).fill()
             return true
         }
         capsuleText.contentsScale = scale
-        capsuleText.font = Self.capsuleFont
-        capsuleText.fontSize = Self.capsuleFont.pointSize
+        capsuleText.font = font
+        capsuleText.fontSize = font.pointSize
         capsuleText.string = text
-        let line = (Self.capsuleFont.ascender - Self.capsuleFont.descender).rounded(.up)
-        capsuleText.frame = CGRect(x: 8, y: (height - line) / 2 - 0.5, width: frame.width - 16, height: line + 1)
+        let tall = words.height.rounded(.up)
+        capsuleText.frame = CGRect(x: 5, y: (height - tall) / 2 - 0.5, width: frame.width - 10, height: tall + 1)
     }
 
     // MARK: Pointing
@@ -238,6 +239,7 @@ public final class WheelView: NSView {
         highlighted = index
         if let before { light(before, false) }
         if let index { light(index, true) }
+        layoutCapsule()
         return true
     }
 
@@ -247,6 +249,7 @@ public final class WheelView: NSView {
         highlighted = index.flatMap { items.indices.contains($0) ? $0 : nil }
         if let before { light(before, false) }
         if let now = highlighted { light(now, true) }
+        layoutCapsule()
     }
 
     private func light(_ i: Int, _ on: Bool) {
@@ -393,6 +396,17 @@ enum WheelLabel {
         }
         NSGraphicsContext.restoreGraphicsState()
         return (context.makeImage(), size)
+    }
+
+    /// The text for the middle of the wheel: as large as it fits `width`, on up to three lines.
+    static func wrapped(_ text: String, width: CGFloat) -> (text: String, font: NSFont) {
+        let fonts = [11.5, 10.5, 9.5, 8.5].map { NSFont.systemFont(ofSize: $0, weight: .semibold) }
+        for font in fonts {
+            for lines in candidates(text) where lines.allSatisfy({ ($0 as NSString).size(withAttributes: [.font: font]).width <= width }) {
+                return (lines.joined(separator: "\n"), font)
+            }
+        }
+        return ((candidates(text).last ?? [text]).joined(separator: "\n"), fonts[fonts.count - 1])
     }
 
     /// The text on one line, then on two and on three, cut at the spaces that leave the shortest lines.

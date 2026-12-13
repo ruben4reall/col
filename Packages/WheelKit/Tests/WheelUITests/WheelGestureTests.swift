@@ -82,16 +82,38 @@ private struct Hand {
         var hand = Hand()
         hand.press()
         #expect(hand.step(.shift) == nil)
-        // A drag of text: no files.
+        // A drag of text: no files, however long it is asked.
         hand = Hand(files: [])
         hand.press()
         #expect(hand.drag(.shift) == nil)
+        hand.time += WheelGesture.patience
+        #expect(hand.step(.shift) == nil)
         #expect(hand.gesture.isHopeless)
         // The Dock.
         hand = Hand(ignored: true)
         hand.press()
         #expect(hand.drag(.shift) == nil)
         #expect(hand.gesture.isHopeless)
+    }
+
+    /// The pasteboard says a drag began a moment before its files are there.
+    @Test func filesThatComeAMomentLateStillOpenTheWheel() {
+        var hand = Hand(files: [])
+        hand.press()
+        #expect(hand.drag() == nil)
+        #expect(!hand.gesture.isHopeless)
+        hand.gesture.files = { [Hand.file] }
+        #expect(hand.step(.command) == .open(.tools, [Hand.file]))
+    }
+
+    @Test @MainActor func theMiddleHoldsEveryLengthOfName() {
+        for name in ["JPG", "875 ko", "Retirer le mot de passe", "Afficher dans le Finder", "Lautstärke angleichen", "Komprimieren"] {
+            let (text, font) = WheelLabel.wrapped(name, width: 64)
+            #expect(text.replacingOccurrences(of: "\n", with: " ") == name)
+            let lines = text.components(separatedBy: "\n")
+            #expect(lines.count <= 3)
+            #expect(lines.allSatisfy { ($0 as NSString).size(withAttributes: [.font: font]).width <= 64 }, "\(text) at \(font.pointSize)")
+        }
     }
 
     @Test func aWheelTurnedOffHasNoKey() {
