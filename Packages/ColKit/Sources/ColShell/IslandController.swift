@@ -1166,6 +1166,11 @@ public final class IslandController {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 MainActor.assumeIsolated { self?.showWhatsNewIfDue(force: true) }
             }
+        case "open":
+            // Pressed with the pointer elsewhere, as a finger does it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                MainActor.assumeIsolated { self?.send(.pressed) }
+            }
         case "update":
             // A newer version that does not exist: "Install…" looks for the real one.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
