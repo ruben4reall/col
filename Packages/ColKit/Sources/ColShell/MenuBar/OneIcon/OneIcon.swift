@@ -35,7 +35,7 @@ final class OneIcon: NSObject {
     /// Nothing is a moment while the icon is settling in.
     @ObservationIgnored private var quietUntil = Date.distantPast
 
-    static let autosaveName = "col.oneicon"
+    static let autosaveName = "col.icon"
     private static let positionKey = "NSStatusItem Preferred Position \(autosaveName)"
 
     /// The settings show the icon, unfolded too, and the profiles: their readings are needed while they do.
@@ -102,8 +102,10 @@ final class OneIcon: NSObject {
 
     private func makeItem() {
         let key = Self.positionKey
-        // The first time, at the right end, beside Control Centre; macOS remembers where the person drags it.
-        if UserDefaults.standard.object(forKey: key) == nil { UserDefaults.standard.set(0.0, forKey: key) }
+        // The first time, at the right end, beside Control Centre: at the left end, where macOS puts a new icon, a full
+        // menu bar would hide it at once. One point and not zero, which macOS 27 reads as no place at all. After that
+        // macOS remembers where the person drags it.
+        if UserDefaults.standard.double(forKey: key) <= 0 { UserDefaults.standard.set(1.0, forKey: key) }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.autosaveName = Self.autosaveName
         item.behavior = []
