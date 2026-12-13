@@ -376,7 +376,10 @@ enum WheelLabel {
             }
             return all
         }
-        let settings = sizes.flatMap { size in candidates(text).map { set($0, size) } }
+        let cuts = candidates(text)
+        // Three lines read less well than two a little smaller: they come after.
+        let settings = [cuts.filter { $0.count < 3 }, cuts.filter { $0.count == 3 }]
+            .flatMap { cuts in sizes.flatMap { size in cuts.map { set($0, size) } } }
         // The largest that fits; else the smallest, which may lean on the petal's edge rather than lose its end.
         let chosen = settings.first { holds(boxes($0)) } ?? settings.last!
 
