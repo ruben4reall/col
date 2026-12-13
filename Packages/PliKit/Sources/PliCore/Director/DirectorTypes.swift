@@ -11,6 +11,8 @@ public enum Surface: Sendable, Hashable {
 /// What this Mac can do right now. The runtime refreshes it whenever something changes.
 public struct Capabilities: Sendable, Equatable {
     public var hasLidSensor: Bool
+    /// macOS says whether the lid is shut, the one thing known of it on a MacBook whose hinge has no angle sensor.
+    public var hasLidSwitch: Bool
     public var builtInDisplayAvailable: Bool
     public var screenCaptureAllowed: Bool
     public var lockScreenSurfaceAvailable: Bool
@@ -19,6 +21,7 @@ public struct Capabilities: Sendable, Equatable {
 
     public init(
         hasLidSensor: Bool = true,
+        hasLidSwitch: Bool = false,
         builtInDisplayAvailable: Bool = true,
         screenCaptureAllowed: Bool = true,
         lockScreenSurfaceAvailable: Bool = true,
@@ -26,6 +29,7 @@ public struct Capabilities: Sendable, Equatable {
         reduceMotion: Bool = false
     ) {
         self.hasLidSensor = hasLidSensor
+        self.hasLidSwitch = hasLidSwitch
         self.builtInDisplayAvailable = builtInDisplayAvailable
         self.screenCaptureAllowed = screenCaptureAllowed
         self.lockScreenSurfaceAvailable = lockScreenSurfaceAvailable
@@ -42,6 +46,9 @@ public enum DirectorEvent: Sendable, Equatable {
     case captureFailed
     case willSleep
     case didWake(locked: Bool)
+    /// The lid is shut, or no longer. Only a MacBook without an angle sensor goes by them.
+    case lidShut
+    case lidOpened(locked: Bool)
     case screenLocked
     case screenUnlocked
     case lockStatePolled(locked: Bool)

@@ -135,7 +135,7 @@ struct PlaybackScrubber: View {
     }
 
     static func format(_ seconds: Double) -> String {
-        let total = Int(seconds.rounded(.down))
+        let total = seconds.rounded(.down).wholeSeconds
         let hours = total / 3600, minutes = total / 60 % 60, rest = total % 60
         return hours > 0
             ? String(format: "%d:%02d:%02d", hours, minutes, rest)

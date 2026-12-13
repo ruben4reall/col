@@ -13,6 +13,11 @@ Each release's section is what Col's update window and the GitHub release show. 
   island now takes the shape of a capsule on the camera's line, all but invisible at rest, with its activities on each
   side of the camera, and opens around it. A finger opens it, a tap elsewhere closes it, and the menu bar's drawers and
   panels answer to touch as well. Built from the measurements published for that Mac, not yet tried on one.
+- **The fold of the desktop on every MacBook**: it followed the lid's angle, which some MacBooks do not tell. On those,
+  the desktop now waits folded while the lid is shut and unfolds as you open it. The settings say which of the two your
+  Mac does. Rehearsed by hiding the sensor of a recent MacBook, not yet tried on one that has none.
+- **A live stream with no end** no longer upsets the music: a player that gives an infinite length stopped the part of
+  Col that reads what plays, and a length beyond reason could take the app down.
 - **A damaged document never takes Col down**: converting a file with impossible numbers in it (letters of any size, a
   picture with more pixels than memory, a sheet repeated without end) could stop the app or keep it busy for ever. Such
   a file now converts as well as it can, or is refused. Tried on three thousand files damaged on purpose.

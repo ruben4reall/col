@@ -10,6 +10,7 @@ import PliSystem
 public final class DirectorRuntime {
     public struct Adapters {
         public var sensor: any LidSensing
+        public var lidSwitch: any LidSwitching
         public var snapshotter: any DesktopCapturing
         public var wallpapers: any WallpaperProviding
         public var surfaces: any SurfacePresenting
@@ -20,11 +21,12 @@ public final class DirectorRuntime {
         public var scheduler: any Scheduling
         public var environment: any EnvironmentReading
 
-        public init(sensor: any LidSensing, snapshotter: any DesktopCapturing, wallpapers: any WallpaperProviding,
-                    surfaces: any SurfacePresenting, cursor: any CursorControlling, locker: any ScreenLocking,
-                    lockState: any LockStateReading, clock: any FrameClock, scheduler: any Scheduling,
-                    environment: any EnvironmentReading) {
+        public init(sensor: any LidSensing, lidSwitch: any LidSwitching, snapshotter: any DesktopCapturing,
+                    wallpapers: any WallpaperProviding, surfaces: any SurfacePresenting, cursor: any CursorControlling,
+                    locker: any ScreenLocking, lockState: any LockStateReading, clock: any FrameClock,
+                    scheduler: any Scheduling, environment: any EnvironmentReading) {
             self.sensor = sensor
+            self.lidSwitch = lidSwitch
             self.snapshotter = snapshotter
             self.wallpapers = wallpapers
             self.surfaces = surfaces
@@ -43,6 +45,8 @@ public final class DirectorRuntime {
     /// While frames are wanted, a display link that stops (display asleep, screen gone) is covered by 10 Hz ticks.
     public static let stallCheckInterval = 0.1
     public static let stallLimit = 0.25
+    /// The same silence while an unfold waits for the display to light up: past it, the unfold plays anyway.
+    public static let firstFrameLimit = 3.0
     /// Unlock polling while waiting for an unlock: 4 times per second (spec 5.6).
     public static let lockPollInterval = 0.25
     /// A visible surface with no reason to be visible is faded out within 2 s (spec 5.6):
@@ -92,6 +96,7 @@ public final class DirectorRuntime {
         guard !started else { return }
         started = true
         adapters.surfaces.hideAll()
+        adapters.lidSwitch.start { [weak self] isShut in self?.lidSwitched(isShut: isShut) }
         adapters.sensor.start()
         let updates = adapters.sensor.updates
         sensorTask = Task { [weak self] in
@@ -120,6 +125,7 @@ public final class DirectorRuntime {
         adapters.surfaces.hideAll()
         adapters.cursor.setHidden(false)
         adapters.sensor.stop()
+        adapters.lidSwitch.stop()
     }
 
     public func apply(settings new: PliSettings) {
@@ -131,6 +137,8 @@ public final class DirectorRuntime {
 
     public var sensorAvailable: Bool { adapters.sensor.isAvailable }
     public var lidAngle: Double? { adapters.sensor.latest?.angle }
+    /// The Mac has a lid, and says whether it is shut.
+    public var lidSwitchAvailable: Bool { adapters.lidSwitch.isAvailable }
 
     // MARK: - Sensor and frames
 
@@ -141,6 +149,10 @@ public final class DirectorRuntime {
         case .angleChanged:
             if runningRate == nil { deliverSample() }
         }
+    }
+
+    func lidSwitched(isShut: Bool) {
+        send(isShut ? .lidShut : .lidOpened(locked: adapters.lockState.isLocked()))
     }
 
     /// Hands the director the latest sample, once: a sample it already has is never sent again, so a silent
@@ -316,7 +328,8 @@ public final class DirectorRuntime {
     }
 
     private func checkForStall() {
-        guard runningRate != nil, adapters.scheduler.now - lastFrameTime > Self.stallLimit else { return }
+        let limit = director.awaitsFirstFrame ? Self.firstFrameLimit : Self.stallLimit
+        guard runningRate != nil, adapters.scheduler.now - lastFrameTime > limit else { return }
         frame()
     }
 
@@ -349,7 +362,8 @@ public final class DirectorRuntime {
 
     func refreshCapabilities() {
         adapters.surfaces.configure(surfaceConfiguration)
-        let capabilities = environment.capabilities(lidSensorAvailable: adapters.sensor.isAvailable)
+        let capabilities = environment.capabilities(lidSensorAvailable: adapters.sensor.isAvailable,
+                                                    lidSwitchAvailable: adapters.lidSwitch.isAvailable)
         if capabilities != director.capabilities { send(.capabilitiesChanged(capabilities)) }
     }
 

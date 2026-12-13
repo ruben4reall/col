@@ -65,6 +65,11 @@ public struct NowPlaying: Equatable, Sendable {
     /// Identity of the track, to notice when a new one starts.
     public var trackKey: String { "\(title)\n\(artist)\n\(album)" }
 
+    /// The longest track Col believes in, thirty days. Past that, a player means "it has no end".
+    static let longest: Double = 30 * 24 * 3600
+    /// The furthest position, and the latest date: some live streams count from 1970.
+    static let furthest: Double = 1e11
+
     public enum ArtworkChange: Equatable, Sendable {
         case unchanged
         case removed
@@ -81,10 +86,11 @@ public struct NowPlaying: Equatable, Sendable {
         title = update.title ?? ""
         artist = update.artist ?? ""
         album = update.album ?? ""
-        duration = max(0, update.duration ?? 0)
-        elapsed = max(0, update.elapsed ?? 0)
-        rate = update.rate ?? (isPlaying ? 1 : 0)
-        timestamp = update.timestamp.map(Date.init(timeIntervalSince1970:)) ?? Date()
+        // A live stream gives no length, or one no track has: it counts as unknown.
+        duration = update.duration.flatMap { (0...Self.longest).contains($0) ? $0 : nil } ?? 0
+        elapsed = update.elapsed.flatMap { (0...Self.furthest).contains($0) ? $0 : nil } ?? 0
+        rate = update.rate.map { min(max($0, 0), 16) } ?? (isPlaying ? 1 : 0)
+        timestamp = update.timestamp.flatMap { (0...Self.furthest).contains($0) ? Date(timeIntervalSince1970: $0) : nil } ?? Date()
         pid = update.pid ?? pid
         switch update.artwork {
         case nil: return .unchanged

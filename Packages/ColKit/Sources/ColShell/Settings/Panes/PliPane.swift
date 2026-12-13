@@ -106,10 +106,10 @@ private struct PliTry: View {
         }
     }
 
-    /// What the sensor in the hinge reads now.
+    /// What the sensor in the hinge reads now; nothing on a MacBook whose hinge has none, the lid's section says so.
     private var angle: some View {
         Group {
-            if !interface.live.sensorAvailable {
+            if !interface.live.foldsWithLid {
                 Text("No lid sensor", bundle: .module)
             } else if let angle = interface.live.lidAngle {
                 Text("Your lid is at \(Int(angle.rounded()))°", bundle: .module)
@@ -195,16 +195,20 @@ private struct PliLid: View {
         Section {
             Toggle(isOn: value(\.triggers.lidClose, Strings.lidClose, of: interface, undoManager)) {
                 Text("Fold as the lid closes", bundle: .module)
-                if !live.sensorAvailable {
+                if !live.foldsWithLid {
                     Text("This Mac has no sensor in its hinge. The shortcuts still fold the desktop.", bundle: .module)
+                } else if !live.sensorAvailable {
+                    Text("The hinge of this Mac does not tell its angle: the desktop waits folded while the lid is shut, and unfolds as you open it.", bundle: .module)
                 }
             }
-            .disabled(!live.sensorAvailable)
-            Group {
-                SettingSlider(setting: SettingsCatalog.startAngle, editor: interface.editor)
-                SettingSlider(setting: SettingsCatalog.fullyFrostedAt, editor: interface.editor)
+            .disabled(!live.foldsWithLid)
+            if live.sensorAvailable || !live.foldsWithLid {
+                Group {
+                    SettingSlider(setting: SettingsCatalog.startAngle, editor: interface.editor)
+                    SettingSlider(setting: SettingsCatalog.fullyFrostedAt, editor: interface.editor)
+                }
+                .disabled(!live.sensorAvailable || !interface.settings.triggers.lidClose)
             }
-            .disabled(!live.sensorAvailable || !interface.settings.triggers.lidClose)
             Toggle(isOn: value(\.triggers.unfoldOnLockScreen, Strings.unfoldOnLockScreen, of: interface, undoManager)) {
                 Text("Unfold on the lock screen", bundle: .module)
                 if !live.lockScreenSurfaceAvailable { Text("Unavailable on this version of macOS.", bundle: .module) }
