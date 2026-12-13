@@ -2709,7 +2709,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compresser à…"
+            "value": "Poids maximum…"
           }
         }
       }
@@ -2719,7 +2719,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compresser à… marche avec les images, les vidéos, le son et les PDF."
+            "value": "Poids maximum marche avec les images, les vidéos, le son et les PDF."
           }
         }
       }
@@ -6337,7 +6337,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redimensionner…"
+            "value": "Dimensions…"
           }
         }
       }
@@ -7341,7 +7341,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans métadonnées"
+            "value": "Effacer les infos"
           }
         }
       }
