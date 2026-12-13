@@ -68563,130 +68563,130 @@
         }
       }
     },
-    "Drag a file, tap ⇧ and drop it on a format.": {
+    "Drag a file, tap ⇧, pick a format.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glissez un fichier, touchez ⇧ et lâchez-le sur un format."
+            "value": "Glissez un fichier, touchez ⇧, choisissez."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datei ziehen, ⇧ antippen und auf einem Format ablegen."
+            "value": "Datei ziehen, ⇧ tippen, Format wählen."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sleep een bestand, tik op ⇧ en laat het op een formaat los."
+            "value": "Sleep een bestand, tik op ⇧, kies een formaat."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trascina un file, premi ⇧ e rilascialo su un formato."
+            "value": "Trascina un file, premi ⇧, scegli un formato."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrastra un archivo, pulsa ⇧ y suéltalo en un formato."
+            "value": "Arrastra un archivo, pulsa ⇧, elige formato."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arraste um arquivo, toque em ⇧ e solte-o em um formato."
+            "value": "Arraste um arquivo, toque ⇧, escolha o formato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファイルをドラッグして⇧を押し、形式の上で放します。"
+            "value": "ドラッグ中に⇧を押して、形式を選ぶだけ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "파일을 드래그하며 ⇧를 누르고 원하는 포맷에 놓으세요."
+            "value": "파일을 끌며 ⇧를 누르고 포맷을 고르세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "拖移文件时轻按 ⇧，再放到所需格式上。"
+            "value": "拖移文件，轻按 ⇧，选择格式。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "拖移檔案時按一下 ⇧，再放到想要的格式上。"
+            "value": "拖移檔案，按一下 ⇧，選擇格式。"
           }
         }
       }
     },
-    "Battery, Wi-Fi and volume in one menu bar icon.": {
+    "Battery, Wi-Fi and volume, all in one.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Batterie, Wi-Fi et volume dans une seule icône de la barre des menus."
+            "value": "Batterie, Wi-Fi et volume, réunis."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Batterie, WLAN und Lautstärke in einem Symbol der Menüleiste."
+            "value": "Batterie, WLAN und Lautstärke, vereint."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Batterij, wifi en volume in één symbool in de menubalk."
+            "value": "Batterij, wifi en volume, alles in één."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Batteria, Wi-Fi e volume in una sola icona della barra dei menu."
+            "value": "Batteria, Wi-Fi e volume, tutto in una."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Batería, Wi-Fi y volumen en un solo icono de la barra de menús."
+            "value": "Batería, Wi-Fi y volumen, todo en uno."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bateria, Wi-Fi e volume em um só ícone da barra de menus."
+            "value": "Bateria, Wi-Fi e volume, tudo em um."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "バッテリー、Wi-Fi、音量をメニューバーのひとつのアイコンに。"
+            "value": "バッテリー、Wi-Fi、音量をひとつに。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "배터리, Wi-Fi, 음량을 메뉴 막대 아이콘 하나에."
+            "value": "배터리, Wi-Fi, 음량을 하나로."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "电池、Wi-Fi 和音量，合为菜单栏里的一个图标。"
+            "value": "电池、Wi-Fi 和音量，合而为一。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "電池、Wi-Fi 與音量，合為選單列中的一個圖像。"
+            "value": "電池、Wi-Fi 與音量，合而為一。"
           }
         }
       }

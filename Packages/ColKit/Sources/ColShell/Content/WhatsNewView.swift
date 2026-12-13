@@ -13,7 +13,7 @@ struct WhatsNewView: View {
     private var still: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text("What’s new in Col 3.4", bundle: .module)
                     .font(.system(size: 17, weight: .semibold))
@@ -30,13 +30,13 @@ struct WhatsNewView: View {
                 .buttonStyle(.plain)
             }
             HStack(spacing: 8) {
-                tile(0, title: "File wheel", detail: "Drag a file, tap ⇧ and drop it on a format.", isOn: wheelIsOn, pane: .wheel) {
+                tile(0, title: "File wheel", detail: "Drag a file, tap ⇧, pick a format.", isOn: wheelIsOn, pane: .wheel) {
                     Preferences.wheelEnabled = true
                     wheelIsOn = true
                 } picture: {
                     WheelPicture()
                 }
-                tile(1, title: "One icon", detail: "Battery, Wi-Fi and volume in one menu bar icon.", isOn: iconIsOn, pane: .oneIcon) {
+                tile(1, title: "One icon", detail: "Battery, Wi-Fi and volume, all in one.", isOn: iconIsOn, pane: .oneIcon) {
                     Preferences.oneIconEnabled = true
                     iconIsOn = true
                 } picture: {
@@ -53,17 +53,18 @@ struct WhatsNewView: View {
 
     private func tile(_ index: Int, title: LocalizedStringKey, detail: LocalizedStringKey, isOn: Bool, pane: SettingsPane,
                       turnOn: @escaping () -> Void, @ViewBuilder picture: () -> some View) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            picture().frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(alignment: .center, spacing: 8) {
+            picture().frame(width: 38, height: 38)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title, bundle: .module)
                     .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(detail, bundle: .module)
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Theme.secondaryText)
-                    .lineLimit(3)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 // On, the same button leads to what can be chosen.
                 Button { if isOn { SettingsWindow.shared.show(pane) } else { turnOn() } } label: {
@@ -72,7 +73,7 @@ struct WhatsNewView: View {
                         .lineLimit(1)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 11)
-                        .frame(height: 21)
+                        .frame(height: 20)
                         .background(Capsule().fill(isOn ? AnyShapeStyle(Theme.raisedFill) : AnyShapeStyle(Theme.accent)))
                         .contentShape(Capsule())
                 }
@@ -80,8 +81,8 @@ struct WhatsNewView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Theme.innerRadius + 4, style: .continuous).fill(Theme.fill))
         .opacity(shown ? 1 : 0)
