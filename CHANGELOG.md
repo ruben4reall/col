@@ -2,7 +2,7 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
-## Unreleased
+## 3.4.0 (2026-12-13)
 
 - **A wheel on the files you drag** (off until you turn it on, in Settings, File wheel): start dragging a file in the
   Finder or any app, tap a key, and a wheel of petals opens under the pointer. Shift converts (pictures, PDFs,
