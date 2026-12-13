@@ -887,6 +887,7 @@ public final class IslandController {
         if Preferences.hotKeyEnabled { hotKey?.register() } else { hotKey?.unregister() }
         if Preferences.watchesDownloads { downloads.start() } else { downloads.stop() }
         FileWheel.shared.update()
+        OneIcon.shared.update()
         environmentChanged()
         machine.opensOnHover = Preferences.opensOnHover
         system.startKeyTapIfAllowed()
@@ -998,6 +999,7 @@ public final class IslandController {
         if Preferences.hotKeyEnabled { hotKey?.register() }
         if Preferences.watchesDownloads { downloads.start() }
         FileWheel.shared.update()
+        OneIcon.shared.connect(system)
         BrowserBridge.refreshIfConnected()
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
@@ -1111,6 +1113,11 @@ public final class IslandController {
             islandView.compact.register(NSWorkspace.shared.icon(forFile: path).cgImage(forProposedRect: &rect, context: nil, hints: nil), for: "privacy.app")
             if let presentation = PrivacyIndicator.presentation(microphone: true, camera: false, muted: false, appIcon: true) {
                 post(Activity(id: "privacy", priority: .standard, compact: presentation, updated: Date()))
+            }
+        case "oneicon":
+            // `-ColDemoIcon folded`, `unfolded`, `panel` or a reading's name: the one icon with fixed values, as asked.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                MainActor.assumeIsolated { OneIcon.shared.showDemo(UserDefaults.standard.string(forKey: "ColDemoIcon") ?? "panel") }
             }
         case "wheel", "wheel-result", "wheel-work":
             // `-ColDemoFile` is the file dragged. `wheel` opens the wheel `-ColDemoWheel` names in the middle of the screen
@@ -1232,6 +1239,7 @@ public final class IslandController {
         MenuBarDrawers.shared.stop()
         PliFold.shared.stop()
         FileWheel.shared.quit()
+        OneIcon.shared.stop()
         unreadableRetry?.cancel()
         unreadableRetry = nil
         // A microphone Col muted is not left muted with nothing to show it.
@@ -1261,7 +1269,7 @@ public final class IslandController {
             self?.measureMenuBar(statusItems: true)
             self?.refreshActivity()
         }
-        MenuBarSpace.ownItems = { drawers.ownItemFrames }
+        MenuBarSpace.ownItems = { drawers.ownItemFrames + (OneIcon.shared.itemFrame.map { [$0] } ?? []) }
         drawers.start()
     }
 

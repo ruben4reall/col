@@ -13,6 +13,8 @@ final class PowerMonitor {
     }
 
     @ObservationIgnored var onChange: ((_ state: State, _ previous: State?) -> Void)?
+    /// The same change, for what shows the level all the time.
+    @ObservationIgnored var onAnyChange: (() -> Void)?
     private(set) var state: State?
     @ObservationIgnored private var source: CFRunLoopSource?
 
@@ -33,6 +35,7 @@ final class PowerMonitor {
         let previous = state
         state = next
         onChange?(next, previous)
+        onAnyChange?()
     }
 
     static func read() -> State? {

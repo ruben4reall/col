@@ -61,7 +61,7 @@ final class SystemStatsModel {
             gpuHistory.append(gpu)
             if gpuHistory.count > 30 { gpuHistory.removeFirst(gpuHistory.count - 30) }
         }
-        memoryUsed = Self.memoryUsed()
+        memoryUsed = Self.memory()?.used ?? 0
         let counters = Self.networkBytes()
         let date = Date()
         if let previous = bytes {
@@ -85,13 +85,13 @@ final class SystemStatsModel {
     }
 
     /// Free space as Finder counts it, with what macOS can purge on demand: off the main thread, since it can take a while.
-    nonisolated private static func diskSpace() -> (free: Double, total: Double)? {
+    nonisolated static func diskSpace() -> (free: Double, total: Double)? {
         guard let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey]) else { return nil }
         return (Double(values.volumeAvailableCapacityForImportantUsage ?? 0), Double(values.volumeTotalCapacity ?? 0))
     }
 
     /// The busiest graphics processor, from the statistics each IOAccelerator publishes in the registry.
-    private static func gpuUsage() -> Double? {
+    static func gpuUsage() -> Double? {
         var iterator: io_iterator_t = 0
         guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS else { return nil }
         defer { IOObjectRelease(iterator) }
@@ -108,7 +108,7 @@ final class SystemStatsModel {
         return busiest
     }
 
-    private static func cpuTicks() -> [[UInt64]] {
+    static func cpuTicks() -> [[UInt64]] {
         var count: natural_t = 0
         var info: processor_info_array_t?
         var infoCount: mach_msg_type_number_t = 0
@@ -121,20 +121,33 @@ final class SystemStatsModel {
         }
     }
 
-    /// Memory in use as Activity Monitor counts it: app memory, wired and compressed.
-    private static func memoryUsed() -> Double {
+    /// The Mac's memory, split as Activity Monitor splits it, in bytes.
+    struct Memory: Equatable {
+        var app: Double = 0
+        var wired: Double = 0
+        var compressed: Double = 0
+        var cached: Double = 0
+        /// In use, as Activity Monitor counts it: files kept at hand can go at any moment, so they do not count.
+        var used: Double { app + wired + compressed }
+    }
+
+    static func memory() -> Memory? {
         var stats = vm_statistics64()
         var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.stride / MemoryLayout<integer_t>.stride)
         let result = withUnsafeMutablePointer(to: &stats) {
             $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { host_statistics64(mach_host_self(), HOST_VM_INFO64, $0, &count) }
         }
-        guard result == KERN_SUCCESS else { return 0 }
+        guard result == KERN_SUCCESS else { return nil }
         let page = Double(getpagesize())
-        let app = Double(stats.internal_page_count) - Double(stats.purgeable_count)
-        return (app + Double(stats.wire_count) + Double(stats.compressor_page_count)) * page
+        return Memory(
+            app: max(0, Double(stats.internal_page_count) - Double(stats.purgeable_count)) * page,
+            wired: Double(stats.wire_count) * page,
+            compressed: Double(stats.compressor_page_count) * page,
+            cached: (Double(stats.external_page_count) + Double(stats.purgeable_count)) * page
+        )
     }
 
-    private static func networkBytes() -> (in: UInt64, out: UInt64) {
+    static func networkBytes() -> (in: UInt64, out: UInt64) {
         var pointer: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&pointer) == 0, let first = pointer else { return (0, 0) }
         defer { freeifaddrs(pointer) }

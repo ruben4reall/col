@@ -406,6 +406,43 @@ enum Preferences {
         set { defaults.set(newValue.sorted(), forKey: "confirmedWidgetCalls") }
     }
 
+    // MARK: One icon
+
+    /// Battery, Wi-Fi, volume and more folded into a single icon of the menu bar. Off until asked for: the menu bar is
+    /// the person's, and macOS already has its own icons there.
+    static var oneIconEnabled: Bool {
+        get { bool("oneIcon.enabled", default: false) }
+        set { defaults.set(newValue, forKey: "oneIcon.enabled"); changed() }
+    }
+    static var oneIconSetup: OneIconSetup {
+        get { defaults.data(forKey: "oneIcon.setup").flatMap { try? JSONDecoder().decode(OneIconSetup.self, from: $0) } ?? OneIconSetup() }
+        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: "oneIcon.setup"); changed() }
+    }
+    static var oneIconSize: OneIconSize {
+        get { OneIconSize(rawValue: defaults.string(forKey: "oneIcon.size") ?? "") ?? .medium }
+        set { defaults.set(newValue.rawValue, forKey: "oneIcon.size"); changed() }
+    }
+    /// Unfolds into one icon per reading under the pointer.
+    static var oneIconUnfolds: Bool {
+        get { bool("oneIcon.unfolds", default: true) }
+        set { defaults.set(newValue, forKey: "oneIcon.unfolds"); changed() }
+    }
+    /// Shows for a moment what just changed: the volume, the charger, headphones.
+    static var oneIconMoments: Bool {
+        get { bool("oneIcon.moments", default: true) }
+        set { defaults.set(newValue, forKey: "oneIcon.moments"); changed() }
+    }
+    static func oneIconPanelShows(_ reading: MacReading) -> Bool { bool("oneIcon.panel.\(reading.rawValue)", default: true) }
+    static func setOneIconPanel(_ reading: MacReading, shown: Bool) {
+        defaults.set(shown, forKey: "oneIcon.panel.\(reading.rawValue)")
+        changed()
+    }
+    /// The person's own profiles; the ones that come with Col are not kept here.
+    static var oneIconProfiles: [OneIconProfile] {
+        get { defaults.data(forKey: "oneIcon.profiles").flatMap { try? JSONDecoder().decode([OneIconProfile].self, from: $0) } ?? [] }
+        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: "oneIcon.profiles"); changed() }
+    }
+
     // MARK: Wheel
 
     /// Drag a file and tap a key: a wheel of formats, tools and actions opens under the pointer. Off until asked for,

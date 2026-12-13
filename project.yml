@@ -111,7 +111,7 @@ targets:
         SUEnableAutomaticChecks: true
         NSCalendarsFullAccessUsageDescription: Col shows your next events in the notch.
         NSCameraUsageDescription: Col uses the camera only when you open its mirror.
-        NSBluetoothAlwaysUsageDescription: Col reads the battery of your AirPods and other headphones.
+        NSBluetoothAlwaysUsageDescription: Col reads the battery of your AirPods and other Bluetooth devices, and lists them in its menu bar panel.
         NSRemindersFullAccessUsageDescription: Col shows the reminders due today beside your agenda.
         NSMicrophoneUsageDescription: The prompter listens to your voice to roll the script as you speak. The sound never leaves your Mac and is never recorded.
         NSSpeechRecognitionUsageDescription: In Voice Follow, the prompter recognizes your words on your Mac to keep your place in the script.
@@ -119,8 +119,8 @@ targets:
         NSAudioCaptureUsageDescription: With Bars that follow the sound, the bars beside the camera move with the music that plays. The sound is analysed on your Mac as it plays, never recorded or sent.
         NSLocalNetworkUsageDescription: "Col reaches the devices you choose on your network, and only them: your phone for the prompter's remote, and the AI servers you add."
         # The weather where you are, when no city is typed: asked when the weather is turned on, to about a kilometre.
-        NSLocationUsageDescription: Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo.
-        NSLocationWhenInUseUsageDescription: Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo.
+        NSLocationUsageDescription: Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo. It also lets macOS give Col the names of the Wi-Fi networks around; those are not sent anywhere.
+        NSLocationWhenInUseUsageDescription: Col shows the weather where you are. Only a position rounded to about a kilometre is sent to Open-Meteo. It also lets macOS give Col the names of the Wi-Fi networks around; those are not sent anywhere.
         # Col Connect, while it is on, says it is there to the devices of the network.
         NSBonjourServices: [_col._tcp]
         NSAppleEventsUsageDescription: Col brings forward the Terminal or iTerm2 tab an AI agent runs in, when you click its session in the island.
