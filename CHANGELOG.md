@@ -9,6 +9,8 @@ Each release's section is what Col's update window and the GitHub release show. 
   at most every three days. Until now the update window could open behind your other windows, unseen.
 - **What you ask a model stays with its server**: a server that answered with a redirect could send the question, and the
   token that opens it, on to another address. Col now refuses to follow.
+- **A live stream with no end** no longer upsets the music: a player that gives an infinite length stopped the part of
+  Col that reads what plays, and a length beyond reason could take the app down.
 
 ## 3.4.0 (2026-12-13)
 

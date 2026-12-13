@@ -48,6 +48,13 @@ static id value(NSDictionary *info, NSString *key) {
     return found == [NSNull null] ? nil : found;
 }
 
+// A live stream can say its length is infinite. JSON has no such number, and writing one raises an exception that would
+// end this process: only a finite number goes out.
+static NSNumber *number(NSDictionary *info, NSString *key) {
+    id found = value(info, key);
+    return [found isKindOfClass:[NSNumber class]] && isfinite([found doubleValue]) ? found : nil;
+}
+
 static void refresh(void) {
     getInfo(queue, ^(CFDictionaryRef raw) {
         NSDictionary *info = (__bridge NSDictionary *)raw;
@@ -69,14 +76,13 @@ static void refresh(void) {
                     id text = value(info, key);
                     if ([text isKindOfClass:[NSString class]]) out[key.lowercaseString] = text;
                 }
-                NSNumber *duration = value(info, @"Duration");
-                NSNumber *elapsed = value(info, @"ElapsedTime");
-                NSNumber *rate = value(info, @"PlaybackRate");
+                out[@"duration"] = number(info, @"Duration");
+                out[@"elapsed"] = number(info, @"ElapsedTime");
+                out[@"rate"] = number(info, @"PlaybackRate");
                 NSDate *timestamp = value(info, @"Timestamp");
-                if ([duration isKindOfClass:[NSNumber class]]) out[@"duration"] = duration;
-                if ([elapsed isKindOfClass:[NSNumber class]]) out[@"elapsed"] = elapsed;
-                if ([rate isKindOfClass:[NSNumber class]]) out[@"rate"] = rate;
-                if ([timestamp isKindOfClass:[NSDate class]]) out[@"timestamp"] = @(timestamp.timeIntervalSince1970);
+                if ([timestamp isKindOfClass:[NSDate class]] && isfinite(timestamp.timeIntervalSince1970)) {
+                    out[@"timestamp"] = @(timestamp.timeIntervalSince1970);
+                }
 
                 // The framework sends partial updates, often without the artwork. Artwork is cleared only when the
                 // track itself changes, and travels only when it is new.

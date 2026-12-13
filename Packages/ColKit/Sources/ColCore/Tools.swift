@@ -160,7 +160,7 @@ public struct Countdown: Sendable, Equatable {
 
     /// "4:05", or "1:02:03" past an hour; rounds up so it reads 0:00 only when it rings.
     public static func format(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds.rounded(.up))
+        let total = seconds.rounded(.up).wholeSeconds
         let hours = total / 3600, minutes = total / 60 % 60, rest = total % 60
         return hours > 0
             ? String(format: "%d:%02d:%02d", hours, minutes, rest)

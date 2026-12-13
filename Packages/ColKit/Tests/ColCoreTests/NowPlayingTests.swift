@@ -22,6 +22,30 @@ struct NowPlayingTests {
         #expect(state.position(at: Date(timeIntervalSince1970: 2000)) == 60)
     }
 
+    /// A radio or a live video has no length, and its player says so with whatever number it likes.
+    @Test(arguments: ["1.7976931348623157e308", "9223372036854775807", "-5", "4294967296"]) func anEndlessStreamHasNoLength(_ length: String) throws {
+        var state = NowPlaying()
+        _ = state.apply(try update(#"{"title":"Radio","duration":\#(length),"elapsed":1e300,"playing":1,"rate":1e300,"timestamp":1e300}"#))
+        #expect(state.duration == 0)
+        let position = state.position(at: Date().addingTimeInterval(60))
+        #expect(position >= 0 && position < 100_000)
+    }
+
+    /// Some live streams count from 1970 rather than from the moment you joined.
+    @Test func aPositionCountedFrom1970IsKept() throws {
+        var state = NowPlaying()
+        _ = state.apply(try update(#"{"title":"Live","elapsed":1797000000,"playing":0,"timestamp":1797000000}"#))
+        #expect(state.position(at: Date()) == 1_797_000_000)
+    }
+
+    /// `Int(_:)` would stop the app on every one of these.
+    @Test func aDurationThatIsNoNumberStillReads() {
+        #expect(Double.infinity.wholeSeconds == 1_000_000_000_000 && (-Double.infinity).wholeSeconds == -1_000_000_000_000)
+        #expect(Double.nan.wholeSeconds == 0 && 1e300.wholeSeconds == 1_000_000_000_000)
+        #expect(59.5.wholeSeconds == 60 && 59.4.wholeSeconds == 59 && 0.0.wholeSeconds == 0)
+        #expect(LyricsQuery(title: "T", artist: "A", album: "", duration: .infinity).cacheKey.hasSuffix("1000000000000"))
+    }
+
     @Test func freezesThePositionWhilePaused() throws {
         var state = NowPlaying()
         _ = state.apply(try update(#"{"title":"T","duration":60,"elapsed":10,"playing":0,"rate":0,"timestamp":1000}"#))

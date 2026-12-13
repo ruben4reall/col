@@ -236,7 +236,7 @@ public struct LyricsQuery: Equatable, Hashable, Sendable {
 
     /// A key for the cache, the same for the same track whatever player reports it.
     public var cacheKey: String {
-        "\(mainArtist.lowercased())\u{1F}\(cleanTitle.lowercased())\u{1F}\(Int(duration.rounded()))"
+        "\(mainArtist.lowercased())\u{1F}\(cleanTitle.lowercased())\u{1F}\(duration.wholeSeconds)"
     }
 
     /// True when a found track is this one: same length within two seconds when both lengths are known.
