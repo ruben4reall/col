@@ -97,7 +97,7 @@ export async function launchChrome({ args = [] } = {}) {
         proc.kill();
         await new Promise((done) => proc.once('exit', done));
       }
-      await rm(profile, { recursive: true, force: true });
+      await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     },
   };
 }
