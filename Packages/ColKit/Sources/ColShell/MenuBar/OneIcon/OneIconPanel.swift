@@ -44,6 +44,7 @@ final class OneIconPanelController {
         let host = NSHostingView(rootView: view)
         host.sizingOptions = []
         panel.setContent(host)
+        panel.onMargin = { [weak self] in self?.close() }
         panel.onCancel = { [weak self] in
             guard let self else { return }
             if self.model.page != nil { self.model.show(nil) } else { self.close() }
@@ -106,8 +107,8 @@ final class OneIconPanelController {
     }
 
     private func resize(to height: CGFloat) {
-        guard !isClosing, abs(panel.frame.height - height) > 0.5 else { return }
         let frame = frame(height: height)
+        guard !isClosing, abs(panel.frame.height - frame.height) > 0.5 else { return }
         guard panel.isVisible, panel.alphaValue == 1, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
             return panel.setFrame(frame, display: true)
         }
@@ -118,18 +119,22 @@ final class OneIconPanelController {
         }
     }
 
-    /// Centred under the icon, kept on its screen, hanging just below the menu bar.
+    /// Centred under the icon, kept on its screen, hanging just below the menu bar; the window adds the shadow's room.
     private func frame(height: CGFloat) -> CGRect {
         let visible = screen?.frame ?? anchor
         var x = anchor.midX - Self.width / 2
         x = min(max(x, visible.minX + 8), visible.maxX - Self.width - 8)
-        return CGRect(x: x.rounded(), y: anchor.minY - 6 - height, width: Self.width, height: height)
+        let room = OneIconPanelStage.room
+        return CGRect(x: x.rounded() - room.left, y: anchor.minY - room.top - height - room.bottom,
+                      width: Self.width + room.left + room.right, height: height + room.top + room.bottom)
     }
 }
 
 /// The panel's window, on the system's glass where there is some, on its menus' material before.
 private final class OneIconPanelWindow: NSPanel {
     var onCancel: (() -> Void)?
+    /// A click on the shadow, outside the panel itself.
+    var onMargin: (() -> Void)?
 
     init() {
         super.init(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView], backing: .buffered, defer: true)
@@ -140,7 +145,8 @@ private final class OneIconPanelWindow: NSPanel {
         becomesKeyOnlyIfNeeded = false
         backgroundColor = .clear
         isOpaque = false
-        hasShadow = true
+        // The system would draw it, and its thin outline, around the glass's square backing.
+        hasShadow = false
         isMovable = false
         animationBehavior = .none
     }
@@ -150,7 +156,7 @@ private final class OneIconPanelWindow: NSPanel {
             let glass = NSGlassEffectView()
             glass.cornerRadius = 22
             glass.contentView = view
-            contentView = glass
+            stage(glass, radius: 22)
         } else {
             let material = NSVisualEffectView()
             material.material = .menu
@@ -165,14 +171,72 @@ private final class OneIconPanelWindow: NSPanel {
             view.frame = material.bounds
             view.autoresizingMask = [.width, .height]
             material.addSubview(view)
-            contentView = material
+            stage(material, radius: radius)
         }
+    }
+
+    private func stage(_ surface: NSView, radius: CGFloat) {
+        let stage = OneIconPanelStage(surface: surface, radius: radius)
+        stage.onMargin = { [weak self] in self?.onMargin?() }
+        contentView = stage
     }
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
     override func cancelOperation(_ sender: Any?) { onCancel?() }
+}
+
+/// The panel's surface with its shadow around it, drawn outside the surface only: glass would show it through.
+private final class OneIconPanelStage: NSView {
+    /// The gap below the menu bar at the top, the shadow's reach elsewhere.
+    static let room = NSEdgeInsets(top: 6, left: 26, bottom: 36, right: 26)
+
+    var onMargin: (() -> Void)?
+    private let surface: NSView
+    private let radius: CGFloat
+    private let shade = CALayer()
+    private let outside = CAShapeLayer()
+
+    init(surface: NSView, radius: CGFloat) {
+        self.surface = surface
+        self.radius = radius
+        super.init(frame: .zero)
+        wantsLayer = true
+        shade.shadowColor = .black
+        shade.shadowOpacity = 0.26
+        shade.shadowRadius = 13
+        shade.shadowOffset = CGSize(width: 0, height: -7)
+        outside.fillRule = .evenOdd
+        shade.mask = outside
+        layer?.addSublayer(shade)
+        addSubview(surface)
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    override func layout() {
+        super.layout()
+        let room = Self.room
+        let place = CGRect(x: room.left, y: room.bottom, width: max(0, bounds.width - room.left - room.right),
+                           height: max(0, bounds.height - room.top - room.bottom))
+        surface.frame = place
+        let corner = min(radius, place.width / 2, place.height / 2)
+        let outline = CGPath(roundedRect: place, cornerWidth: corner, cornerHeight: corner, transform: nil)
+        let around = CGMutablePath()
+        around.addRect(bounds)
+        around.addPath(outline)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        shade.frame = bounds
+        shade.shadowPath = outline
+        outside.frame = bounds
+        outside.path = around
+        CATransaction.commit()
+    }
+
+    override func mouseDown(with event: NSEvent) { onMargin?() }
+    override func rightMouseDown(with event: NSEvent) { onMargin?() }
 }
 
 // MARK: The list
@@ -335,7 +399,6 @@ struct LevelSlider: View {
         }
         .labelsHidden()
         .controlSize(.small)
-        .tint(.pink)
     }
 }
 

@@ -339,7 +339,7 @@ private struct WiFiPage: View {
                     VStack(alignment: .leading, spacing: 7) {
                         if let name = status.name {
                             HStack(spacing: 7) {
-                                Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(.blue)
+                                Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.accentColor)
                                 Text(name).fontWeight(.medium).lineLimit(1)
                             }
                         }
@@ -397,7 +397,7 @@ private struct WiFiPage: View {
             Spacer(minLength: 6)
             if wifi.joining == .joining(spot.name) { ProgressView().controlSize(.mini) }
             if spot.isSecure { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(.secondary) }
-            if isCurrent { Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(.blue) }
+            if isCurrent { Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.accentColor) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isCurrent ? [.isSelected] : .isButton)
@@ -517,7 +517,7 @@ private struct VolumePage: View {
                             Image(systemName: SystemGlyphs.audioDevice(name: output.name, transport: output.transport)).frame(width: 20)
                             Text(output.name).lineLimit(1)
                             Spacer(minLength: 6)
-                            if output.id == readings.outputID { Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(.pink) }
+                            if output.id == readings.outputID { Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.accentColor) }
                         }
                         .padding(.horizontal, -8)
                         .accessibilityElement(children: .combine)

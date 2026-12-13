@@ -218,6 +218,8 @@ final class WiFiReader: NSObject {
     #if DEBUG
     /// For pictures: a network of its own.
     func showDemo(_ status: Status, way: Way, address: String, spots: [Spot]) {
+        // Not a word from the real one after this.
+        stop()
         self.status = status
         self.way = way
         self.address = address
