@@ -86,6 +86,33 @@ import Testing
         #expect(controller.visibleSurfaces.isEmpty)
     }
 
+    /// Without Screen Recording the wallpaper folds: the windows are still all there when the lid starts down, and all
+    /// covered early in the fold.
+    @Test func theWallpaperCoversTheWindowsLittleByLittle() {
+        #expect(DesktopSurface.wallpaperCoverage(progress: 0, sinceArrival: 5) == 0)
+        #expect(DesktopSurface.wallpaperCoverage(progress: 0.2, sinceArrival: 5) == 1)
+        #expect(DesktopSurface.wallpaperCoverage(progress: 0.9, sinceArrival: 0) == 0)
+        var previous = 0.0
+        for step in 0...50 {
+            let coverage = DesktopSurface.wallpaperCoverage(progress: Double(step) / 50, sinceArrival: 1)
+            #expect(coverage >= previous && coverage <= 1)
+            previous = coverage
+        }
+    }
+
+    @Test(.enabled(if: MTLCreateSystemDefaultDevice() != nil, "needs a GPU"))
+    func theWallpaperFoldsOnceItArrivesAndTheBlurStandsInBefore() throws {
+        let surface = DesktopSurface(display: display, renderer: try GlassRenderer(), configuration: SurfaceConfiguration(
+            display: display, glass: .duo, basic: true, foldsWallpaper: true, quality: .full, halfResolution: false, reduceMotion: false))
+        #expect(!surface.usesGlass && !surface.usesWallpaper)
+        surface.setWallpaper(TestPictures.wallpaper(display: display.id))
+        #expect(surface.usesWallpaper)
+        surface.render(progress: 0.5)
+        surface.releaseSnapshot()
+        #expect(!surface.usesWallpaper)
+        surface.close()
+    }
+
     @Test func pausingRemovesTheSurfaces() {
         let controller = OverlayController(renderer: nil, lockSpace: nil)
         controller.configure(configuration(display))

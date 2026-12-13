@@ -69,6 +69,10 @@ public final class DirectorRuntime {
     private var captureRequest = 0
     private var releaseTask: (any Cancellable)?
     private var wallpaperRequest = 0
+    /// The wallpaper that folds without Screen Recording: asked for as a gesture starts, let go a second after it.
+    private var desktopWallpaperRequest = 0
+    private var holdsDesktopWallpaper = false
+    public static let desktopWallpaperKept = 1.0
     private var lockPoll: (any Cancellable)?
     private var watchdog: (any Cancellable)?
     private var unjustifiedSince: Double?
@@ -226,6 +230,7 @@ public final class DirectorRuntime {
         let generation = snapshotGeneration
         let release: @MainActor () -> Void = { [weak self] in
             guard let self, self.snapshotGeneration == generation else { return }
+            self.holdsDesktopWallpaper = false
             self.adapters.surfaces.releaseDesktopSnapshot()
         }
         if delay <= 0 { release() } else { releaseTask = adapters.scheduler.after(delay, release) }
@@ -240,6 +245,25 @@ public final class DirectorRuntime {
         adapters.wallpapers.load(for: target, darkAppearance: dark) { [weak self] wallpaper in
             guard let self, request == self.wallpaperRequest else { return }
             self.adapters.surfaces.setLockWallpaper(wallpaper)
+        }
+    }
+
+    /// Without Screen Recording there is no picture of the desktop: the wallpaper, which needs no permission, folds in
+    /// its place. Reading it takes a moment; until it lands, the surface shows the system blur.
+    private func prepareDesktopWallpaper() {
+        guard surfaceConfiguration.foldsWallpaper, let target = environment.effectTarget else { return }
+        releaseTask?.cancel()
+        releaseTask = nil
+        guard !holdsDesktopWallpaper else { return }
+        desktopWallpaperRequest += 1
+        let request = desktopWallpaperRequest
+        let dark = adapters.environment.read().darkAppearance
+        adapters.wallpapers.load(for: target, darkAppearance: dark) { [weak self] wallpaper in
+            guard let self, self.started, request == self.desktopWallpaperRequest, self.surfaceConfiguration.foldsWallpaper else { return }
+            self.snapshotGeneration += 1
+            self.holdsDesktopWallpaper = true
+            self.adapters.surfaces.setDesktopWallpaper(wallpaper)
+            if self.runningRate == nil { self.scheduleRelease(after: Self.desktopWallpaperKept) }
         }
     }
 
@@ -272,6 +296,7 @@ public final class DirectorRuntime {
     }
 
     private func startFrames() {
+        if runningRate == nil { prepareDesktopWallpaper() }
         let rate = frameRate
         runningRate = rate
         lastFrameTime = adapters.scheduler.now
@@ -287,6 +312,7 @@ public final class DirectorRuntime {
         adapters.sensor.setMode(.rest)
         stallCheck?.cancel()
         stallCheck = nil
+        if holdsDesktopWallpaper { scheduleRelease(after: Self.desktopWallpaperKept) }
     }
 
     private func checkForStall() {
@@ -302,6 +328,7 @@ public final class DirectorRuntime {
             display: environment.effectTarget,
             glass: settings.glass,
             basic: !environment.screenCaptureAllowed || settings.general.rendering == .alwaysBasic,
+            foldsWallpaper: !environment.screenCaptureAllowed && settings.general.rendering == .automatic,
             quality: lighter ? .light : .full,
             halfResolution: lighter,
             reduceMotion: environment.reduceMotion && settings.general.followReduceMotion

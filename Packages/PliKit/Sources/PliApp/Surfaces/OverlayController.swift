@@ -50,6 +50,7 @@ public final class OverlayController: SurfacePresenting {
 
     public func setDesktopSnapshot(_ snapshot: DesktopSnapshot) { desktop?.setSnapshot(snapshot) }
     public func releaseDesktopSnapshot() { desktop?.releaseSnapshot() }
+    public func setDesktopWallpaper(_ wallpaper: WallpaperSource) { desktop?.setWallpaper(wallpaper) }
     public func setLockWallpaper(_ wallpaper: WallpaperSource) { lock?.setWallpaper(wallpaper) }
 
     public func show(_ surface: Surface) {

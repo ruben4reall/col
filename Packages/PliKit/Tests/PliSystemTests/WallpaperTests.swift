@@ -45,7 +45,7 @@ import Testing
     }
 
     @Test func withoutAWallpaperTheNightGradientIsDrawn() throws {
-        let source = try #require(WallpaperRenderer.render(url: nil, width: 40, height: 30, darkAppearance: true, displayID: 1))
+        let source = try #require(WallpaperRenderer.render(urls: [], width: 40, height: 30, darkAppearance: true, displayID: 1))
         #expect(source.width == 40 && source.height == 30 && CVPixelBufferGetIOSurface(source.pixelBuffer) != nil)
         let top = row(source.pixelBuffer, 0), bottom = row(source.pixelBuffer, 29)
         #expect(top[2] > bottom[2] && top[0] > bottom[0])          // Slate above Night, in red and blue
@@ -53,7 +53,7 @@ import Testing
     }
 
     @Test func anUnreadableFileAlsoGivesTheGradient() throws {
-        let source = try #require(WallpaperRenderer.render(url: URL(fileURLWithPath: "/nonexistent/wall.heic"), width: 8, height: 8,
+        let source = try #require(WallpaperRenderer.render(urls: [URL(fileURLWithPath: "/nonexistent/wall.heic")], width: 8, height: 8,
                                                            darkAppearance: false, displayID: 1))
         #expect(row(source.pixelBuffer, 0)[2] < 60)
     }

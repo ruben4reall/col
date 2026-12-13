@@ -7,6 +7,11 @@ import PackageDescription
 //   and `PliScenes`, the standalone app's scenes, is marked for macOS 26. Col only turns the fold on from macOS 26.
 // - `LaunchOptions.hosted`: inside Col, Pli leaves the Dock icon, the login item and the updates to Col, and its
 //   Settings drop the rows for them.
+// - without Screen Recording, the wallpaper folds in the desktop's place (`SurfaceConfiguration.foldsWallpaper`), where
+//   the Pli app only blurs; Basic mode stays for who chooses it. Col says where the wallpaper is
+//   (`WallpaperProvider.Pictures`), so that nothing asks for a folder.
+// - Pli's settings are drawn by Col (Settings, Pli): the MacBook of the preview is public for it, and the words it
+//   shows are translated in `PliUI`'s catalog.
 // - without the `pli-render` tool, which only renders frames for Pli's site, nor the tests that check the Pli app's
 //   own project (its Sparkle feed, its dependencies).
 // Its tests were written for macOS 26 and are compiled for it, as TiroirKit's are: run them with the native build

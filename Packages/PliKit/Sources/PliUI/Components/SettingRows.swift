@@ -49,13 +49,19 @@ struct ValueLabel: View {
 /// A slider row: the setting's name, the slider, the value with its unit. A drag is one undo step; arrow-key moves
 /// within a second share one. No `step:`: SwiftUI would draw a tick per step (a dotted line for 100 steps); values snap
 /// to the grid in `validated`, and the arrow keys move 5% of the range, never less than one step.
-struct SettingSlider: View {
-    let setting: NumericSetting
-    let editor: SettingsEditor
-    var disabled = false
+public struct SettingSlider: View {
+    private let setting: NumericSetting
+    private let editor: SettingsEditor
+    private let disabled: Bool
     @Environment(\.undoManager) private var undoManager
 
-    var body: some View {
+    public init(setting: NumericSetting, editor: SettingsEditor, disabled: Bool = false) {
+        self.setting = setting
+        self.editor = editor
+        self.disabled = disabled
+    }
+
+    public var body: some View {
         let value = editor.settings[keyPath: setting.keyPath]
         LabeledContent {
             HStack(spacing: 10) {
@@ -82,12 +88,17 @@ struct SettingSlider: View {
 }
 
 /// Tint (spec 7.4): the glass's color and how strongly it applies, on one row.
-struct TintRow: View {
-    let editor: SettingsEditor
-    var disabled = false
+public struct TintRow: View {
+    private let editor: SettingsEditor
+    private let disabled: Bool
     @Environment(\.undoManager) private var undoManager
 
-    var body: some View {
+    public init(editor: SettingsEditor, disabled: Bool = false) {
+        self.editor = editor
+        self.disabled = disabled
+    }
+
+    public var body: some View {
         let setting = SettingsCatalog.tintAmount
         let amount = editor.settings.glass.tintAmount
         LabeledContent {

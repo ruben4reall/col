@@ -20,7 +20,7 @@ Everything Col reads, writes or runs, and why.
 | Your login Keychain | The tokens of your AI servers, of the devices paired with Col Connect, and the headers you give widgets read from an address. Never in Col's settings | When you add one |
 | `~/Library/Application Support/Col/Scripts/` | The prompter's scripts, one Markdown file each, saved as you type. The first time, the scripts of Souffleur (the prompter's former app) are copied in from `~/Library/Application Support/Souffleur/Scripts/`, which is left as it was | When you use the prompter |
 | `~/Library/Preferences/ch.rubencatalao.souffleur.plist` | Read once: the settings made in Souffleur (pace, mode, light, text, shortcuts, the phone remote's pairing) are copied into Col's, except those already set in Col. Whether the remote was on is not copied: it stays off until you turn it on in Col. The file is left as it was | Once, the first time Col runs |
-| `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` and the picture it names | Read only: your wallpaper, so the settings previews are drawn on it. A picture in Desktop, Documents, iCloud Drive or on another volume is skipped for the Mac's default wallpaper, so nothing asks for a permission | While a settings pane shows a preview |
+| `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` and the picture it names | Read only: your wallpaper, so the settings previews are drawn on it and Pli can fold it. A picture in Desktop, Documents, iCloud Drive or on another volume is skipped for the Mac's default wallpaper, so nothing asks for a permission | While a settings pane shows a preview, and as Pli folds the desktop |
 | `~/Downloads` | Read only: the names of the files a browser is still writing, to show their progress | While Downloads in progress is on |
 | Beside a file on the shelf, or `~/Library/Caches/Col/Shelf/` when its folder cannot be written | What the shelf's tools make: a converted or resized image, a .zip, never over an existing file. A .zip of several files is made from copies in a temporary folder (clones on the same volume), removed at once | When you choose a tool from a file's menu |
 | Beside the file you dropped on the wheel | What its petals make, never over an existing file; the original is only read, except by Move, which moves it where you choose. When its folder cannot be written, Col says so and makes nothing | When you drop a file on a petal or save in one of its editors |
@@ -154,6 +154,11 @@ kept. The names of the networks and the Mac's address on yours are shown, never 
 When you turn on "Take out macOS's own icons", Col writes up to four values in Control Centre's preferences
 (`com.apple.controlcenter`, this Mac only: `Battery`, `WiFi`, `Bluetooth`, `Sound`), the ones macOS's own settings write,
 remembers what they were, and puts them back when you turn it off or quit.
+
+Pli, off by default, reads the angle of the lid from the sensor in the hinge, which needs no permission, and folds your
+wallpaper on it. Screen Recording is asked only when you press Allow in Settings, Pli, for your windows to fold too: Col
+then takes one picture of the display as a fold starts, and one for the preview while that pane is open, keeps it in
+memory until the fold is over or the pane closes, and never writes it to disk or sends it.
 
 The microphone's mute (the Live page's button, or ⌃⌥⌘M once you turn it on) sets the default microphone's own mute,
 or turns its input volume to zero when it has none, and needs no permission. What Col muted is written in its

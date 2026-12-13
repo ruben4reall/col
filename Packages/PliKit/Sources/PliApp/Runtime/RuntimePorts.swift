@@ -10,16 +10,19 @@ public struct SurfaceConfiguration: Sendable, Equatable {
     public var glass: GlassParameters
     /// Basic mode (spec 7.3): no capture, the system blur instead.
     public var basic: Bool
+    /// Without Screen Recording, the wallpaper folds in the desktop's place: it needs no permission.
+    public var foldsWallpaper: Bool
     public var quality: RenderQuality
     /// Low Power Mode: half-resolution pyramid (spec 5.5).
     public var halfResolution: Bool
     public var reduceMotion: Bool
 
-    public init(display: DisplayDescription?, glass: GlassParameters, basic: Bool, quality: RenderQuality,
-                halfResolution: Bool, reduceMotion: Bool) {
+    public init(display: DisplayDescription?, glass: GlassParameters, basic: Bool, foldsWallpaper: Bool = false,
+                quality: RenderQuality, halfResolution: Bool, reduceMotion: Bool) {
         self.display = display
         self.glass = glass
         self.basic = basic
+        self.foldsWallpaper = foldsWallpaper
         self.quality = quality
         self.halfResolution = halfResolution
         self.reduceMotion = reduceMotion
@@ -34,6 +37,8 @@ public protocol SurfacePresenting: AnyObject {
     func configure(_ configuration: SurfaceConfiguration)
     func setDesktopSnapshot(_ snapshot: DesktopSnapshot)
     func releaseDesktopSnapshot()
+    /// The picture that folds when the desktop's own may not be taken; `releaseDesktopSnapshot` lets it go too.
+    func setDesktopWallpaper(_ wallpaper: WallpaperSource)
     func setLockWallpaper(_ wallpaper: WallpaperSource)
     func show(_ surface: Surface)
     func render(_ surface: Surface, progress: Double)

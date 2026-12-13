@@ -24,14 +24,19 @@ final class KeyMonitor {
 
 /// A shortcut recorder (spec 8.3): click it and type the shortcut; Esc keeps the current one; the cross clears it,
 /// and is hidden while the recorder is disabled.
-struct ShortcutRecorderView: View {
-    let interface: InterfaceModel
-    let action: ShortcutAction
+public struct ShortcutRecorderView: View {
+    private let interface: InterfaceModel
+    private let action: ShortcutAction
     @State private var monitor = KeyMonitor()
     @Environment(\.undoManager) private var undoManager
     @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View {
+    public init(interface: InterfaceModel, action: ShortcutAction) {
+        self.interface = interface
+        self.action = action
+    }
+
+    public var body: some View {
         let recorder = interface.recorder
         let recording = recorder.recording == action
         let shown = recorder.display(for: action)

@@ -205,6 +205,44 @@ import Testing
         #expect(h.surfaces.configurations.last?.reduceMotion == false)
     }
 
+    /// Without Screen Recording, closing the lid folds the wallpaper: read as the gesture starts, kept while it lasts,
+    /// let go a second after. Nothing is captured.
+    @Test func withoutScreenRecordingTheWallpaperFolds() {
+        let h = RuntimeHarness()
+        h.environment.value.screenCaptureAllowed = false
+        h.runtime.handle(.appActivated)
+        #expect(h.surfaces.configurations.last?.foldsWallpaper == true)
+        #expect(h.wallpapers.requests.isEmpty)
+        h.moveLid(to: 40, over: 0.5, hold: 0.3)
+        #expect(h.snapshotter.requests.isEmpty)
+        #expect(h.wallpapers.requests.count == 1 && h.surfaces.count(.desktopWallpaper) == 1)
+        #expect((h.surfaces.renders(.desktop).last ?? 0) > 0.5)
+        h.moveLid(to: 110, over: 0.5, hold: 0.5)
+        #expect(h.phase == .idle)
+        h.run(for: 2) { _ in 110 }
+        #expect(h.surfaces.count(.release) == 1)
+    }
+
+    /// The lid going down again within the second finds the same wallpaper.
+    @Test func aSecondGestureRightAfterKeepsTheWallpaper() {
+        let h = RuntimeHarness()
+        h.environment.value.screenCaptureAllowed = false
+        h.runtime.handle(.appActivated)
+        h.moveLid(to: 60, over: 0.4)
+        h.moveLid(to: 110, over: 0.4)
+        h.run(for: 0.4) { _ in 110 }
+        h.moveLid(to: 60, over: 0.4, hold: 1.5)
+        #expect(h.wallpapers.requests.count == 1 && h.surfaces.count(.release) == 0)
+    }
+
+    @Test func alwaysBasicFoldsNoWallpaper() {
+        var settings = PliSettings.default
+        settings.general.rendering = .alwaysBasic
+        let h = RuntimeHarness(settings: settings)
+        h.moveLid(to: 40, over: 0.5)
+        #expect(h.surfaces.configurations.last?.foldsWallpaper == false && h.wallpapers.requests.isEmpty)
+    }
+
     @Test func lowPowerModeTurningOnMidGestureSlowsTheFrames() {
         let h = RuntimeHarness()
         h.moveLid(to: 40, over: 0.5)

@@ -1123,6 +1123,11 @@ public final class IslandController {
             #else
             break
             #endif
+        case "pli":
+            // The desktop folds, holds and unfolds, as the button in Settings, Pli does it (the option must be on).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                MainActor.assumeIsolated { PliFold.shared.interface?.playDemo() }
+            }
         case "wheel", "wheel-result", "wheel-work":
             // `-ColDemoFile` is the file dragged. `wheel` opens the wheel `-ColDemoWheel` names in the middle of the screen
             // and, given `-ColDemoPetal convert.pdf`, drops the file on that petal. The others show the card alone.
