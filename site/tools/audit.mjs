@@ -1,6 +1,6 @@
 // Checks the website the way a visitor meets it, at four sizes, under the production headers of vercel.json:
 // console errors, CSP violations, failed requests, images that did not load, horizontal overflow and text that
-// overflows its box. Screenshots of every section (and of each demo state) go to site/.shots/.
+// overflows its box. Screenshots of every section go to site/.shots/.
 // Usage: node tools/audit.mjs [--only desktop|laptop|tablet|phone] [--no-shots] [--path /page] [--wrapped]
 // --wrapped checks the page inside the skeleton a preview host puts around it (light colours on body, img max-width).
 // --url https://getcol.vercel.app checks the published site instead of site/ served locally.
@@ -17,7 +17,7 @@ const SIZES = {
   tablet: { width: 820, height: 1180, deviceScaleFactor: 1, mobile: true },
   phone: { width: 390, height: 844, deviceScaleFactor: 2, mobile: true },
 };
-const SECTIONS = ['top', 'overview', 'music', 'ai', 'prompter', 'everyday', 'design', 'developers', 'everywhere', 'setup', 'light', 'privacy', 'open-source', 'faq', 'download'];
+const SECTIONS = ['top', 'everyday', 'everywhere', 'light', 'faq', 'download'];
 
 const { values } = parseArgs({ options: { only: { type: 'string' }, 'no-shots': { type: 'boolean' }, path: { type: 'string', default: '/' }, wrapped: { type: 'boolean' }, url: { type: 'string' } } });
 const WRAPPED = join(SITE_DIR, 'artifact-check.html');
@@ -35,7 +35,7 @@ const INSPECT = `(() => {
   const doc = document.documentElement;
   if (doc.scrollWidth > innerWidth + 1) out.push('page scrolls sideways: ' + doc.scrollWidth + ' > ' + innerWidth);
   for (const img of document.images) {
-    if (img.complete && img.naturalWidth === 0) out.push('image did not load: ' + img.getAttribute('src'));
+    if (img.hasAttribute('src') && img.complete && img.naturalWidth === 0) out.push('image did not load: ' + img.getAttribute('src'));
   }
   const wide = [];
   for (const el of document.querySelectorAll('body *')) {
@@ -88,13 +88,7 @@ try {
     for (const p of problems) console.log('  - ' + p);
     failures += problems.length;
     if (!values['no-shots']) {
-      // Each demo state on the hero, then every section from its top.
-      const states = await page.evaluate(`[...document.querySelectorAll('[data-tour-chips] .chip')].map((c) => c.dataset.state)`);
-      for (const state of states) {
-        await page.evaluate(`document.querySelector('[data-tour-chips] .chip[data-state="${state}"]').click(); scrollTo(0, 0)`);
-        await sleep(900);
-        await page.screenshot(join(SHOTS, `${name}-hero-${state}.png`));
-      }
+      // Every section from its top. tools/visit.mjs photographs the features of the demonstration.
       for (const id of SECTIONS) {
         await page.evaluate(`document.getElementById('${id}').scrollIntoView({ block: 'start', behavior: 'instant' })`);
         await sleep(1300);

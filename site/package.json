@@ -8,6 +8,6 @@
   },
   "scripts": {
     "audit": "node tools/audit.mjs",
-    "frames": "node tools/frames.mjs"
+    "visit": "node tools/visit.mjs"
   }
 }

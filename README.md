@@ -391,10 +391,12 @@ open .build/xcode/Build/Products/Debug/Col.app
   no menu bar; `COL_CONFIGURATION=Release scripts/capture-site.sh` films the app as people get it.
 - `node site/tools/audit.mjs` checks the website at four sizes under its production headers (errors, blocked
   resources, broken images, overflow, the contrast of every text) and writes a screenshot of every section to
-  `site/.shots/`; `node site/tools/frames.mjs` photographs the animated scenes at several moments.
-- The website's scenes move real captures of the app and real pieces of macOS. Their demo content (the shelf's files,
-  a few copies, a TextEdit window) comes from `-ColDemoShelf <folder>`, `-ColDemo clipboard` and
-  `brand/scripts/demo-files.swift`: the user's own shelf and clipboard are never read.
+  `site/.shots/`; `node site/tools/visit.mjs` tries the sixteen features of its demonstration Mac with a real mouse and
+  keyboard, and checks that each one answers.
+- The website opens on a Mac that works: `site/js/try/` redraws the app's pages in the browser, with the app's own
+  numbers (the wheel's geometry, the folding desktop's shader, the formats and the tools). The captures of the real
+  app come from `-ColDemoShelf <folder>`, `-ColDemo clipboard` and `brand/scripts/demo-files.swift`: the user's own
+  shelf and clipboard are never read.
 - `scripts/make-intro-sound.sh` writes the intro's chime from code (`scripts/make-intro-sound.swift`), for the three
   systems, and `scripts/make-readme-gifs.sh` turns the films of the real app into this README's pictures.
 - `scripts/release.sh` makes a disk image. Without `COL_TEAM_ID` it is ad hoc, for your own use; with a team it is
