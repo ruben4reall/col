@@ -2,6 +2,25 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## 3.6.0 (2026-12-21)
+
+- **Every agent session has its own page**: click a session in the island and see all of it: its title, what it does
+  now in full, its requests, its folder, mode and model, the tools and commands it ran, the files it changed, the lines
+  added and removed, its pull request, the agent's last message and its last steps. The arrow beside it still brings
+  its window to the front.
+- **A request answered in the agent's window leaves the island at once**: when you answered Claude Code in its own
+  window, the card could stay in the island until the next step. Col now notices that the agent no longer waits and
+  takes the card away. The notice that an agent waits at its prompt after an answer no longer shows as a request, and a
+  session quiet for half an hour leaves the list.
+- **The battery tells more, and what to do about it**: what your Mac uses now and what the adapter gives, the apps
+  using the most energy, and the last week: time on battery, charge used per hour, how long a full charge lasts,
+  charges and lowest level. Tips come with a button: Low Power Mode when the battery runs low, Quit for the app using
+  most of the energy, Dim for a very bright screen, Turn Off for a lit keyboard; and a word when apps keep the Mac
+  awake, when the battery often runs nearly empty, or when it wears. All of it is read only while a battery page shows.
+- **The one icon, quicker**: it unfolds sooner and faster, keeps its pace when the Mac is busy, follows the screen's
+  own refresh rate, and starts its readers once it stands still. Its panel opens, turns pages and resizes faster.
+- **The battery card on the Small island** shows its figures alone when its title does not fit.
+
 ## 3.5.0 (2026-12-13)
 
 - **The island says when a new version is ready**: a card names it, with a button that installs it and one for later. It

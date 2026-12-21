@@ -83,8 +83,10 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
 - **AI agents.** Claude Code, Codex, Gemini CLI, Cursor and GitHub Copilot in VS Code show in the notch while they
   work, each with its logo. When Claude Code or Codex asks for permission, the island opens with Allow and Deny and
   the whole command. Claude Code's questions come with their options, answered from the island, and its plans read as
-  formatted text, with Approve and Keep Planning. A click on a session brings its Terminal or iTerm2 tab, or its
-  editor, to the front. Col never signs in to any AI service.
+  formatted text, with Approve and Keep Planning. A request answered in the agent's own window leaves the island at
+  once. A click on a session opens its page: its title, what it does now, its folder, mode and model, the tools and
+  commands it ran, the files it changed, its pull request, the agent's last message and its last steps; the arrow
+  beside it brings its Terminal or iTerm2 tab, or its editor, to the front. Col never signs in to any AI service.
 - **Your AI, in the island.** The AI apps of your Mac, a tap away, and your own model servers (Ollama, LM Studio,
   llama.cpp or any OpenAI-compatible server, on this Mac or another one of your network) with the model each one
   holds. Ask one a question from the island: the answer comes as it is written, and the question goes to that server
@@ -107,8 +109,12 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
   stats with the graphics processor, the battery of your mouse, keyboard and trackpad, keep awake, downloads, Zen's
   downloads too with its extension.
 - **Battery care.** A Battery page sets the charge limit of macOS from the island, from 80 % to 100 %, without a helper
-  and without a password, draws the last 24 hours of the battery and says when it runs warm or the charger is too weak
-  (macOS 26.4 or later on Apple silicon). Settings, Battery shows its capacity, cycles, temperature and charger.
+  and without a password (macOS 26.4 or later on Apple silicon), and draws the last 24 hours of the battery. It shows
+  what your Mac uses now and what the adapter gives, the apps using the most energy, and the last week: time on
+  battery, charge used per hour, how long a full charge lasts, charges and lowest level. Tips come with a button: Low
+  Power Mode when the battery runs low, Quit for the app using most of the energy, Dim for a very bright screen, Turn
+  Off for a lit keyboard; and a word when it runs warm, the charger is too weak, apps keep the Mac awake or the battery
+  wears. Settings, Battery shows its capacity, cycles, temperature and charger.
 - **Col Clock and Pli.** A screen saver with the time, large and quiet on black. And, as you close the lid, your desktop
   folding on the hinge like a sheet of glass (macOS 26 or later): your wallpaper without any permission, your windows too
   with Screen Recording. It follows the lid's angle, or, on a MacBook that does not tell it, unfolds as you open the lid.
