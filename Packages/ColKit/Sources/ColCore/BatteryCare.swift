@@ -203,12 +203,15 @@ public struct BatteryHealth: Equatable, Sendable {
     public var temperature: Double?
     /// The power adapter's rating in watts, while one is connected.
     public var adapterWatts: Int?
+    /// The cycles the battery is designed for, 1000 on recent Macs.
+    public var designCycles: Int?
 
-    public init(cycleCount: Int? = nil, capacity: Double? = nil, temperature: Double? = nil, adapterWatts: Int? = nil) {
+    public init(cycleCount: Int? = nil, capacity: Double? = nil, temperature: Double? = nil, adapterWatts: Int? = nil, designCycles: Int? = nil) {
         self.cycleCount = cycleCount
         self.capacity = capacity
         self.temperature = temperature
         self.adapterWatts = adapterWatts
+        self.designCycles = designCycles
     }
 
     /// Capacity from the battery's figures: the charge it holds when full against its design, never above 100 %, as
@@ -219,8 +222,8 @@ public struct BatteryHealth: Equatable, Sendable {
     }
 }
 
-/// A piece of advice the battery page gives, from what the Mac says and what the history shows: a limit for a Mac
-/// that lives on its adapter, cool rather than hot, an adapter that keeps up.
+/// A piece of advice the battery pages give, from what the Mac says, what the history shows and what the Mac does now:
+/// most come with something to do about it, in one click.
 public enum BatteryAdvice: Equatable, Sendable {
     /// Plugged in most of the time and charging to 100 %: an 80 % limit is what Apple suggests.
     case setLimit
@@ -228,6 +231,20 @@ public enum BatteryAdvice: Equatable, Sendable {
     case hot(celsius: Double)
     /// The adapter is too weak for this Mac: it charges slowly, or the level falls while plugged in.
     case weakCharger(watts: Int?)
+    /// On battery and running low, Low Power Mode off.
+    case lowPowerMode
+    /// On battery, one app uses most of the processor's energy.
+    case heavyApp(AppEnergy)
+    /// On battery with the screen near full brightness.
+    case brightScreen(Double)
+    /// On battery, the keyboard lit, the level halfway down or lower.
+    case keyboardLight
+    /// On battery, apps keep the Mac from sleeping on its own.
+    case keepsAwake([String])
+    /// The battery ran nearly empty several times in the last days.
+    case deepDischarges(Int)
+    /// The battery holds less than 80 % of its first capacity.
+    case worn(capacity: Double)
 
     /// Above this, in degrees Celsius, the page says the battery is warm.
     public static let warmBattery = 40.0
@@ -235,12 +252,35 @@ public enum BatteryAdvice: Equatable, Sendable {
     public static let weakAdapter = 30
     /// Plugged in at least this share of the last days: the Mac lives on its adapter.
     public static let mostlyPlugged = 0.7
+    /// At or under this level on battery, Low Power Mode is worth it.
+    public static let lowLevel = 0.3
+    /// An app this hungry, in watts of processor energy, and taking this share of all the apps' energy, is worth naming.
+    public static let heavyWatts = 1.0
+    public static let heavyShare = 0.4
+    /// A screen this bright, 0 to 1, is worth dimming on battery.
+    public static let brightLevel = 0.8
+    /// The brightness the advice offers.
+    public static let dimmedLevel = 0.6
+    /// Times nearly empty in the window before the advice shows.
+    public static let deepTimes = 2
+    /// Apple designs a Mac's battery to retain up to 80 % of its original capacity at its maximum cycle count.
+    public static let wornCapacity = 0.8
+
+    /// Whether the island's one line may show it: what needs doing, not the gentler tips the pages list.
+    public var showsInIsland: Bool {
+        switch self {
+        case .hot, .weakCharger, .lowPowerMode, .heavyApp, .setLimit: true
+        case .brightScreen, .keyboardLight, .keepsAwake, .deepDischarges, .worn: false
+        }
+    }
 
     /// The advice that applies now, most important first.
     /// - Parameters:
     ///   - limit: the charge limit in percent, nil where macOS has none; 100 means off.
     ///   - history: the last days, to tell a Mac that lives on its adapter, and one that loses charge while plugged in.
-    public static func advice(limit: Int?, health: BatteryHealth, history: BatteryHistory, now: Date) -> [BatteryAdvice] {
+    ///   - context: what the Mac does now, read while a battery page shows.
+    public static func advice(limit: Int?, health: BatteryHealth, history: BatteryHistory, now: Date,
+                              context: BatteryContext? = nil) -> [BatteryAdvice] {
         var advice: [BatteryAdvice] = []
         if let celsius = health.temperature, celsius >= warmBattery {
             advice.append(.hot(celsius: celsius))
@@ -250,9 +290,34 @@ public enum BatteryAdvice: Equatable, Sendable {
         } else if losesChargeWhilePlugged(history, now: now) {
             advice.append(.weakCharger(watts: health.adapterWatts))
         }
+        if let context, context.onBattery {
+            if !context.lowPowerMode, let level = context.level, level <= lowLevel {
+                advice.append(.lowPowerMode)
+            }
+            if let top = context.apps.first, top.watts >= heavyWatts {
+                let total = context.apps.reduce(0) { $0 + $1.watts }
+                if total > 0, top.watts / total >= heavyShare { advice.append(.heavyApp(top)) }
+            }
+            if let brightness = context.brightness, brightness >= brightLevel {
+                advice.append(.brightScreen(brightness))
+            }
+            if let light = context.keyboardLight, light > 0, let level = context.level, level <= 0.5 {
+                advice.append(.keyboardLight)
+            }
+            if !context.keepsAwake.isEmpty {
+                advice.append(.keepsAwake(context.keepsAwake))
+            }
+        }
         if let limit, limit >= 100 {
             let summary = history.summary(since: now.addingTimeInterval(-3 * 24 * 3600), now: now)
             if summary.onAdapter >= mostlyPlugged { advice.append(.setLimit) }
+        }
+        let week = context?.stats ?? history.stats(since: now.addingTimeInterval(-BatteryHistory.keep), now: now)
+        if week.deepDischarges >= deepTimes {
+            advice.append(.deepDischarges(week.deepDischarges))
+        }
+        if let capacity = health.capacity, capacity < wornCapacity {
+            advice.append(.worn(capacity: capacity))
         }
         return advice
     }

@@ -37,7 +37,11 @@ struct BatteryWidget: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .onAppear { battery.refreshDetails() }
+        .onAppear {
+            battery.refreshDetails()
+            battery.watch()
+        }
+        .onDisappear { battery.unwatch() }
     }
 }
 
@@ -228,7 +232,7 @@ private struct DayCard: View {
         VStack(alignment: .leading, spacing: 6) {
             // Advice comes first and takes the whole line; otherwise the title and what the day used and charged.
             HStack(spacing: 6) {
-                if let advice = battery.advice.first {
+                if let advice = battery.advice.first(where: \.showsInIsland) {
                     AdviceLine(advice: advice)
                 } else {
                     // The card is narrow, the more so on the Small island: the hours alone when the whole title
@@ -275,7 +279,7 @@ private struct DayCard: View {
     }
 }
 
-/// One piece of advice, short enough for the card's title line; the settings say more.
+/// One piece of advice, short enough for the card's title line; the menu bar and the settings say more.
 private struct AdviceLine: View {
     let advice: BatteryAdvice
 
@@ -283,44 +287,15 @@ private struct AdviceLine: View {
         Label {
             // The Small island's card is narrow: the short words when the whole line does not fit.
             ViewThatFits(in: .horizontal) {
-                text.lineLimit(1)
-                short.lineLimit(1).minimumScaleFactor(0.8)
+                advice.line.lineLimit(1)
+                advice.short.lineLimit(1).minimumScaleFactor(0.8)
             }
         } icon: {
-            Image(systemName: symbol)
+            Image(systemName: advice.symbol)
         }
         .labelStyle(TightLabel())
         .font(Theme.Font.caption)
         .foregroundStyle(RGBA.orange.color)
-    }
-
-    private var symbol: String {
-        switch advice {
-        case .setLimit: "powerplug.fill"
-        case .hot: "thermometer.high"
-        case .weakCharger: "bolt.trianglebadge.exclamationmark.fill"
-        }
-    }
-
-    private var text: Text {
-        switch advice {
-        case .setLimit:
-            Text("Plugged in all day: set a limit", bundle: .module)
-        case .hot(let celsius):
-            Text("Battery warm, \(Measurement(value: celsius, unit: UnitTemperature.celsius).formatted(.measurement(width: .narrow, numberFormatStyle: .number.precision(.fractionLength(0)))))", bundle: .module)
-        case .weakCharger(let watts?):
-            Text("Slow charger, \(watts) W", bundle: .module)
-        case .weakCharger(nil):
-            Text("The charger cannot keep up", bundle: .module)
-        }
-    }
-
-    private var short: Text {
-        switch advice {
-        case .setLimit: Text("Set a limit", bundle: .module)
-        case .hot: Text("Battery warm", bundle: .module)
-        case .weakCharger: Text("Slow charger", bundle: .module)
-        }
     }
 }
 

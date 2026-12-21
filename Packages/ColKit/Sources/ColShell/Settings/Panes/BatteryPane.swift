@@ -2,8 +2,8 @@ import AppKit
 import ColCore
 import SwiftUI
 
-/// Settings, Battery: the charge limit macOS applies, set from Col; the battery's health and the adapter; the advice
-/// that applies now, each with what to do.
+/// Settings, Battery: the charge limit macOS applies, set from Col; the advice that applies now, each with what to do;
+/// power now and the apps using it; the last week in figures; the battery's health and the adapter.
 struct BatteryPane: View {
     @State private var battery = BatteryCareModel.shared
 
@@ -19,9 +19,47 @@ struct BatteryPane: View {
                     Text("Advice", bundle: .module)
                 }
             }
+            nowSection
+            weekSection
             healthSection
         }
-        .onAppear { battery.refreshDetails() }
+        .onAppear {
+            battery.refreshDetails()
+            battery.watch()
+        }
+        .onDisappear { battery.unwatch() }
+    }
+
+    @ViewBuilder private var nowSection: some View {
+        let power = battery.power
+        if !power.isEmpty || !battery.apps.isEmpty {
+            Section {
+                if let watts = power.system {
+                    LabeledContent { Text(verbatim: BatteryAdvice.watts(watts)) } label: { Text("Your Mac uses", bundle: .module) }
+                }
+                if let watts = power.adapter {
+                    LabeledContent { Text(verbatim: BatteryAdvice.watts(watts)) } label: { Text("The adapter gives", bundle: .module) }
+                }
+                ForEach(battery.apps.prefix(5)) { app in
+                    AppEnergyRow(app: app)
+                }
+            } header: {
+                Text("Now", bundle: .module)
+            } footer: {
+                Text("The battery measures your Mac's power about once a minute. Each app's figure is the energy macOS counted for its processes over the last few seconds.", bundle: .module)
+            }
+        }
+    }
+
+    @ViewBuilder private var weekSection: some View {
+        let week = battery.week
+        if week.span >= 3600 {
+            Section {
+                BatteryWeekFacts(week: week, limitIsOn: battery.limitIsOn)
+            } header: {
+                Text("Last 7 days", bundle: .module)
+            }
+        }
     }
 
     @ViewBuilder private var limitSection: some View {
@@ -81,7 +119,11 @@ struct BatteryPane: View {
             }
             if let cycles = battery.health.cycleCount {
                 LabeledContent {
-                    Text(verbatim: cycles.formatted())
+                    if let design = battery.health.designCycles {
+                        Text("\(cycles) of \(design)", bundle: .module)
+                    } else {
+                        Text(verbatim: cycles.formatted())
+                    }
                 } label: {
                     Text("Charge cycles", bundle: .module)
                 }
@@ -127,25 +169,9 @@ private struct AdviceRow: View {
     let battery: BatteryCareModel
 
     var body: some View {
-        switch advice {
-        case .setLimit:
-            IconRow(symbol: "powerplug.fill", tint: .green, title: Text("Your Mac stays plugged in", bundle: .module),
-                    detail: Text("It was on its adapter most of the last three days. A limit of 80 % keeps the battery from sitting full, which ages it.", bundle: .module)) {
-                if battery.choices.contains(80) {
-                    Button { battery.setLimit(80) } label: { Text("Limit to 80 %", bundle: .module) }
-                }
-            }
-        case .hot(let celsius):
-            IconRow(symbol: "thermometer.high", tint: .orange,
-                    title: Text("The battery is warm (\(Measurement(value: celsius, unit: UnitTemperature.celsius).formatted(.measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0))))))", bundle: .module),
-                    detail: Text("Heat ages a battery. Keep the Mac out of the sun and its vents clear; macOS pauses charging on its own when it gets too hot.", bundle: .module)) {
-                EmptyView()
-            }
-        case .weakCharger(let watts):
-            IconRow(symbol: "bolt.trianglebadge.exclamationmark.fill", tint: .orange,
-                    title: watts.map { Text("Slow charger (\($0) W)", bundle: .module) } ?? Text("The charger cannot keep up", bundle: .module),
-                    detail: Text("This adapter may give less than your Mac uses at work: it charges slowly, or the level falls while plugged in. Use the adapter that came with the Mac, or one at least as strong.", bundle: .module)) {
-                EmptyView()
+        IconRow(symbol: advice.symbol, tint: advice.tint, title: advice.title, detail: advice.detail) {
+            if let action = advice.actionTitle, battery.canAct(on: advice) {
+                Button { battery.act(on: advice) } label: { action }
             }
         }
     }

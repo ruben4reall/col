@@ -127,6 +127,46 @@ struct OneIconPictures {
         }
     }
 
+    /// The battery page with this Mac's own figures, apps and advice: the apps come after a few seconds of watching.
+    @Test(.enabled(if: folder != nil)) func batteryPage() async throws {
+        let icon = OneIcon.shared
+        icon.readings.showDemo()
+        for dark in [true, false] {
+            let view = OneIconPanelView(icon: icon, model: OneIconPanelModel(page: .battery)) { _ in }
+                .background(dark ? Color(red: 0.15, green: 0.155, blue: 0.17) : Color(red: 0.955, green: 0.96, blue: 0.97))
+            try await shoot(view, width: OneIconPanelController.width, height: nil, dark: dark, to: "battery-\(dark ? "dark" : "light").png", wait: 3)
+        }
+        try await shoot(BatteryPane().background(Color(nsColor: .windowBackgroundColor)), width: 720, height: 1500, dark: true, to: "battery-settings.png", wait: 3)
+    }
+
+    /// A session's page in the island, from events as Claude Code sends them; `COL_TRANSCRIPT` names a transcript to read.
+    @Test(.enabled(if: folder != nil)) func agentPage() async throws {
+        let agents = AgentCenter()
+        let transcript = ProcessInfo.processInfo.environment["COL_TRANSCRIPT"]
+        func send(_ event: String, tool: String? = nil, input: [String: JSONValue]? = nil, id: String? = nil, helper: String? = nil) {
+            agents.receive(HookEvent(sessionID: "s", event: event, cwd: NSHomeDirectory() + "/Projets/islet", toolName: tool, toolInput: input,
+                                     agent: .claude, agentID: helper, toolUseID: id, transcriptPath: transcript, permissionMode: "auto"), origin: nil) { _ in }
+        }
+        send("SessionStart")
+        send("UserPromptSubmit")
+        send("PreToolUse", tool: "Read", input: ["file_path": .string(NSHomeDirectory() + "/Projets/islet/README.md")], id: "1")
+        send("PostToolUse", tool: "Read", input: ["file_path": .string(NSHomeDirectory() + "/Projets/islet/README.md")], id: "1")
+        let edit: [String: JSONValue] = ["file_path": .string(NSHomeDirectory() + "/Projets/islet/Packages/ColKit/Sources/ColShell/Content/LivePage.swift")]
+        send("PreToolUse", tool: "Edit", input: edit, id: "2")
+        send("PostToolUse", tool: "Edit", input: edit, id: "2")
+        send("PreToolUse", tool: "Bash", input: ["command": .string("swift test --filter AgentCenterTests")], id: "3", helper: "a1")
+        send("PostToolUse", tool: "Bash", input: ["command": .string("swift test --filter AgentCenterTests")], id: "3", helper: "a1")
+        send("PreToolUse", tool: "Bash", input: ["command": .string("git push -u origin fix/agents-detail")], id: "4")
+        if transcript != nil { try await Task.sleep(for: .seconds(1)) }
+        let session = try #require(agents.session("s"))
+        let view = AgentDetail(session: session, agents: agents, requests: [], card: { _, _ in AnyView(EmptyView()) }, back: {})
+            .padding(EdgeInsets(top: 10, leading: 20, bottom: 18, trailing: 20))
+            .frame(width: 560)
+            .background(Color.black)
+            .environment(\.colorScheme, .dark)
+        try await shoot(view, width: 560, height: nil, dark: true, to: "agent-page.png", wait: 1)
+    }
+
     @Test(.enabled(if: folder != nil)) func settings() async throws {
         OneIcon.shared.readings.showDemo()
         UserDefaults.standard.setVolatileDomain(["oneIcon.enabled": true], forName: UserDefaults.argumentDomain)

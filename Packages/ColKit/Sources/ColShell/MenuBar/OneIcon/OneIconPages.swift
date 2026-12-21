@@ -273,6 +273,9 @@ private struct BatteryPage: View {
                     if let minutes = battery.minutesLeft {
                         Fact(value.isPlugged ? "Until full" : "Time left", OneIconMath.duration(minutes: minutes))
                     }
+                    if let watts = battery.power.system { Fact("Your Mac uses", BatteryAdvice.watts(watts)) }
+                    if value.isPlugged, let watts = battery.power.adapter { Fact("The adapter gives", BatteryAdvice.watts(watts)) }
+                    Fact("Low Power Mode", String(localized: readings.isLowPower ? "On" : "Off", bundle: .module))
                 }
                 if !battery.choices.isEmpty {
                     Rule()
@@ -290,22 +293,45 @@ private struct BatteryPage: View {
                         .fixedSize()
                     }
                 }
-                Rule()
-                Heading("Energy")
-                HStack {
-                    Text("Low Power Mode", bundle: .module)
-                    Spacer()
-                    Group {
-                        if readings.isLowPower { Text("On", bundle: .module) } else { Text("Off", bundle: .module) }
+                let tips = battery.advice
+                if !tips.isEmpty {
+                    Rule()
+                    Heading("Tips")
+                    VStack(alignment: .leading, spacing: 9) {
+                        ForEach(Array(tips.prefix(3).enumerated()), id: \.offset) { _, advice in
+                            BatteryTipRow(advice: advice, battery: battery)
+                        }
                     }
-                    .foregroundStyle(.secondary)
+                }
+                if !battery.apps.isEmpty {
+                    Rule()
+                    Heading("Apps using energy")
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(battery.apps.prefix(3)) { app in AppEnergyRow(app: app) }
+                    }
+                }
+                let week = battery.week
+                if week.span >= 3600 {
+                    Rule()
+                    Heading("Last 7 days")
+                    VStack(alignment: .leading, spacing: 7) {
+                        if week.onBattery >= 60 { Fact("On battery", BatteryWeekFacts.duration(week.onBattery)) }
+                        if let drain = week.drainPerHour { Fact("Used per hour on battery", BatteryWeekFacts.perHour(drain)) }
+                        if let lasts = week.fullChargeLasts {
+                            Fact("A full charge lasts", String(localized: "About \(BatteryWeekFacts.duration(lasts))", bundle: .module))
+                        }
+                        Fact("Charges", week.charges.formatted())
+                        if let lowest = week.lowest { Fact("Lowest level", MacReadings.percent(lowest)) }
+                    }
                 }
                 if battery.health.capacity != nil || battery.health.cycleCount != nil {
                     Rule()
                     Heading("Health")
                     VStack(alignment: .leading, spacing: 7) {
                         if let capacity = battery.health.capacity { Fact("Maximum capacity", MacReadings.percent(capacity)) }
-                        if let cycles = battery.health.cycleCount { Fact("Charge cycles", cycles.formatted()) }
+                        if let cycles = battery.health.cycleCount {
+                            Fact("Charge cycles", battery.health.designCycles.map { String(localized: "\(cycles) of \($0)", bundle: .module) } ?? cycles.formatted())
+                        }
                         if let celsius = battery.health.temperature {
                             Fact("Temperature", Measurement(value: celsius, unit: UnitTemperature.celsius)
                                 .formatted(.measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0)))))
@@ -316,7 +342,11 @@ private struct BatteryPage: View {
                 SystemLink(title: "Battery Settings…", address: "com.apple.Battery-Settings.extension")
             }
         }
-        .onAppear { battery.refreshDetails() }
+        .onAppear {
+            battery.refreshDetails()
+            battery.watch()
+        }
+        .onDisappear { battery.unwatch() }
     }
 }
 
