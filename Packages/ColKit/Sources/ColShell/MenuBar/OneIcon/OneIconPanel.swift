@@ -17,7 +17,7 @@ final class OneIconPanelModel {
 
     func show(_ reading: MacReading?) {
         goesForward = reading != nil
-        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .spring(duration: 0.3, bounce: 0)) { page = reading }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .spring(duration: 0.24, bounce: 0)) { page = reading }
     }
 }
 
@@ -64,7 +64,7 @@ final class OneIconPanelController {
         panel.orderFrontRegardless()
         panel.makeKey()
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.12
+            context.duration = 0.1
             panel.animator().alphaValue = 1
         }
         let outside: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
@@ -119,7 +119,7 @@ final class OneIconPanelController {
             return panel.setFrame(frame, display: true)
         }
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.26
+            context.duration = 0.22
             context.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.3, 1)
             panel.animator().setFrame(frame, display: true)
         }

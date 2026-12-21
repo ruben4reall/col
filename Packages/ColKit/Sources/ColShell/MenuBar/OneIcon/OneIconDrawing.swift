@@ -70,7 +70,9 @@ enum OneIconDrawing {
                 let start = 0.15 + wait * Double(segments.count - 1 - index)
                 let arrived = min(1, max(0, (progress - start) / 0.4))
                 guard arrived > 0 else { continue }
-                let place = frame.offsetBy(dx: 9 * (1 - arrived), dy: 0)
+                // Quick at first, settling at the end, as the system's own motion does.
+                let settled = 1 - pow(1 - arrived, 3)
+                let place = frame.offsetBy(dx: 9 * (1 - settled), dy: 0)
                 faded(arrived) {
                     if segment.reading == highlighted {
                         ink.withAlphaComponent(0.16).setFill()
