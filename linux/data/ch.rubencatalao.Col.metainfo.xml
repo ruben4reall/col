@@ -44,6 +44,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="3.6.0" date="2026-12-21">
+      <description>
+        <p>No change on Linux: this version brings its news to the Mac.</p>
+      </description>
+    </release>
     <release version="3.5.0" date="2026-12-13">
       <description>
         <p>No change on Linux: this version brings its news to the Mac.</p>
