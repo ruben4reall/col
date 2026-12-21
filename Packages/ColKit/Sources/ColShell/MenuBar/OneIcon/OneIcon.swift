@@ -31,6 +31,11 @@ final class OneIcon: NSObject {
     @ObservationIgnored private var momentEnd: Task<Void, Never>?
     @ObservationIgnored private var hover: Task<Void, Never>?
     @ObservationIgnored private var animation: Timer?
+    /// When the last frame was drawn: the animation follows the clock, not the count of frames, so a busy moment
+    /// cannot slow it down.
+    @ObservationIgnored private var lastFrame: CFTimeInterval = 0
+    /// The readings an unfolding needs, started once it has unfolded: their first reading would cost it frames.
+    @ObservationIgnored private var readersPending = false
     @ObservationIgnored private var drawn: [MacReading: ReadingValue] = [:]
     @ObservationIgnored private var lastOutput: UInt32?
     /// Nothing is a moment while the icon is settling in.
@@ -83,6 +88,7 @@ final class OneIcon: NSObject {
         animation?.invalidate()
         animation = nil
         isUnfolded = false
+        readersPending = false
         unfolding = 0
         readings.stop()
         if let item {
@@ -178,10 +184,21 @@ final class OneIcon: NSObject {
 
     private var reducesMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
-    /// Moves the fold and the crossing on, sixty times a second, for the quarter of a second they take.
+    /// How long the pointer rests before the icon unfolds: enough to let one on its way elsewhere pass.
+    static let hoverDelay: Duration = .milliseconds(60)
+    /// How long the pointer is away before the icon folds again.
+    static let foldDelay: Duration = .milliseconds(260)
+    static let unfoldDuration: CFTimeInterval = 0.22
+    static let foldDuration: CFTimeInterval = 0.16
+    static let crossingDuration: CFTimeInterval = 0.2
+
+    /// Moves the fold and the crossing on, at the screen's own pace (120 times a second on ProMotion), for the fifth
+    /// of a second they take.
     private func animate() {
         guard animation == nil else { return }
-        let timer = Timer(timeInterval: 1 / 60, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.step() } }
+        let fps = Double(item?.button?.window?.screen?.maximumFramesPerSecond ?? NSScreen.main?.maximumFramesPerSecond ?? 60)
+        lastFrame = CACurrentMediaTime()
+        let timer = Timer(timeInterval: 1 / max(60, min(fps, 120)), repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.step() } }
         RunLoop.main.add(timer, forMode: .common)
         animation = timer
     }
@@ -189,19 +206,30 @@ final class OneIcon: NSObject {
     private var foldTarget: CGFloat { isUnfolded ? 1 : 0 }
 
     private func step() {
-        let duration = isUnfolded ? 0.32 : 0.22
-        let change = CGFloat(1 / 60 / duration)
+        let now = CACurrentMediaTime()
+        // A long stall moves it on by a frame or so, never all the way at once.
+        let elapsed = min(max(now - lastFrame, 0), 1 / 30)
+        lastFrame = now
+        let change = CGFloat(elapsed / (isUnfolded ? Self.unfoldDuration : Self.foldDuration))
         unfolding = isUnfolded ? min(1, unfolding + change) : max(0, unfolding - change)
         if crossing < 1 {
-            crossing = min(1, crossing + 1 / 60 / 0.25)
+            crossing = min(1, crossing + CGFloat(elapsed / Self.crossingDuration))
             if crossing == 1 { former = nil }
         }
         paint()
         guard unfolding == foldTarget, crossing == 1 else { return }
         animation?.invalidate()
         animation = nil
+        startPendingReaders()
         // The readings came to the pointer, which may not move again.
         if isUnfolded, panel == nil { highlight() }
+    }
+
+    /// Starts what the unfolded icon reads, once it stands still.
+    private func startPendingReaders() {
+        guard readersPending else { return }
+        readersPending = false
+        readings.need(needed, watched: isUnfolded || panel != nil)
     }
 
     // MARK: Unfolding
@@ -216,7 +244,7 @@ final class OneIcon: NSObject {
         guard NSEvent.pressedMouseButtons == 0 else { return }
         // A pointer on its way to another icon does not stop here.
         hover = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(90))
+            try? await Task.sleep(for: Self.hoverDelay)
             guard !Task.isCancelled else { return }
             self?.unfold()
         }
@@ -230,7 +258,7 @@ final class OneIcon: NSObject {
             paint()
         }
         hover = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(380))
+            try? await Task.sleep(for: Self.foldDelay)
             guard !Task.isCancelled else { return }
             self?.fold(immediately: self?.reducesMotion == true)
         }
@@ -239,13 +267,15 @@ final class OneIcon: NSObject {
     private func unfold() {
         guard item != nil, !isUnfolded, pointer?.isActive == true else { return }
         isUnfolded = true
-        readings.need(needed, watched: true)
         segments = fitting(OneIconComposer.segments(setup.unfolded, from: readings))
         if reducesMotion {
             unfolding = 1
             paint()
+            readings.need(needed, watched: true)
             highlight()
         } else {
+            // The readings shown unfolded keep their last values meanwhile.
+            readersPending = true
             animate()
         }
     }
@@ -254,6 +284,7 @@ final class OneIcon: NSObject {
         guard isUnfolded else { return }
         isUnfolded = false
         highlighted = nil
+        readersPending = false
         readings.need(needed, watched: panel != nil)
         if immediately {
             unfolding = 0
@@ -347,6 +378,7 @@ final class OneIcon: NSObject {
         guard let button = item?.button, let window = button.window, panel == nil else { return }
         let panel = OneIconPanelController(icon: self, reading: reading) { [weak self] in self?.panelClosed() }
         self.panel = panel
+        readersPending = false
         readings.need(needed, watched: true)
         button.highlight(false)
         panel.open(under: window.convertToScreen(button.convert(button.bounds, to: nil)), on: window.screen ?? NSScreen.main)
