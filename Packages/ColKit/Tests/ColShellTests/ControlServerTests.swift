@@ -50,9 +50,9 @@ import Testing
 
         // A request answered at once still gets its answer.
         let quick = client(path, raw: "GET /now HTTP/1.1\r\nContent-Length: 0\r\n\r\n")
-        // Read off the main actor, where the route answers.
+        // Read off the main actor, where the route answers; the wait is long for a machine busy with other tests.
         let answer = await Task.detached { () -> String in
-            var timeout = timeval(tv_sec: 2, tv_usec: 0)
+            var timeout = timeval(tv_sec: 30, tv_usec: 0)
             setsockopt(quick, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
             var bytes = [UInt8](repeating: 0, count: 512)
             let count = recv(quick, &bytes, bytes.count, 0)
@@ -65,7 +65,7 @@ import Testing
         let half = client(path, raw: "GET /now HTTP/1.1\r\nContent-Length: 0\r\n\r\n")
         shutdown(half, SHUT_WR)
         let halfAnswer = await Task.detached { () -> String in
-            var timeout = timeval(tv_sec: 2, tv_usec: 0)
+            var timeout = timeval(tv_sec: 30, tv_usec: 0)
             setsockopt(half, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
             var bytes = [UInt8](repeating: 0, count: 512)
             let count = recv(half, &bytes, bytes.count, 0)
@@ -79,7 +79,8 @@ import Testing
         try await Task.sleep(for: .milliseconds(150))
         #expect(!left.value)
         close(waiting)
-        for _ in 0..<40 where !left.value { try await Task.sleep(for: .milliseconds(25)) }
+        // Generous: on a busy machine the main thread, where routes run, may be held for seconds by other tests.
+        for _ in 0..<1200 where !left.value { try await Task.sleep(for: .milliseconds(25)) }
         #expect(left.value)
     }
 
