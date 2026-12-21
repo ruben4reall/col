@@ -45,6 +45,7 @@ final class AgentCenter {
         /// The tool the request is for, to recognise it once the tool has run.
         var toolName: String? = nil
         var toolInput: [String: JSONValue]? = nil
+        var toolUseID: String? = nil
         /// A plan to approve, or questions to answer, rather than a tool to allow.
         var kind: Kind = .permission
 
@@ -59,6 +60,10 @@ final class AgentCenter {
 
     private(set) var board = AgentBoard()
     private(set) var pending: [String: PendingRequest] = [:]
+    /// What each session's transcript says: its title, the agent's last message. Read off the main thread, when a
+    /// session first shows, when it finishes an answer, and when its page opens.
+    private(set) var transcripts: [String: AgentTranscript] = [:]
+    @ObservationIgnored private var reading: Set<String> = []
     @ObservationIgnored private var responders: [String: @Sendable (Answer) -> Void] = [:]
     /// Where each session runs: its terminal and the processes above its hook, to bring them to the front.
     @ObservationIgnored private(set) var origins: [String: AgentOrigin] = [:]
@@ -72,15 +77,32 @@ final class AgentCenter {
     /// How long a permission request waits for the island before falling back to the terminal.
     static let answerWindow: Duration = .seconds(90)
 
-    var sessions: [AgentSession] { board.ordered }
+    /// The sessions shown, idle ones heard of in the last half hour included.
+    var sessions: [AgentSession] {
+        let now = Date()
+        return board.ordered.filter { $0.state != .idle || now.timeIntervalSince($0.updated) < AgentBoard.idleKept }
+    }
+
+    func session(_ id: String) -> AgentSession? { board.sessions[id] }
+
+    /// The session's title from its transcript, else its folder's name.
+    func title(of session: AgentSession) -> String {
+        transcripts[session.id]?.title ?? session.project
+    }
 
     func receive(_ event: HookEvent, respond: @escaping @Sendable (Decision) -> Void) {
         receive(event, origin: nil) { respond($0.decision) }
     }
 
-    func receive(_ event: HookEvent, origin: AgentOrigin?, answer respond: @escaping @Sendable (Answer) -> Void) {
+    func receive(_ event: HookEvent, origin: AgentOrigin?, hangUp: HangUp? = nil, answer respond: @escaping @Sendable (Answer) -> Void) {
         let now = Date()
+        let isNew = board.sessions[event.sessionID] == nil
         board.apply(event, at: now)
+        if event.event == "SessionEnd" || event.event == "End" {
+            transcripts[event.sessionID] = nil
+        } else if isNew || ["Stop", "SessionStart"].contains(event.event) {
+            readTranscript(of: event.sessionID)
+        }
         if event.event == "SessionEnd" || event.event == "End" {
             origins[event.sessionID] = nil
         } else if let origin {
@@ -100,6 +122,7 @@ final class AgentCenter {
                 received: now,
                 toolName: event.toolName,
                 toolInput: event.toolInput,
+                toolUseID: event.toolUseID,
                 kind: event.plan.map { .plan($0, file: event.toolInput?["planFilePath"]?.string) }
                     ?? event.questions.map { .questions($0) } ?? .permission
             )
@@ -109,6 +132,8 @@ final class AgentCenter {
                 guard !Task.isCancelled else { return }
                 self?.resolve(requestID, .ask)
             }
+            // The agent stops its hook once the user answers in its own window: the card leaves at once.
+            hangUp?.onHangUp { [weak self] in self?.answeredElsewhere(requestID) }
             onRequest?()
         } else {
             respond(Answer(decision: .ask))
@@ -185,12 +210,57 @@ final class AgentCenter {
         }
     }
 
-    /// The oldest request of the event's session for the same tool with the same input.
+    /// The request of the tool call that ran; for agents that do not name their calls, the oldest of the event's
+    /// session for the same tool with the same input.
     private func resolveRequest(for event: HookEvent, _ decision: Decision) {
         let match = pending.values
-            .filter { $0.sessionID == event.sessionID && $0.toolName == event.toolName && $0.toolInput == event.toolInput }
+            .filter {
+                guard $0.sessionID == event.sessionID else { return false }
+                if let id = event.toolUseID, let own = $0.toolUseID { return id == own }
+                return $0.toolName == event.toolName && $0.toolInput == event.toolInput
+            }
             .min { $0.received < $1.received }
         if let match { resolve(match.id, decision, updateBoard: false) }
+    }
+
+    /// The hook of a request went away without an answer from the island: answered in the agent's window. Its card
+    /// leaves; a session with nothing else to ask is no longer waiting. A tool that was allowed there says so as it runs.
+    private func answeredElsewhere(_ requestID: String) {
+        guard let request = pending[requestID] else { return }
+        // Nobody reads this answer: it closes the connection.
+        resolve(requestID, .ask, updateBoard: false)
+        if !pending.values.contains(where: { $0.sessionID == request.sessionID }),
+           case .waiting = board.sessions[request.sessionID]?.state {
+            board.apply(HookEvent(sessionID: request.sessionID, event: "Idle"), at: Date())
+        }
+        onChange?()
+    }
+
+    // MARK: Transcripts
+
+    /// Reads what the session's transcript says, off the main thread, once at a time per session.
+    func readTranscript(of id: String) {
+        guard let path = board.sessions[id]?.transcript, !reading.contains(id),
+              AgentTranscript.mayRead(path, home: NSHomeDirectory())
+        else { return }
+        reading.insert(id)
+        Task { [weak self] in
+            let found = await Task.detached(priority: .utility) { Self.readTail(of: path) }.value
+            guard let self else { return }
+            self.reading.remove(id)
+            guard let found, self.board.sessions[id] != nil, self.transcripts[id] != found else { return }
+            self.transcripts[id] = found
+            self.onChange?()
+        }
+    }
+
+    nonisolated static func readTail(of path: String) -> AgentTranscript? {
+        guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
+        defer { try? handle.close() }
+        guard let size = try? handle.seekToEnd() else { return nil }
+        let start = size > UInt64(AgentTranscript.tailBytes) ? size - UInt64(AgentTranscript.tailBytes) : 0
+        guard (try? handle.seek(toOffset: start)) != nil, let data = try? handle.readToEnd() else { return nil }
+        return AgentTranscript.read(tail: data)
     }
 
     private func resolvePending(for sessionID: String, _ decision: Decision, updateBoard: Bool) {

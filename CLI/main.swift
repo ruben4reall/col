@@ -204,6 +204,7 @@ func hook(_ agent: Agent) -> Never {
     }
     guard !event.isEmpty else { carryOn() }
     let waits = agent.answersPermissions && name == "PermissionRequest"
+    if waits { leaveWithParent() }
     guard let (status, data) = try? request("POST", "/v1/agents/events?agent=\(agent.id)\(originQuery())", body: input, timeout: waits ? 110 : 3),
           status == 200, waits,
           let answer = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -216,6 +217,18 @@ func hook(_ agent: Agent) -> Never {
     let output = ["hookSpecificOutput": ["hookEventName": "PermissionRequest", "decision": verdict]]
     FileHandle.standardOutput.write(json(output))
     exit(0)
+}
+
+/// While a hook waits for the island, the agent may take the answer in its own window and stop the shell that runs
+/// the hook: this one then leaves too, which closes its request and tells Col to take the card away.
+func leaveWithParent() {
+    let parent = getppid()
+    Thread.detachNewThread {
+        while true {
+            usleep(250_000)
+            if getppid() != parent { exit(0) }
+        }
+    }
 }
 
 // MARK: Where a session runs

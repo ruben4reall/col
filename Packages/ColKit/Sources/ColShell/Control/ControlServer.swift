@@ -5,6 +5,109 @@ struct HTTPRequest: Sendable {
     var path: String
     var query: [String: String]
     var body: Data
+    /// Says when the client goes away before its answer, for a route that makes it wait.
+    var hangUp: HangUp? = nil
+}
+
+/// The client of a request that waits went away: the hook was stopped, because the agent took the user's answer in
+/// its own window. Told once, on the main actor.
+final class HangUp: @unchecked Sendable {
+    private let lock = NSLock()
+    private var handler: (@MainActor () -> Void)?
+    private var happened = false
+
+    @MainActor func onHangUp(_ handler: @escaping @MainActor () -> Void) {
+        lock.lock()
+        let already = happened
+        if !already { self.handler = handler }
+        lock.unlock()
+        if already { handler() }
+    }
+
+    func fire() {
+        lock.lock()
+        guard !happened else { return lock.unlock() }
+        happened = true
+        let handler = self.handler
+        self.handler = nil
+        lock.unlock()
+        guard let handler else { return }
+        DispatchQueue.main.async { MainActor.assumeIsolated { handler() } }
+    }
+}
+
+/// One client: answered once and closed once, and watched meanwhile for a client that goes away without waiting. A
+/// client that only stops sending (half-closed) still gets its answer; the route of a waiting request is told.
+private final class Connection: @unchecked Sendable {
+    private let client: Int32
+    private let queue: DispatchQueue
+    private let lock = NSLock()
+    private var source: DispatchSourceRead?
+    /// The watch is over: cancelled, so the descriptor is no longer in its hands.
+    private var unwatched = false
+    private var answer: HTTPResponse?
+
+    init(client: Int32, queue: DispatchQueue) {
+        self.client = client
+        self.queue = queue
+    }
+
+    /// Calls `left` once if the client closes its end before the answer.
+    func watch(_ left: @escaping @Sendable () -> Void) {
+        let client = client
+        let source = DispatchSource.makeReadSource(fileDescriptor: client, queue: queue)
+        source.setEventHandler {
+            var bytes = [UInt8](repeating: 0, count: 512)
+            let count = recv(client, &bytes, bytes.count, MSG_DONTWAIT)
+            // Anything sent after the request is read and dropped; nothing at all is the client's end closing.
+            if count > 0 || (count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) { return }
+            self.stopWatching(left)
+        }
+        source.setCancelHandler { self.watchEnded() }
+        lock.lock()
+        self.source = source
+        lock.unlock()
+        source.resume()
+    }
+
+    /// Writes the answer and closes, once: here if the watch is over, else when it ends.
+    func finish(_ response: HTTPResponse) {
+        lock.lock()
+        guard answer == nil else { return lock.unlock() }
+        answer = response
+        let unwatched = unwatched
+        let source = source
+        lock.unlock()
+        if unwatched {
+            queue.async { self.send(response) }
+        } else {
+            source?.cancel()
+        }
+    }
+
+    private func stopWatching(_ left: @Sendable () -> Void) {
+        lock.lock()
+        let answered = answer != nil
+        let source = source
+        lock.unlock()
+        if !answered { left() }
+        source?.cancel()
+    }
+
+    private func watchEnded() {
+        lock.lock()
+        unwatched = true
+        // The watch and the connection held each other until now.
+        source = nil
+        let answer = answer
+        lock.unlock()
+        if let answer { send(answer) }
+    }
+
+    private func send(_ response: HTTPResponse) {
+        ControlServer.write(response, to: client)
+        Darwin.close(client)
+    }
 }
 
 struct HTTPResponse: Sendable {
@@ -133,13 +236,16 @@ final class ControlServer: @unchecked Sendable {
     }
 
     private func serve(_ client: Int32) {
-        guard let request = Self.read(client) else {
+        guard var request = Self.read(client) else {
             Self.write(.error("bad request", status: 400), to: client)
+            close(client)
             return
         }
-        let respond: Respond = { [queue] response in
-            queue.async { Self.write(response, to: client) }
-        }
+        let connection = Connection(client: client, queue: queue)
+        let hangUp = HangUp()
+        request.hangUp = hangUp
+        connection.watch { hangUp.fire() }
+        let respond: Respond = { response in connection.finish(response) }
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let route = self?.route else { return respond(.error("unavailable", status: 503)) }
@@ -188,7 +294,8 @@ final class ControlServer: @unchecked Sendable {
         return HTTPRequest(method: String(parts[0]), path: target?.path ?? "/", query: query, body: body.prefix(length))
     }
 
-    private static func write(_ response: HTTPResponse, to client: Int32) {
+    /// Writes a whole response; the caller closes the socket.
+    static func write(_ response: HTTPResponse, to client: Int32) {
         let reason = [200: "OK", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 503: "Service Unavailable"][response.status] ?? "Status"
         var message = Data("HTTP/1.1 \(response.status) \(reason)\r\nContent-Type: application/json\r\nContent-Length: \(response.body.count)\r\nConnection: close\r\n\r\n".utf8)
         message.append(response.body)
@@ -200,6 +307,5 @@ final class ControlServer: @unchecked Sendable {
                 offset += sent
             }
         }
-        close(client)
     }
 }

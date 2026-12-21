@@ -14,6 +14,16 @@ public struct HookEvent: Decodable, Sendable, Equatable {
     public var agentName: String?
     /// The agent whose hooks sent the event. Not part of the payload: the hook says it in the request.
     public var agent: CodingAgent? = nil
+    /// Set when a subagent of the session sent the event; nil for the session's own agent.
+    public var agentID: String? = nil
+    /// The tool call the event is about, the same for its PreToolUse, PermissionRequest and PostToolUse.
+    public var toolUseID: String? = nil
+    /// The file the agent keeps the session's transcript in.
+    public var transcriptPath: String? = nil
+    /// How the session asks for permissions: default, plan, acceptEdits, auto, bypassPermissions.
+    public var permissionMode: String? = nil
+    /// The kind of subagent a SubagentStart starts.
+    public var agentType: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case sessionID = "session_id"
@@ -24,11 +34,21 @@ public struct HookEvent: Decodable, Sendable, Equatable {
         case notificationType = "notification_type"
         case message
         case agentName = "agent_name"
+        case agentID = "agent_id"
+        case toolUseID = "tool_use_id"
+        case transcriptPath = "transcript_path"
+        case permissionMode = "permission_mode"
+        case agentType = "agent_type"
     }
 
-    public init(sessionID: String, event: String, cwd: String? = nil, toolName: String? = nil, toolInput: [String: JSONValue]? = nil, notificationType: String? = nil, message: String? = nil, agentName: String? = nil, agent: CodingAgent? = nil) {
+    public init(sessionID: String, event: String, cwd: String? = nil, toolName: String? = nil, toolInput: [String: JSONValue]? = nil, notificationType: String? = nil, message: String? = nil, agentName: String? = nil, agent: CodingAgent? = nil, agentID: String? = nil, toolUseID: String? = nil, transcriptPath: String? = nil, permissionMode: String? = nil, agentType: String? = nil) {
         self.agentName = agentName
         self.agent = agent
+        self.agentID = agentID
+        self.toolUseID = toolUseID
+        self.transcriptPath = transcriptPath
+        self.permissionMode = permissionMode
+        self.agentType = agentType
         self.sessionID = sessionID
         self.event = event
         self.cwd = cwd
@@ -54,6 +74,21 @@ public struct HookEvent: Decodable, Sendable, Equatable {
 
     /// The tools that run a shell command.
     static let shellTools: Set<String> = ["Bash", "Shell", "run_shell_command", "shell"]
+
+    /// The tools that write a file, by the argument that names it.
+    static let fileTools: [String: [String]] = [
+        "Edit": ["file_path"], "MultiEdit": ["file_path"], "Write": ["file_path"], "NotebookEdit": ["notebook_path"],
+        "write_file": ["file_path", "absolute_path"], "replace": ["file_path", "absolute_path"],
+    ]
+
+    /// The file a tool that ran changed, whole, when it is one that writes a file.
+    public var changedFile: String? {
+        guard let toolName, let keys = Self.fileTools[toolName] else { return nil }
+        for key in keys {
+            if let path = toolInput?[key]?.string, !path.isEmpty { return path }
+        }
+        return nil
+    }
 
     /// The tool's name, the way people read it.
     public var toolLabel: String? {
@@ -224,6 +259,63 @@ public struct AgentSession: Equatable, Sendable, Identifiable {
     public var state: State
     public var since: Date
     public var updated: Date
+    /// When Col first heard of the session.
+    public var started: Date
+    /// The folder the session runs in, whole.
+    public var folder: String?
+    /// Where the agent keeps the session's transcript, to read its title and its last message.
+    public var transcript: String?
+    /// How the session asks for permissions, as the agent names it.
+    public var mode: String?
+    /// What the session did, the newest last, at most `AgentBoard.keptSteps`.
+    public var steps: [AgentStep] = []
+    /// Tools that ran, shell commands among them, and the files it changed, newest last.
+    public var toolsRun = 0
+    public var commandsRun = 0
+    public var filesChanged: [String] = []
+    /// Messages the user sent it. Counted, never kept: the island can be on a shared screen.
+    public var turns = 0
+    /// The agent's last word to the user: "Claude needs your permission to use Bash", "Claude is waiting for your input".
+    public var lastNotice: String?
+
+    public init(id: String, project: String, agent: String? = nil, state: State, since: Date, updated: Date) {
+        self.id = id
+        self.project = project
+        self.agent = agent
+        self.state = state
+        self.since = since
+        self.updated = updated
+        started = since
+    }
+}
+
+/// One thing a session did, for its page in the island.
+public struct AgentStep: Equatable, Sendable, Identifiable {
+    public enum Kind: Equatable, Sendable {
+        /// The user sent a message; what it said is never kept.
+        case prompt
+        /// A tool about to run, or that ran.
+        case tool
+        /// A tool that asked for permission first.
+        case asked
+        /// A tool that failed.
+        case failed
+        /// A subagent started.
+        case helper
+        /// The agent said something to the user.
+        case notice
+        /// The agent finished its answer.
+        case done
+    }
+
+    public var id: Int
+    public var kind: Kind
+    public var text: String?
+    public var time: Date
+    /// The tool call it follows, to update it when the tool asks, runs or fails.
+    public var toolUseID: String?
+    /// Done by a subagent rather than the session's own agent.
+    public var byHelper = false
 }
 
 /// Every agent session and what each is doing.
@@ -233,10 +325,15 @@ public struct AgentBoard: Sendable, Equatable {
     public init() {}
 
     public mutating func apply(_ event: HookEvent, at now: Date) {
+        prune(now: now)
         var session = sessions[event.sessionID]
             ?? AgentSession(id: event.sessionID, project: event.project, state: .idle, since: now, updated: now)
         session.project = event.project
         if let agent = event.agent { session.agent = agent.name }
+        if let cwd = event.cwd, !cwd.isEmpty { session.folder = cwd }
+        if let path = event.transcriptPath, !path.isEmpty { session.transcript = path }
+        if let mode = event.permissionMode, !mode.isEmpty { session.mode = mode }
+        record(event, in: &session, at: now)
         let previous = session.state
         switch event.event {
         case "SessionStart":
@@ -249,10 +346,14 @@ public struct AgentBoard: Sendable, Equatable {
         case "PermissionRequest":
             session.state = .waiting(event.requestSummary)
         case "Notification":
-            if ["permission_prompt", "idle_prompt", "agent_needs_input", "elicitation_dialog"].contains(event.notificationType ?? "") {
+            if ["permission_prompt", "agent_needs_input", "elicitation_dialog"].contains(event.notificationType ?? "") {
                 // A permission prompt already shown with its details keeps them.
                 if case .waiting = previous, event.notificationType == "permission_prompt" { break }
                 session.state = .waiting(event.message)
+            } else if event.notificationType == "idle_prompt", case .working = previous {
+                // Claude Code says this a minute after an answer: the session waits for a new message, which is no
+                // request. It never raises the island's alert; a session thought at work is idle.
+                session.state = .idle
             }
         case "Stop":
             session.state = .done
@@ -274,6 +375,73 @@ public struct AgentBoard: Sendable, Equatable {
         if !Self.sameKind(previous, session.state) { session.since = now }
         session.updated = now
         sessions[event.sessionID] = session
+    }
+
+    /// How many steps a session keeps, and how long an idle session stays in the island after its last event.
+    public static let keptSteps = 60
+    public static let idleKept: TimeInterval = 30 * 60
+
+    private var nextStep = 0
+
+    /// Writes down what the event says the session did: one step per tool call, updated as it asks, runs or fails.
+    private mutating func record(_ event: HookEvent, in session: inout AgentSession, at now: Date) {
+        let byHelper = event.agentID != nil
+        func index(of id: String?) -> Int? {
+            guard let id else { return nil }
+            return session.steps.lastIndex { $0.toolUseID == id }
+        }
+        func add(_ kind: AgentStep.Kind, _ text: String?, tool: String? = nil) {
+            nextStep += 1
+            session.steps.append(AgentStep(id: nextStep, kind: kind, text: text, time: now, toolUseID: tool, byHelper: byHelper))
+            if session.steps.count > Self.keptSteps { session.steps.removeFirst(session.steps.count - Self.keptSteps) }
+        }
+        switch event.event {
+        case "UserPromptSubmit":
+            session.turns += 1
+            add(.prompt, nil)
+        case "PreToolUse":
+            if index(of: event.toolUseID) == nil { add(.tool, event.toolSummary, tool: event.toolUseID) }
+        case "PermissionRequest":
+            if let found = index(of: event.toolUseID) {
+                session.steps[found].kind = .asked
+            } else {
+                add(.asked, event.requestSummary, tool: event.toolUseID)
+            }
+        case "PostToolUse", "PostToolUseFailure":
+            let failed = event.event == "PostToolUseFailure"
+            if let found = index(of: event.toolUseID) {
+                if failed { session.steps[found].kind = .failed }
+            } else {
+                add(failed ? .failed : .tool, event.toolSummary, tool: event.toolUseID)
+            }
+            session.toolsRun += 1
+            if let tool = event.toolName, HookEvent.shellTools.contains(tool) { session.commandsRun += 1 }
+            if let file = event.changedFile {
+                session.filesChanged.removeAll { $0 == file }
+                session.filesChanged.append(file)
+                if session.filesChanged.count > 200 { session.filesChanged.removeFirst() }
+            }
+        case "SubagentStart":
+            add(.helper, event.agentType)
+        case "Notification":
+            guard let message = event.message?.trimmingCharacters(in: .whitespacesAndNewlines), !message.isEmpty else { break }
+            session.lastNotice = message
+            if session.steps.last?.kind != .notice || session.steps.last?.text != message { add(.notice, message) }
+        case "Stop", "Done":
+            if session.steps.last?.kind != .done { add(.done, nil) }
+        case "Working", "Waiting":
+            if let message = event.message, !message.isEmpty, session.steps.last?.text != message { add(event.event == "Waiting" ? .notice : .tool, message) }
+        default:
+            break
+        }
+    }
+
+    /// Idle sessions leave once nothing was heard of them for `idleKept`: an app that keeps its sessions open for days
+    /// never ends them, and the island would fill with sessions long over.
+    public mutating func prune(now: Date) {
+        for (id, session) in sessions where session.state == .idle && now.timeIntervalSince(session.updated) >= Self.idleKept {
+            sessions[id] = nil
+        }
     }
 
     private func current(_ state: AgentSession.State) -> String? {
