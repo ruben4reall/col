@@ -114,6 +114,106 @@ struct BatteryCareTests {
         #expect(advice == [.weakCharger(watts: 60)])
     }
 
+    @Test func theWeekInFigures() {
+        var history = BatteryHistory()
+        // Two hours of work on battery from 100 % to 60 %, a night asleep, then a charge back to 90 %.
+        history.record(at(0, 100))
+        for step in 1...40 { history.record(at(Double(step) * 3, 100 - step)) }
+        history.record(at(600, 59))
+        history.record(at(601, 59, charging: true, plugged: true))
+        history.record(at(661, 90, charging: true, plugged: true))
+        history.record(at(662, 96, plugged: true))
+        let stats = history.stats(since: start.addingTimeInterval(-3600), now: start.addingTimeInterval(662 * 60 + 2 * 3600))
+        // 40 points in 2 hours of use; the 8 hours asleep count as time on battery, not as use.
+        #expect(stats.drainPerHour.map { ($0 * 100).rounded() } == 20)
+        #expect(stats.fullChargeLasts.map { ($0 / 3600).rounded() } == 5)
+        #expect(abs(stats.onBattery - 601 * 60) < 1)
+        #expect(stats.charges == 1)
+        #expect(stats.lowest == 0.59)
+        #expect(stats.deepDischarges == 0)
+        #expect(abs(stats.heldFull - 2 * 3600) < 1)
+    }
+
+    @Test func aWeekOnTheAdapterSaysNoDrain() {
+        var history = BatteryHistory()
+        history.record(at(0, 80, plugged: true))
+        let stats = history.stats(since: start, now: start.addingTimeInterval(24 * 3600))
+        #expect(stats.drainPerHour == nil)
+        #expect(stats.fullChargeLasts == nil)
+        #expect(stats.onAdapter == 1)
+    }
+
+    @Test func nearlyEmptyTwiceInAWeekIsSaid() {
+        var history = BatteryHistory()
+        history.record(at(0, 12))
+        history.record(at(10, 8))
+        history.record(at(20, 8, charging: true, plugged: true))
+        history.record(at(200, 15))
+        history.record(at(210, 9))
+        let now = start.addingTimeInterval(220 * 60)
+        #expect(history.stats(since: start.addingTimeInterval(-60), now: now).deepDischarges == 2)
+        #expect(BatteryAdvice.advice(limit: 80, health: BatteryHealth(adapterWatts: 70), history: history, now: now) == [.deepDischarges(2)])
+    }
+
+    @Test func powerIsReadFromTheBatterysOwnFigures() {
+        let registry: [String: Any] = [
+            "ExternalConnected": true,
+            "Amperage": NSNumber(value: UInt64(bitPattern: -1551)),
+            "Voltage": NSNumber(value: 11901),
+            "PowerTelemetryData": ["SystemLoad": NSNumber(value: 38544), "SystemPowerIn": NSNumber(value: 20404)],
+        ]
+        let power = BatteryPower.from(registry: registry)
+        #expect(power.system == 38.544)
+        #expect(power.adapter == 20.404)
+        #expect(power.battery.map { ($0 * 10).rounded() / 10 } == -18.5)
+        // Unplugged: what goes in is not shown.
+        var unplugged = registry
+        unplugged["ExternalConnected"] = false
+        #expect(BatteryPower.from(registry: unplugged).adapter == nil)
+        #expect(BatteryPower.from(registry: [:]).isEmpty)
+    }
+
+    @Test func appsAddUpTheirHelpers() {
+        #expect(AppEnergy.bundle(of: "/Applications/Safari.app/Contents/MacOS/Safari") == "/Applications/Safari.app")
+        #expect(AppEnergy.bundle(of: "/Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)")
+                == "/Applications/Claude.app")
+        #expect(AppEnergy.bundle(of: "/usr/libexec/powerd") == nil)
+        let before: [Int32: UInt64] = [1: 1_000_000_000, 2: 0, 3: 5_000_000_000, 4: 0]
+        let after = [
+            AppEnergy.Reading(pid: 1, energy: 5_000_000_000, path: "/Applications/Claude.app/Contents/MacOS/Claude"),
+            AppEnergy.Reading(pid: 2, energy: 2_000_000_000, path: "/Applications/Claude.app/Contents/Frameworks/Helper.app/Contents/MacOS/Helper"),
+            AppEnergy.Reading(pid: 3, energy: 7_000_000_000, path: "/Applications/Safari.app/Contents/MacOS/Safari"),
+            AppEnergy.Reading(pid: 4, energy: 9_000_000_000, path: "/usr/libexec/powerd"),
+            AppEnergy.Reading(pid: 5, energy: 9_000_000_000, path: "/Applications/Notes.app/Contents/MacOS/Notes"),
+        ]
+        let apps = AppEnergy.heaviest(before: before, after: after, seconds: 2)
+        #expect(apps.map(\.name) == ["Claude", "Safari"])
+        #expect(apps.first?.watts == 3)
+        #expect(apps.first?.processes.sorted() == [1, 2])
+    }
+
+    @Test func onBatteryTheEngineSaysWhatToDoNow() {
+        let heavy = AppEnergy(id: "/Applications/Game.app", name: "Game", watts: 4, processes: [9])
+        let light = AppEnergy(id: "/Applications/Notes.app", name: "Notes", watts: 0.2, processes: [8])
+        let context = BatteryContext(onBattery: true, level: 0.25, lowPowerMode: false, brightness: 0.9, keyboardLight: 0.4,
+                                     apps: [heavy, light], keepsAwake: ["Claude"])
+        let advice = BatteryAdvice.advice(limit: 80, health: BatteryHealth(capacity: 0.75), history: BatteryHistory(), now: start, context: context)
+        #expect(advice == [.lowPowerMode, .heavyApp(heavy), .brightScreen(0.9), .keyboardLight, .keepsAwake(["Claude"]), .worn(capacity: 0.75)])
+        #expect(advice.first(where: \.showsInIsland) == .lowPowerMode)
+
+        // Plugged in, the same Mac is told nothing about what it does now.
+        var plugged = context
+        plugged.onBattery = false
+        #expect(BatteryAdvice.advice(limit: 80, health: BatteryHealth(), history: BatteryHistory(), now: start, context: plugged).isEmpty)
+
+        // Busy apps that share the work, or a light one alone, are not named.
+        var shared = context
+        shared.apps = [AppEnergy(id: "/a.app", name: "A", watts: 1.2, processes: []), AppEnergy(id: "/b.app", name: "B", watts: 1.1, processes: []),
+                       AppEnergy(id: "/c.app", name: "C", watts: 1, processes: [])]
+        #expect(!BatteryAdvice.advice(limit: 80, health: BatteryHealth(), history: BatteryHistory(), now: start, context: shared)
+            .contains { if case .heavyApp = $0 { true } else { false } })
+    }
+
     @Test func theBatteryPageComesRightAfterHomeOnce() {
         let deck = PageDeck.standard.addingBatteryPage()
         #expect(deck.pages.map(\.id).prefix(2) == ["home", "battery"])
