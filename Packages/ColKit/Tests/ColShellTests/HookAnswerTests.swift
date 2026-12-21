@@ -54,7 +54,8 @@ private let hookTool: URL? = {
         try process.run()
         input.fileHandleForWriting.write(Data(event.utf8))
         try input.fileHandleForWriting.close()
-        for _ in 0..<500 where agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        // The first run of a freshly built tool is checked by macOS first, which can take seconds.
+        for _ in 0..<3000 where agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         answer(try #require(agents.pending.values.first))
         let data = await Task.detached { output.fileHandleForReading.readDataToEndOfFile() }.value
         process.waitUntilExit()
@@ -117,11 +118,11 @@ private let hookTool: URL? = {
             try shell.run()
             input.fileHandleForWriting.write(Data(event.utf8))
             try input.fileHandleForWriting.close()
-            for _ in 0..<500 where agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            for _ in 0..<3000 where agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
             #expect(agents.pending.count == 1)
 
             kill(shell.processIdentifier, SIGKILL)
-            for _ in 0..<200 where !agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            for _ in 0..<2000 where !agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
             #expect(agents.pending.isEmpty)
             #expect(agents.sessions.first?.state == .idle)
         }
