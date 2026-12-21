@@ -54,7 +54,8 @@ private let hookTool: URL? = {
         try process.run()
         input.fileHandleForWriting.write(Data(event.utf8))
         try input.fileHandleForWriting.close()
-        for _ in 0..<500 where agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        // The first run of a freshly built tool is checked by macOS first, which can take seconds.
+        for _ in 0..<3000 where agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         answer(try #require(agents.pending.values.first))
         let data = await Task.detached { output.fileHandleForReading.readDataToEndOfFile() }.value
         process.waitUntilExit()
@@ -97,6 +98,33 @@ private let hookTool: URL? = {
             // An input beside allow, as Claude Code needs, without the plan, which it takes from the plan's file.
             let input = try #require(decision["updatedInput"] as? [String: Any])
             #expect(input.isEmpty)
+        }
+    }
+
+    /// The agent takes the answer in its own window and stops the shell that runs the hook: the card leaves at once.
+    @Test func aHookStoppedByItsAgentTakesItsCardAway() async throws {
+        try await withAPI { agents, socket in
+            let tool = try #require(hookTool)
+            let event = ##"{"session_id":"k","hook_event_name":"PermissionRequest","cwd":"/tmp/app","tool_name":"Bash","tool_input":{"command":"git push"}}"##
+            let shell = Process()
+            shell.executableURL = URL(fileURLWithPath: "/bin/sh")
+            // The shell stays the hook's parent: it waits for it instead of becoming it.
+            shell.arguments = ["-c", "'\(tool.path)' hook; true"]
+            shell.environment = ["COL_SOCKET": socket, "HOME": FileManager.default.temporaryDirectory.path, "PATH": "/usr/bin:/bin"]
+            let input = Pipe()
+            shell.standardInput = input
+            shell.standardOutput = FileHandle.nullDevice
+            shell.standardError = FileHandle.nullDevice
+            try shell.run()
+            input.fileHandleForWriting.write(Data(event.utf8))
+            try input.fileHandleForWriting.close()
+            for _ in 0..<3000 where agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            #expect(agents.pending.count == 1)
+
+            kill(shell.processIdentifier, SIGKILL)
+            for _ in 0..<2000 where !agents.pending.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            #expect(agents.pending.isEmpty)
+            #expect(agents.sessions.first?.state == .idle)
         }
     }
 

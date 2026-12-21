@@ -66,7 +66,9 @@ public enum CodingAgent: String, CaseIterable, Sendable, Codable {
                 sessionID: session, event: name, cwd: string("cwd"), toolName: string("tool_name"),
                 toolInput: raw["tool_input"]?.object, notificationType: string("notification_type"),
                 message: string("message"), agentName: string("agent_name"),
-                agent: string("agent_name") == nil ? self : nil
+                agent: string("agent_name") == nil ? self : nil,
+                agentID: string("agent_id"), toolUseID: string("tool_use_id"), transcriptPath: string("transcript_path"),
+                permissionMode: string("permission_mode"), agentType: string("agent_type")
             )
         case .gemini:
             let events = [

@@ -102,7 +102,7 @@ final class ControlAPI {
             guard let event = agent.event(from: raw) else { return respond(.json(["decision": "ask"])) }
             // Where the session runs, as `colctl hook` found it, to bring its terminal forward later.
             let origin = AgentOrigin(query: request.query, folder: event.cwd)
-            agents.receive(event, origin: origin) { answer in respond(.json(answer.json)) }
+            agents.receive(event, origin: origin, hangUp: request.hangUp) { answer in respond(.json(answer.json)) }
 
         case ("GET", ["widgets"]):
             let list = widgets.entries.map { entry -> [String: Any] in

@@ -7,6 +7,8 @@ struct LivePage: View {
     let agents: AgentCenter
     let custom: CustomActivities
     let glance: Glance
+    /// The session whose page is open, from a click on its row.
+    @State private var opened: String?
 
     var body: some View {
         let sessions = agents.sessions
@@ -15,7 +17,17 @@ struct LivePage: View {
         let sessionsWithRequests = Set(requests.map(\.sessionID))
         let meeting = glance.meetings.current
         let microphone = MicrophoneRow.shows(glance.microphone)
-        if sessions.isEmpty && custom.entries.isEmpty && meeting == nil && !microphone {
+        if let opened, let session = agents.session(opened) {
+            ScrollView(.vertical, showsIndicators: false) {
+                AgentDetail(
+                    session: session, agents: agents,
+                    requests: requests.filter { $0.sessionID == opened },
+                    card: { AnyView(card($0, position: $1)) },
+                    back: { withAnimation(Self.turn) { self.opened = nil } }
+                )
+            }
+            .transition(.asymmetric(insertion: .offset(x: 24).combined(with: .opacity), removal: .opacity))
+        } else if sessions.isEmpty && custom.entries.isEmpty && meeting == nil && !microphone {
             EmptyLive()
         } else {
             ScrollView(.vertical, showsIndicators: false) {
@@ -23,36 +35,49 @@ struct LivePage: View {
                     if let meeting { MeetingCard(event: meeting) }
                     if microphone { MicrophoneRow(microphone: glance.microphone) }
                     ForEach(Array(requests.enumerated()), id: \.element.id) { position, request in
-                        Group {
-                            switch request.kind {
-                            case .permission:
-                                PermissionCard(request: request, position: position) { agents.decide(request.id, $0) }
-                            case .plan(let plan, let file):
-                                PlanCard(request: request, plan: plan, file: file, position: position) {
-                                    agents.decide(request.id, $0)
-                                } inTerminal: {
-                                    agents.decide(request.id, .ask)
-                                    agents.revealSession(request.sessionID)
-                                }
-                            case .questions(let questions):
-                                QuestionCard(request: request, questions: questions, position: position) { choices in
-                                    agents.answer(request.id, choices: choices)
-                                } inTerminal: {
-                                    agents.decide(request.id, .ask)
-                                    agents.revealSession(request.sessionID)
-                                }
-                            }
-                        }
-                        .transition(.scale(scale: 0.96).combined(with: .opacity))
+                        card(request, position: position)
+                            .transition(.scale(scale: 0.96).combined(with: .opacity))
                     }
                     ForEach(sessions.filter { !sessionsWithRequests.contains($0.id) }) { session in
-                        AgentRow(session: session) { agents.reveal(session) }
+                        AgentRow(session: session, title: agents.title(of: session), hasTitle: agents.transcripts[session.id]?.title != nil) {
+                            withAnimation(Self.turn) { opened = session.id }
+                        } reveal: {
+                            agents.reveal(session)
+                        }
                     }
                     ForEach(custom.entries) { entry in
                         ActivityRow(entry: entry)
                     }
                 }
                 .animation(.spring(duration: 0.4, bounce: 0.15), value: requests.map(\.id))
+            }
+            .transition(.opacity)
+        }
+    }
+
+    /// Opening a session's page and leaving it: quick, and still when motion is reduced.
+    private static var turn: Animation? {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .spring(duration: 0.26, bounce: 0)
+    }
+
+    /// A request's card, with what each of its buttons does.
+    @ViewBuilder private func card(_ request: AgentCenter.PendingRequest, position: Int) -> some View {
+        switch request.kind {
+        case .permission:
+            PermissionCard(request: request, position: position) { agents.decide(request.id, $0) }
+        case .plan(let plan, let file):
+            PlanCard(request: request, plan: plan, file: file, position: position) {
+                agents.decide(request.id, $0)
+            } inTerminal: {
+                agents.decide(request.id, .ask)
+                agents.revealSession(request.sessionID)
+            }
+        case .questions(let questions):
+            QuestionCard(request: request, questions: questions, position: position) { choices in
+                agents.answer(request.id, choices: choices)
+            } inTerminal: {
+                agents.decide(request.id, .ask)
+                agents.revealSession(request.sessionID)
             }
         }
     }
@@ -262,39 +287,69 @@ struct DecisionButton: View {
     }
 }
 
+/// A session in a line: its title, what it does, how long it has worked. A click opens its page; the arrow brings its
+/// window to the front.
 private struct AgentRow: View {
     let session: AgentSession
+    let title: String
+    /// The title came from the transcript: the folder's name goes beside it.
+    let hasTitle: Bool
+    let open: () -> Void
     let reveal: () -> Void
+    @State private var hovering = false
 
     var body: some View {
-        Button(action: reveal) {
-            HStack(spacing: 10) {
-                AppIconView(icon: CodingAgent.icon(for: session.agent), size: 30)
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Text(session.project)
-                            .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundStyle(.white)
-                        if let agent = session.agent { AgentTag(name: agent) }
+        HStack(spacing: 8) {
+            Button(action: open) {
+                HStack(spacing: 10) {
+                    AppIconView(icon: CodingAgent.icon(for: session.agent), size: 30)
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(spacing: 6) {
+                            Text(verbatim: title)
+                                .font(.system(size: 12.5, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            if hasTitle {
+                                AgentTag(name: session.project)
+                            } else if let agent = session.agent {
+                                AgentTag(name: agent)
+                            }
+                        }
+                        status
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(Theme.secondaryText)
+                            .lineLimit(1)
                     }
-                    status
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(Theme.secondaryText)
-                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    if isWorking {
+                        Text(session.since, style: .timer)
+                            .font(.system(size: 11, weight: .medium).monospacedDigit())
+                            .foregroundStyle(Theme.tertiaryText)
+                    }
+                    Image(systemName: "chevron.forward")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(hovering ? Theme.secondaryText : Theme.tertiaryText)
                 }
-                Spacer(minLength: 0)
-                if isWorking {
-                    Text(session.since, style: .timer)
-                        .font(.system(size: 11, weight: .medium).monospacedDigit())
-                        .foregroundStyle(Theme.tertiaryText)
-                }
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.fill))
-            .contentShape(Rectangle())
+            .buttonStyle(PressableStyle())
+            .accessibilityHint(Text("Shows everything about this session", bundle: .module))
+            Button(action: reveal) {
+                Image(systemName: "arrow.up.forward.app")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(Theme.fill))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PressableStyle())
+            .help(Text("Bring its window to the front", bundle: .module))
+            .accessibilityLabel(Text("Open", bundle: .module))
         }
-        .buttonStyle(PressableStyle())
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(hovering ? Theme.raisedFill : Theme.fill))
+        .onHover { hovering = $0 }
     }
 
     private var isWorking: Bool {

@@ -67,6 +67,45 @@ import Testing
     }
 
     @MainActor
+    @Test func aRequestAnsweredInTheAgentsWindowLeavesTheIsland() async throws {
+        let center = AgentCenter()
+        let responses = DecisionRecorder()
+        let hangUp = HangUp()
+        var event = permission("Bash", command: "git push")
+        event.toolUseID = "toolu_push"
+        center.receive(HookEvent(sessionID: "same-session", event: "PreToolUse", toolName: "Bash", agent: .claude), origin: nil) { _ in }
+        center.receive(event, origin: nil, hangUp: hangUp) { responses.record("push", decision: $0.decision) }
+        #expect(center.pending.count == 1)
+        if case .waiting = center.sessions.first?.state {} else { Issue.record("the session should wait") }
+
+        hangUp.fire()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(center.pending.isEmpty)
+        // Its connection is closed with an answer nobody reads.
+        #expect(responses.value(for: "push") == .ask)
+        #expect(center.sessions.first?.state == .idle)
+    }
+
+    @MainActor
+    @Test func aToolThatRanClearsItsOwnRequestByItsCall() {
+        let center = AgentCenter()
+        let responses = DecisionRecorder()
+        var first = permission("Bash", command: "swift test")
+        first.toolUseID = "a"
+        var second = permission("Bash", command: "swift test")
+        second.toolUseID = "b"
+        center.receive(first) { responses.record("a", decision: $0) }
+        center.receive(second) { responses.record("b", decision: $0) }
+        var ran = second
+        ran.event = "PostToolUse"
+        center.receive(ran) { _ in }
+        // Same command, same input: the call says which request ran.
+        #expect(responses.value(for: "b") == .ask)
+        #expect(responses.value(for: "a") == nil)
+        #expect(center.pending.values.first?.toolUseID == "a")
+    }
+
+    @MainActor
     @Test func theCardShowsTheCommandAndNotTheAgentsWordsForIt() throws {
         let center = AgentCenter()
         var event = permission("Bash", command: "npm test\t&&   rm -rf ~/x")
