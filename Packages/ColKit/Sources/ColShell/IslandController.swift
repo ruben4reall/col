@@ -68,6 +68,7 @@ public final class IslandController {
     private var restBlocked = false
     /// Says when a status item comes or goes, so the wings are measured again right then.
     private let menuBarWatcher = MenuBarWatcher()
+    private let memory = MemoryCare()
     /// The frontmost app is one the island steps aside for (Settings, Island).
     private var hiddenForApp = false
     let extensions = ExtensionRunner()
@@ -870,6 +871,8 @@ public final class IslandController {
             MainActor.assumeIsolated {
                 self?.measureMenuBar()
                 self?.refreshActivity()
+                // Longer or shorter menus also move the icons: they are read again, away from the main thread.
+                if self?.layout?.sharesMenuBar == true { MenuBarSpace.readAgentBars() }
             }
         }
         pendingMeasure = work
@@ -1091,6 +1094,12 @@ public final class IslandController {
             self?.refreshActivity()
         }
         menuBarWatcher.start()
+        memory.shed = { [weak self] in
+            guard let self else { return }
+            clipboard.shedOriginals()
+            if machine.state != .expanded { islandView.discardContent() }
+        }
+        memory.start()
         menuBarOwnerObservation = NSWorkspace.shared.observe(\.menuBarOwningApplication) { [weak self] _, _ in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.measureMenusSoon() } }
         }
@@ -1350,6 +1359,7 @@ public final class IslandController {
         lockScreen.stop()
         desktopLyrics.stop()
         media.stop()
+        memory.stop()
         api.stop()
         ConnectCenter.shared.server.stop()
     }
@@ -1577,6 +1587,8 @@ public final class IslandController {
         place()
         // The island may hang on another screen now: full screen there is what counts.
         followFullScreen()
+        // A bar per display: the new ones are watched too.
+        menuBarWatcher.start()
     }
 
     /// Resizes the panel around the notch and re-pins the canvas to its top centre, so the island stays put on

@@ -196,4 +196,10 @@ public enum ClipboardPolling {
         default: 30
         }
     }
+
+    /// Bytes of full-size image copies kept in memory: 40 MB, and 12 on a Mac with 8 GB, where two screenshots would
+    /// otherwise weigh more than the rest of Col.
+    public static func originalsBudget(physicalMemory: UInt64) -> Int {
+        physicalMemory > 8 << 30 ? 40 << 20 : 12 << 20
+    }
 }

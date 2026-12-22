@@ -347,3 +347,35 @@ final class NoWindows: StatusWindowSource, @unchecked Sendable {
         clock.stop()
     }
 }
+
+@MainActor
+@Suite struct ClockZoneGuardTests {
+    @available(macOS 26, *)
+    @Test func theFartherThePointerTheRarerTheLooks() {
+        #expect(ClockZoneGuard.pause(distance: 0) == ClockZoneGuard.quickest)
+        #expect(ClockZoneGuard.pause(distance: 5000) == ClockZoneGuard.slowest)
+        #expect(ClockZoneGuard.pause(distance: nil) == ClockZoneGuard.slowest)
+        var last = 0.0
+        for distance in stride(from: CGFloat(0), through: 2000, by: 50) {
+            let pause = ClockZoneGuard.pause(distance: distance)
+            #expect(pause >= last)
+            // Even flicked, the pointer is seen before it gets there, or within a frame.
+            #expect(pause <= max(Double(distance / ClockZoneGuard.pointerSpeed), ClockZoneGuard.quickest))
+            last = pause
+        }
+    }
+
+    @available(macOS 26, *)
+    @Test func itFollowsOnlyAPointerThatMovesAndStopsWithTheGuard() {
+        _ = NSApplication.shared
+        let clock = ClockZoneGuard()
+        clock.follow()
+        #expect(!clock.isActive && !clock.isFollowing)
+        clock.start()
+        #expect(clock.isActive && !clock.isFollowing)
+        clock.follow()
+        #expect(clock.isActive && clock.isFollowing)
+        clock.stop()
+        #expect(!clock.isActive && !clock.isFollowing)
+    }
+}

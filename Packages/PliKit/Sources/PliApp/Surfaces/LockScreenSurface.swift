@@ -56,11 +56,12 @@ final class LockScreenSurface {
                    quality: configuration.quality, reduceMotion: configuration.reduceMotion)
     }
 
-    func hide(fade: Double) {
+    func hide(fade: Double, completion: @escaping @MainActor () -> Void = {}) {
         isVisible = false
         window.dismiss(fade: fade) { [weak self] in
             self?.glass.rest()
             self?.glass.clearSource()
+            completion()
         }
     }
 

@@ -2,6 +2,18 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **Lighter over a day**: on macOS 27, Col's memory grew by a little every minute it ran, because of how
+  it listened to the menu bar, and shutting the lid once left two hidden windows the size of the screen in memory. After
+  a day of use Col could weigh over 100 MB. Both are gone.
+- **Less work while you move the pointer**: with icons tucked away in drawers, Col followed every move of the pointer to
+  know when it reached the clock. It now looks only as often as the distance to the clock calls for, and not at all once
+  the pointer rests.
+- **At ease on a Mac with 8 GB**: Col keeps fewer full-size copied images there, and when macOS runs short of memory it
+  lets go of what it can make again.
+- **Clearing the clipboard history** also forgets the full-size images it kept.
+
 ## 3.6.0 (2026-12-21)
 
 - **Every agent session has its own page**: click a session in the island and see all of it: its title, what it does

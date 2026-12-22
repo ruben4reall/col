@@ -20,7 +20,7 @@ final class ClipboardMonitor {
     /// True while demo copies stand in for the user's: the pasteboard is neither read nor written, nothing is saved.
     @ObservationIgnored private var demo = false
     private static let pinsKey = "pinnedClipboard"
-    private static let originalsBudget = 40 << 20
+    private static let originalsBudget = ClipboardPolling.originalsBudget(physicalMemory: ProcessInfo.processInfo.physicalMemory)
     @ObservationIgnored private var lastChange = NSPasteboard.general.changeCount
 
     func start() {
@@ -149,5 +149,13 @@ final class ClipboardMonitor {
 
     func clear() {
         history.clear()
+        // Pinned copies stay, and what an image copy needs to go back at its real size stays with them.
+        let alive = Set(history.entries.map(\.id))
+        originals = originals.filter { alive.contains($0.key) }
+    }
+
+    /// The Mac is short of memory: image copies keep their thumbnails, not their full size.
+    func shedOriginals() {
+        originals.removeAll()
     }
 }

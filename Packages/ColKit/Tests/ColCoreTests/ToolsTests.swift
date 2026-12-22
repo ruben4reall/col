@@ -109,6 +109,13 @@ struct MeetingLinkTests {
 }
 
 @Suite struct ClipboardPollingTests {
+    /// Two screenshots of a MacBook copied one after the other fit on a Mac with plenty of memory; with 8 GB, one does.
+    @Test func aMacWithLittleMemoryKeepsFewerFullSizeImages() {
+        #expect(ClipboardPolling.originalsBudget(physicalMemory: 18 << 30) == 40 << 20)
+        #expect(ClipboardPolling.originalsBudget(physicalMemory: 16 << 30) == 40 << 20)
+        #expect(ClipboardPolling.originalsBudget(physicalMemory: 8 << 30) == 12 << 20)
+    }
+
     @Test func spacesOutWhileTheMacSitsIdle() {
         #expect(ClipboardPolling.interval(secondsSinceInput: 1) == 2)
         #expect(ClipboardPolling.interval(secondsSinceInput: 60) == 8)
