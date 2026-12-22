@@ -92,6 +92,7 @@ struct AppearancePane: View {
                     }
                 }
                 Picker(selection: $floatingStyle) {
+                    Text("A floating island", bundle: .module).tag(FloatingStyle.island)
                     Text("A pill in the menu bar", bundle: .module).tag(FloatingStyle.pill)
                     Text("A notch drawn by Col", bundle: .module).tag(FloatingStyle.notch)
                     Text("Below the menu bar", bundle: .module).tag(FloatingStyle.below)

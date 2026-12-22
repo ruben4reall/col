@@ -4,6 +4,11 @@ Each release's section is what Col's update window and the GitHub release show. 
 
 ## Unreleased
 
+- **An island that floats, for Macs without a notch**, such as MacBook Neo, and for external displays. At rest it is a
+  small capsule in the menu bar. With music, a timer or an agent it grows and comes forward, its cover and figures large
+  enough to read on a small screen, and it opens into a card clear of every edge, its pages in one row. When an app's
+  menus need its place, it slips right below them and leaves a slim handle to open it from. If you had already chosen
+  how the island looks there, nothing changes: Settings, Appearance, On screens without a notch.
 - **Lighter over a day**: on macOS 27, Col's memory grew by a little every minute it ran, because of how
   it listened to the menu bar, and shutting the lid once left two hidden windows the size of the screen in memory. After
   a day of use Col could weigh over 100 MB. Both are gone.

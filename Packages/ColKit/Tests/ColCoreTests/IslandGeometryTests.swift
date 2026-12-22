@@ -453,3 +453,123 @@ struct HoleIslandTests {
         #expect(below.shape(for: .collapsed).gap > below.notch.height)
     }
 }
+
+/// A MacBook Neo: 1204 points wide, no notch, a menu bar of 30 points.
+@Suite struct MacBookNeoIslandTests {
+    static let notch = NotchMetrics.resolve(screenWidth: 1204, safeAreaTop: 0, leftAreaWidth: nil, rightAreaWidth: nil, menuBarHeight: 30, floating: .island)
+    var layout: IslandLayout { IslandLayout(notch: Self.notch, size: .small, floating: .island) }
+    var crowded: IslandLayout { var layout = layout; layout.isCrowded = true; return layout }
+
+    @Test func atRestItIsACapsuleInsideTheMenuBar() {
+        let rest = layout.shape(for: .collapsed)
+        #expect(rest.isFloating && rest.cornerRadius == rest.height / 2)
+        #expect(rest.gap == 3 && rest.gap + rest.height == 27)
+        #expect(rest.width / rest.height > 3 && rest.width / rest.height < 4)
+    }
+
+    @Test(arguments: [22, 24, 25, 30, 33, 37, 45] as [CGFloat]) func itFitsEveryMenuBar(height: CGFloat) {
+        let notch = NotchMetrics.resolve(screenWidth: 1204, safeAreaTop: 0, leftAreaWidth: nil, rightAreaWidth: nil, menuBarHeight: height, floating: .island)
+        let layout = IslandLayout(notch: notch, floating: .island)
+        let rest = layout.shape(for: .collapsed), busy = layout.shape(for: .collapsed, wings: 34)
+        #expect(rest.gap >= 2 && rest.gap + rest.height <= height)
+        #expect(busy.height >= rest.height && busy.height >= 28)
+        // It comes forward, never far over the window below.
+        #expect(busy.gap + busy.height <= max(height + 8, 38))
+        for state in [IslandState.collapsed, .peek, .expanded] {
+            for wings in [Wings.none, 34, .beneath(leading: 34, trailing: 90)] {
+                let frame = layout.frame(for: state, wings: wings)
+                #expect(frame.minX >= 0 && frame.maxX <= layout.canvasSize.width && frame.maxY <= layout.canvasSize.height)
+            }
+        }
+    }
+
+    /// Half a circle at each end, whichever way up.
+    @Test func itsEndsAreRound() {
+        let rest = layout.shape(for: .collapsed)
+        let path = IslandPath.make(rest, centerX: 100)
+        let radius = rest.height / 2, middle = rest.gap + radius
+        let left = 100 - rest.width / 2 + radius
+        for step in 0...20 {
+            let angle = CGFloat(step) / 20 * .pi
+            let direction = CGPoint(x: -sin(angle), y: cos(angle))
+            #expect(path.contains(CGPoint(x: left + direction.x * (radius - 0.15), y: middle + direction.y * (radius - 0.15))))
+            #expect(!path.contains(CGPoint(x: left + direction.x * (radius + 0.15), y: middle + direction.y * (radius + 0.15))))
+        }
+        #expect(path.boundingBoxOfPath == layout.frame(for: .collapsed).offsetBy(dx: 100 - layout.canvasSize.width / 2, dy: 0))
+    }
+
+    /// Without a camera to go around, the pages follow one another in one run, and never go under the buttons.
+    @Test func itsPagesShareOneRow() throws {
+        let plan = try #require(TabRow.plan(pages: 7, buttons: 2, span: 360))
+        #expect(plan.left == 7 && plan.right == 0)
+        #expect(plan.cell * 9 <= 360)
+        let tight = try #require(TabRow.plan(pages: 9, buttons: 2, span: 250))
+        #expect(tight.cell < plan.cell && tight.cell * 11 <= 250)
+        #expect(TabRow.plan(pages: 9, buttons: 2, span: 60) == nil)
+        #expect(TabRow.plan(pages: 0, buttons: 2, span: 360) == nil)
+    }
+
+    @Test func openItStandsClearOfEveryEdge() {
+        let open = layout.shape(for: .expanded)
+        #expect(open.gap == 8 && open.width == 400 && open.isFloating)
+        #expect(layout.contentFrame.minY == 8)
+        #expect(layout.rowHeight == 36 && layout.cameraWidth == 0)
+        #expect(crowded.shape(for: .expanded) == open)
+        #expect(crowded.canvasSize == layout.canvasSize)
+    }
+
+    @Test func itStaysCentredWhateverItShows() {
+        for wings in [Wings(34), Wings(leading: 34, trailing: 100), Wings(leading: 100, trailing: 0), .beneath(leading: 34, trailing: 100)] {
+            #expect(layout.shape(for: .collapsed, wings: wings).offset == 0)
+        }
+        let one = Wings(leading: 0, trailing: 34)
+        #expect(layout.wingCenter(leading: false, wings: one).x == layout.canvasSize.width / 2)
+        #expect(layout.shape(for: .collapsed, wings: one).width >= layout.bareWidth)
+    }
+
+    @Test func itsItemsSitAtItsTwoEnds() {
+        let wings = Wings(leading: 34, trailing: 100)
+        let frame = layout.frame(for: .collapsed, wings: wings)
+        let left = layout.wingCenter(leading: true, wings: wings), right = layout.wingCenter(leading: false, wings: wings)
+        #expect(left.x == frame.minX + 17 && right.x == frame.maxX - 50)
+        #expect(left.y == frame.midY && right.y == frame.midY)
+    }
+
+    @Test func menusInItsPlaceLeaveAHandleBelowThem() {
+        let handle = crowded.frame(for: .collapsed)
+        #expect(handle.minY > 30 && handle.height <= 6 && handle.width < layout.bareWidth)
+        // A little more than it shows, and nothing of the menu bar.
+        #expect(crowded.hoverFrame(for: .collapsed).contains(handle) && crowded.hoverFrame(for: .collapsed).minY >= 30)
+        #expect(crowded.shape(for: .peek).height > 20)
+        // Free, it can be reached by pushing the pointer against the top of the screen.
+        #expect(layout.hoverFrame(for: .collapsed).minY == 0)
+        #expect(crowded.shape(for: .collapsed, wings: .beneath(leading: 34, trailing: 34)).gap > 30)
+    }
+
+    @Test func underThePointerItSwellsOnlyAsFarAsTheMenusLetIt() {
+        var tight = layout
+        tight.sideRoom = 21
+        #expect(tight.shape(for: .peek).width == layout.bareWidth)
+        tight.sideRoom = 28
+        #expect(tight.shape(for: .peek).width == layout.bareWidth + 6)
+        tight.sideRoom = nil
+        #expect(tight.shape(for: .peek).width == layout.bareWidth + 14)
+    }
+
+    @Test func anActivityStaysInTheMenuBarWhenItFits() {
+        #expect(WingBudget.island(leading: 34, trailing: 34, left: 34, right: 200) == Wings(34))
+        #expect(WingBudget.island(leading: 34, trailing: 34, left: nil, right: nil) == Wings(34))
+        #expect(WingBudget.island(leading: 0, trailing: 0, left: 0, right: 0) == .none)
+        // A long title gives up some width first.
+        #expect(WingBudget.island(leading: 34, trailing: 140, left: 60, right: 300) == Wings(leading: 34, trailing: 86))
+    }
+
+    @Test func otherwiseItComesBelowTheMenuBarWhole() {
+        #expect(WingBudget.island(leading: 34, trailing: 34, left: 20, right: 300) == .beneath(leading: 34, trailing: 34))
+        #expect(WingBudget.island(leading: 34, trailing: 140, left: 40, right: 300) == .beneath(leading: 34, trailing: 140))
+        // Unread, the menu bar lends it room for an icon and a short line, no more.
+        #expect(WingBudget.island(leading: 34, trailing: 52, left: nil, right: nil, readable: false) == Wings(leading: 34, trailing: 52))
+        #expect(WingBudget.island(leading: 34, trailing: 140, left: nil, right: nil, readable: false) == Wings(leading: 34, trailing: 70))
+        #expect(WingBudget.island(leading: 60, trailing: 140, left: nil, right: nil, readable: false).beneath)
+    }
+}

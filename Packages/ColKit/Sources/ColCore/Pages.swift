@@ -238,6 +238,13 @@ public enum TabRow {
         return Plan(left: left, right: pages - left, cell: cell)
     }
 
+    /// Without a camera to go around, everything shares one run: the pages on the left, the buttons at its other end.
+    public static func plan(pages: Int, buttons: Int, span: CGFloat) -> Plan? {
+        guard pages > 0, span > 0 else { return nil }
+        let cell = min(roomyCell, span / CGFloat(pages + buttons))
+        return cell >= tightestCell ? Plan(left: pages, right: 0, cell: cell) : nil
+    }
+
     /// The icon's size in a cell: 12.5 points from a cell of 22, a little smaller in a tighter one.
     public static func iconSize(in cell: CGFloat) -> CGFloat {
         min(12.5, max(11, 12.5 * cell / 22))

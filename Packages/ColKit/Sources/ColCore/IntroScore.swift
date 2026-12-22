@@ -101,12 +101,11 @@ public enum IntroGeometry {
         let edge = centerX + side * shape.width / 2
         if shape.isFloating {
             let top = shape.gap, bottom = shape.gap + shape.height
-            let radius = min(shape.cornerRadius, shape.height / 2, shape.width / 2)
-            let reach = min(radius * IslandPath.smoothing, shape.height / 2, shape.width / 2)
-            let handle = reach * IslandPath.handleRatio
+            let (reach, handle) = IslandPath.corner(radius: shape.cornerRadius, in: CGSize(width: shape.width, height: shape.height))
             path.move(to: CGPoint(x: centerX, y: top))
             path.addLine(to: CGPoint(x: edge - side * reach, y: top))
-            path.addQuadCurve(to: CGPoint(x: edge, y: top + reach), control: CGPoint(x: edge, y: top))
+            path.addCurve(to: CGPoint(x: edge, y: top + reach),
+                          control1: CGPoint(x: edge - side * handle, y: top), control2: CGPoint(x: edge, y: top + handle))
             path.addLine(to: CGPoint(x: edge, y: bottom - reach))
             path.addCurve(to: CGPoint(x: edge - side * reach, y: bottom),
                           control1: CGPoint(x: edge, y: bottom - handle), control2: CGPoint(x: edge - side * handle, y: bottom))

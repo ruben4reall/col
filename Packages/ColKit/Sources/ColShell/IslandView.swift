@@ -34,6 +34,9 @@ final class IslandView: NSView {
     /// Under glass, the open island's body stays black but for a rim along its sides and lower edge (`glassRim`): the
     /// content never sits over what the glass shows of the windows behind, only the rim bends and lights them.
     private let core = CAShapeLayer()
+    /// A hairline of light around a floating island, as on the iPhone's: over a dark window or wallpaper it is all that
+    /// tells where the black ends.
+    private let rim = CAShapeLayer()
     private var glassRequested: IslandGlass = .off
     private var glassStyle: IslandGlass = .off
     private var usesGlass: Bool { glassStyle != .off }
@@ -70,6 +73,14 @@ final class IslandView: NSView {
     /// A lighter shadow than the black island's, which would darken the glass from below.
     private let glassShadowOpacity: Float = 0.15
     private var openShadowOpacity: Float { usesGlass ? glassShadowOpacity : shadowOpacity }
+    private static let openShadowRadius: CGFloat = 11
+    /// The closed floating island's: close under it, so it stands off the menu bar and the window behind.
+    private static let restShadow: (opacity: Float, radius: CGFloat) = (0.3, 5)
+
+    private func shadow(for state: IslandState) -> (opacity: Float, radius: CGFloat) {
+        if state == .expanded { return (openShadowOpacity, Self.openShadowRadius) }
+        return layout?.floats == true ? Self.restShadow : (0, Self.openShadowRadius)
+    }
 
     init(services: IslandServices) {
         self.services = services
@@ -81,7 +92,7 @@ final class IslandView: NSView {
         shape.shadowColor = NSColor.black.cgColor
         shape.shadowOpacity = 0
         // Kept inside the window's margin (IslandLayout.shadowMargin): a shadow cut by the window edge draws a hard line.
-        shape.shadowRadius = 11
+        shape.shadowRadius = Self.openShadowRadius
         shape.shadowOffset = CGSize(width: 0, height: -4)
         addSubview(backdrop)
 
@@ -99,12 +110,17 @@ final class IslandView: NSView {
         edge.isHidden = true
         fade.layer?.addSublayer(core)
         fade.layer?.addSublayer(edge)
+        rim.fillColor = nil
+        rim.strokeColor = NSColor.white.withAlphaComponent(0.16).cgColor
+        rim.lineWidth = 1
+        rim.isHidden = true
 
         contentContainer.wantsLayer = true
         contentContainer.layer?.mask = contentMask
         addSubview(contentContainer)
 
         compactView.wantsLayer = true
+        compactView.layer?.addSublayer(rim)
         compactView.layer?.addSublayer(compact.layer)
         contentContainer.addSubview(compactView)
         registerForDraggedTypes([.fileURL])
@@ -131,8 +147,10 @@ final class IslandView: NSView {
         edge.frame = canvas
         edgeFade.frame = canvas
         compact.layer.frame = canvas
+        rim.frame = canvas
+        rim.isHidden = !layout.floats
         compact.setScale(scale)
-        contentModel.notchWidth = layout.notch.width
+        contentModel.notchWidth = layout.cameraWidth
         contentModel.notchHeight = layout.rowHeight
         contentModel.pageScale = layout.size.contentScale
         hostingView?.frame = flipped(layout.contentFrame)
@@ -145,7 +163,9 @@ final class IslandView: NSView {
         CATransaction.setDisableActions(true)
         backdrop.shapeLayer.path = path
         backdrop.shapeLayer.shadowPath = path
-        backdrop.shapeLayer.shadowOpacity = state == .expanded ? openShadowOpacity : 0
+        backdrop.shapeLayer.shadowOpacity = shadow(for: state).opacity
+        backdrop.shapeLayer.shadowRadius = shadow(for: state).radius
+        rim.path = path
         contentMask.path = path
         glassMask.path = path
         fadeMask.path = path
@@ -213,13 +233,20 @@ final class IslandView: NSView {
         animate(fadeMask, \.path, "path", to: path, toward: state)
         animate(edge, \.path, "path", to: path, toward: state)
         animate(core, \.path, "path", to: corePath(for: state, wings: wings, in: layout), toward: state)
-        let opacity: Float = state == .expanded ? openShadowOpacity : 0
-        let shadow = Motion.animation(toward: state)
-        shadow.keyPath = "shadowOpacity"
-        shadow.fromValue = backdrop.shapeLayer.presentation()?.shadowOpacity ?? backdrop.shapeLayer.shadowOpacity
-        shadow.toValue = opacity
-        backdrop.shapeLayer.shadowOpacity = opacity
-        backdrop.shapeLayer.add(shadow, forKey: "shadowOpacity")
+        animate(rim, \.path, "path", to: path, toward: state)
+        let target = shadow(for: state)
+        for (key, from, to) in [
+            ("shadowOpacity", CGFloat(backdrop.shapeLayer.presentation()?.shadowOpacity ?? backdrop.shapeLayer.shadowOpacity), CGFloat(target.opacity)),
+            ("shadowRadius", backdrop.shapeLayer.presentation()?.shadowRadius ?? backdrop.shapeLayer.shadowRadius, target.radius)
+        ] where from != to {
+            let change = Motion.animation(toward: state, floats: layout.floats)
+            change.keyPath = key
+            change.fromValue = from
+            change.toValue = to
+            backdrop.shapeLayer.add(change, forKey: key)
+        }
+        backdrop.shapeLayer.shadowOpacity = target.opacity
+        backdrop.shapeLayer.shadowRadius = target.radius
         CATransaction.commit()
 
         track(state, wings: wings)
@@ -237,7 +264,7 @@ final class IslandView: NSView {
         to path: CGPath,
         toward state: IslandState
     ) {
-        let animation = Motion.animation(toward: state)
+        let animation = Motion.animation(toward: state, floats: layout?.floats == true)
         animation.keyPath = key
         // Start from what is on screen, so a transition that interrupts another picks up mid-flight.
         animation.fromValue = layer.presentation()?[keyPath: property] ?? layer[keyPath: property]

@@ -163,6 +163,26 @@ public enum WingBudget {
         return Wings(leading: onLeft, trailing: onRight)
     }
 
+    /// Where an activity goes on a floating island, which stays centred and has no camera to keep clear of. In the menu
+    /// bar when both items have room there, the wider one giving up some width first; otherwise the whole island comes
+    /// below the menu bar, its items at their own width, clear of every menu and icon. `left` and `right` are the free
+    /// room beside the island's middle. A menu bar that cannot be read leaves it room for an icon and
+    /// a short figure.
+    public static func island(leading: CGFloat, trailing: CGFloat, left: CGFloat?, right: CGFloat?, readable: Bool = true) -> Wings {
+        guard leading > 0 || trailing > 0 else { return .none }
+        let side = readable ? min(left ?? .greatestFiniteMagnitude, right ?? .greatestFiniteMagnitude) : unreadRoom
+        guard side < (leading + trailing) / 2 else { return Wings(leading: leading, trailing: trailing) }
+        let narrow = min(leading, trailing), wide = side * 2 - narrow
+        guard wide >= min(max(leading, trailing), readableItem) else { return .beneath(leading: leading, trailing: trailing) }
+        return leading > trailing ? Wings(leading: wide, trailing: narrow) : Wings(leading: narrow, trailing: wide)
+    }
+
+    /// The room beside a floating island's middle when the menu bar cannot be read: it then reaches little further than
+    /// it does at rest.
+    static let unreadRoom: CGFloat = 52
+    /// Narrower than this, a line of text says too little.
+    static let readableItem: CGFloat = 64
+
     /// Where an activity goes on an island that shares the menu bar. Beside the camera when the menu bar leaves room
     /// for a wing; beneath it when it leaves none, when it cannot be read at all (`readable` false: no Accessibility),
     /// or when the user asked for it, so an activity never covers a menu or an icon and never vanishes. A side that
