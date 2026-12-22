@@ -18,6 +18,7 @@ Each release's section is what Col's update window and the GitHub release show. 
 - **At ease on a Mac with 8 GB**: Col keeps fewer full-size copied images there, and when macOS runs short of memory it
   lets go of what it can make again.
 - **Clearing the clipboard history** also forgets the full-size images it kept.
+- For developers: running the tests no longer takes the socket away from the Col that is installed and running.
 
 ## 3.6.0 (2026-12-21)
 

@@ -19,7 +19,7 @@ import ColCore
 /// Col Connect reaches some of the same routes from the network (`connect`), never the agents'.
 @MainActor
 final class ControlAPI {
-    let server = ControlServer()
+    let server: ControlServer
     private let custom: CustomActivities
     private let agents: AgentCenter
     private let widgets: WidgetCenter
@@ -30,7 +30,9 @@ final class ControlAPI {
     /// Reads the extensions folder again, after `colctl extensions install` or `remove`; answers how many there are.
     var reloadExtensions: (() -> Int)?
 
-    init(custom: CustomActivities, agents: AgentCenter, widgets: WidgetCenter, post: @escaping (Activity) -> Void, remove: @escaping (String) -> Void) {
+    init(custom: CustomActivities, agents: AgentCenter, widgets: WidgetCenter, server: ControlServer = ControlServer(),
+         post: @escaping (Activity) -> Void, remove: @escaping (String) -> Void) {
+        self.server = server
         self.custom = custom
         self.agents = agents
         self.widgets = widgets
