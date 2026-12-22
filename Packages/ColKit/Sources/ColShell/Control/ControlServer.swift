@@ -135,19 +135,25 @@ final class ControlServer: @unchecked Sendable {
     /// Called on the main actor for each request.
     var route: (@MainActor (HTTPRequest, @escaping Respond) -> Void)?
 
+    /// Where it listens, settled once: `stop` removes the file this server made, whatever `COL_SOCKET` says by then.
+    let socketURL: URL
     private let queue = DispatchQueue(label: "ch.rubencatalao.islet.control", attributes: .concurrent)
     private var listener: Int32 = -1
     private var source: DispatchSourceRead?
 
-    /// `COL_SOCKET` moves it, so a development build can run beside the installed Col without taking its socket.
-    static var socketURL: URL {
-        if let path = customSocket { return URL(fileURLWithPath: path) }
-        return supportFolder.appendingPathComponent("Col", isDirectory: true).appendingPathComponent("col.sock")
+    init(socketURL: URL = ControlServer.defaultSocketURL) {
+        self.socketURL = socketURL
     }
 
-    private static var customSocket: String? {
-        guard let path = ProcessInfo.processInfo.environment["COL_SOCKET"], !path.isEmpty else { return nil }
-        return path
+    /// `COL_SOCKET` moves it, so a development build can run beside the installed Col without taking its socket.
+    static var defaultSocketURL: URL {
+        if let path = ProcessInfo.processInfo.environment["COL_SOCKET"], !path.isEmpty { return URL(fileURLWithPath: path) }
+        return installedSocketURL
+    }
+
+    /// The installed Col's own.
+    private static var installedSocketURL: URL {
+        supportFolder.appendingPathComponent("Col", isDirectory: true).appendingPathComponent("col.sock")
     }
 
     private static var supportFolder: URL {
@@ -155,7 +161,7 @@ final class ControlServer: @unchecked Sendable {
     }
 
     func start() throws {
-        let url = Self.socketURL
+        let url = socketURL
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
             attributes: [.posixPermissions: 0o700]
@@ -181,7 +187,7 @@ final class ControlServer: @unchecked Sendable {
         source.setCancelHandler { close(fd) }
         source.resume()
         self.source = source
-        if Self.customSocket == nil { Self.answerAsIslet(in: Self.supportFolder) }
+        if url == Self.installedSocketURL { Self.answerAsIslet(in: Self.supportFolder) }
     }
 
     /// Islet listened on Application Support/Islet/islet.sock, and scripts written for it still call there. Its
@@ -199,7 +205,7 @@ final class ControlServer: @unchecked Sendable {
         // Only the Col that made the socket removes it.
         guard listener >= 0 else { return }
         listener = -1
-        unlink(Self.socketURL.path)
+        unlink(socketURL.path)
     }
 
     /// Whether a Col listens on the socket now. A file left by a Col that quit refuses the connection.

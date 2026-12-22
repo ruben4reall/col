@@ -155,7 +155,7 @@ final class IslandStageView: NSView {
 
     private func configure() {
         guard let island, let size, window != nil else { return }
-        let layout = IslandLayout(notch: Self.notch, size: size)
+        let layout = IslandLayout(notch: Self.notch, size: size, floating: IslandController.shared?.floatingStyle)
         islandLayout = layout
         let wings = machine.state == .expanded ? Wings.none : compactWings
         island.configure(layout, state: machine.state, wings: wings, scale: window?.backingScaleFactor ?? 2)

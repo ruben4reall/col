@@ -30,11 +30,9 @@ private let hookTool: URL? = {
 @Suite(.serialized) struct HookAnswerTests {
     private func withAPI(_ body: (AgentCenter, String) async throws -> Void) async throws {
         let socket = FileManager.default.temporaryDirectory.appendingPathComponent("ch-\(UUID().uuidString.prefix(8)).sock").path
-        setenv("COL_SOCKET", socket, 1)
-        defer { unsetenv("COL_SOCKET") }
         let agents = AgentCenter()
         let api = ControlAPI(custom: CustomActivities(), agents: agents, widgets: WidgetCenter(file: nil, definitions: []),
-                             post: { _ in }, remove: { _ in })
+                             server: ControlServer(socketURL: URL(fileURLWithPath: socket)), post: { _ in }, remove: { _ in })
         api.start()
         defer { api.stop() }
         try await body(agents, socket)

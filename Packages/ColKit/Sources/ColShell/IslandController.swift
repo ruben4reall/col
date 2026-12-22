@@ -68,6 +68,7 @@ public final class IslandController {
     private var restBlocked = false
     /// Says when a status item comes or goes, so the wings are measured again right then.
     private let menuBarWatcher = MenuBarWatcher()
+    private let memory = MemoryCare()
     /// The frontmost app is one the island steps aside for (Settings, Island).
     private var hiddenForApp = false
     let extensions = ExtensionRunner()
@@ -539,6 +540,8 @@ public final class IslandController {
 
     /// The notch of the island's screen, for an island drawn at its real size elsewhere.
     var notchMetrics: NotchMetrics? { layout?.notch }
+    /// How the island sits where there is no notch, for a copy of it drawn elsewhere.
+    var floatingStyle: FloatingStyle? { layout?.style }
     var screenForPreview: NSScreen? { screen }
 
     /// The models of this island with pages of their own, for the island the settings draw.
@@ -792,6 +795,12 @@ public final class IslandController {
             applySideRoom()
             return
         }
+        // `-ColMenuBarFull YES` fills the menu bar, as the menus of a large app do on a small screen.
+        if UserDefaults.standard.bool(forKey: "ColMenuBarFull") {
+            freeLeft = 0; freeRight = 0; restBlocked = layout.notch.hole != nil || !layout.notch.isHardware; menuBarReadable = true
+            applySideRoom()
+            return
+        }
         // Without Accessibility the menu bar cannot be read: activities go beneath the camera (or, on a pill, keep a
         // narrow wing), rather than over menus and icons Col cannot see.
         guard AXIsProcessTrusted() else {
@@ -803,6 +812,8 @@ public final class IslandController {
         menuBarReadable = true
         let notchLeft = screen.frame.minX + layout.notch.centerX - layout.notch.width / 2
         let notchRight = notchLeft + layout.notch.width
+        // A floating island at rest is wider than what its items keep between them.
+        let restSpill = layout.floats ? (layout.bareWidth - layout.notch.width) / 2 : 0
         // Accessibility measures from the top left of the main screen.
         let primaryHeight = NSScreen.screens.first?.frame.height ?? screen.frame.height
         let top = primaryHeight - screen.frame.maxY
@@ -837,7 +848,7 @@ public final class IslandController {
             // Only what was actually read keeps the resting island away.
             let readRight = [menus.rightStart, statusItemsEdge].compactMap { $0 }.min()
             let rightReach = (readRight ?? .greatestFiniteMagnitude) - WingBudget.margin
-            restBlocked = leftReach > notchLeft || rightReach < notchRight
+            restBlocked = leftReach > notchLeft - restSpill || rightReach < notchRight + restSpill
         }
         applySideRoom()
         if UserDefaults.standard.bool(forKey: "ColDebug") {
@@ -870,10 +881,18 @@ public final class IslandController {
             MainActor.assumeIsolated {
                 self?.measureMenuBar()
                 self?.refreshActivity()
+                // Longer or shorter menus also move the icons: they are read again, away from the main thread.
+                if self?.layout?.sharesMenuBar == true { MenuBarSpace.readAgentBars() }
             }
         }
         pendingMeasure = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+    }
+
+    /// An island without a notch to hide behind shows at rest, unless menus reach its place. A floating one has a place
+    /// below them.
+    private var restsInSight: Bool {
+        Preferences.showsIslandAtRest && (!restBlocked || layout?.floats == true)
     }
 
     /// Hands the tighter side's room to the layout, so the island swells under the pointer only as far as it may.
@@ -882,12 +901,16 @@ public final class IslandController {
         // A menu bar Col cannot read gets no swell at all beside the notch: the island only grows taller under the
         // pointer, as it does when a menu sits right against it.
         let room = menuBarReadable ? [freeLeft, freeRight].compactMap { $0 }.min() : 0
-        guard layout.sideRoom != room else { return }
+        // Menus in its place: a floating island waits right below them.
+        let crowded = layout.floats && restBlocked
+        let moves = layout.isCrowded != crowded
+        guard layout.sideRoom != room || moves else { return }
         layout.sideRoom = room
+        layout.isCrowded = crowded
         self.layout = layout
         islandView.updateLayout(layout)
-        islandView.restVisible = Preferences.showsIslandAtRest && !restBlocked
-        if machine.state == .peek { reshape(from: .peek) }
+        islandView.restVisible = restsInSight
+        if machine.state == .peek || (moves && machine.state == .collapsed) { reshape(from: machine.state) }
     }
 
     /// Spaces and the frontmost app changed: follow the active screen, and step aside in full screen.
@@ -976,7 +999,7 @@ public final class IslandController {
         panel.sharingType = Preferences.hiddenFromScreenCapture ? .none : .readOnly
         islandView.setGlass(Preferences.islandGlass)
         let style = layout.map { $0.notch.isHardware ? Preferences.notchStyle : Preferences.floatingStyle }
-        islandView.restVisible = Preferences.showsIslandAtRest && !restBlocked
+        islandView.restVisible = restsInSight
         if layout?.size != Preferences.islandSize || layout?.floating != style || layout?.wingLimit != Preferences.wingLimit {
             _ = machine.handle(.dismissed)
             islandView.dismissContent()
@@ -1091,6 +1114,12 @@ public final class IslandController {
             self?.refreshActivity()
         }
         menuBarWatcher.start()
+        memory.shed = { [weak self] in
+            guard let self else { return }
+            clipboard.shedOriginals()
+            if machine.state != .expanded { islandView.discardContent() }
+        }
+        memory.start()
         menuBarOwnerObservation = NSWorkspace.shared.observe(\.menuBarOwningApplication) { [weak self] _, _ in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.measureMenusSoon() } }
         }
@@ -1166,6 +1195,12 @@ public final class IslandController {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 MainActor.assumeIsolated { self?.showWhatsNewIfDue(force: true) }
             }
+        case "music":
+            // A song that plays nowhere, its cover from `-ColDemoImage <png>`: other players and Now Playing stay out of it.
+            let cover = UserDefaults.standard.string(forKey: "ColDemoImage").flatMap(NSImage.init(contentsOfFile:))
+            islandView.compact.register(cover?.cgImage(forProposedRect: nil, context: nil, hints: nil), for: "demo")
+            board.upsert(Activity(id: "demo", priority: .ambient, compact: CompactPresentation(leading: .image(key: "demo"), trailing: .equalizer(tint: .orange, playing: true)), updated: Date()))
+            refreshActivity()
         case "open":
             // Pressed with the pointer elsewhere, as a finger does it.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
@@ -1288,7 +1323,7 @@ public final class IslandController {
         if defaults.object(forKey: "ColIntro") != nil { return defaults.bool(forKey: "ColIntro") }
         guard Preferences.playsIntro, defaults.string(forKey: introVersionKey) != appVersion else { return false }
         let switches = ["ColDemo", "ColDemoShelf", "ColOpen", "ColWelcome", "ColSettings", "ColPrompt", "ColNoNotch", "ColCenterX",
-                        "ColWallpaper", "ColMenuBarFree", "ColDrawersDemo"]
+                        "ColWallpaper", "ColMenuBarFree", "ColDrawersDemo", "ColScreen"]
         guard !switches.contains(where: { defaults.object(forKey: $0) != nil }) else { return false }
         let session = CGSessionCopyCurrentDictionary() as? [String: Any]
         let locked = session?["CGSSessionScreenIsLocked"] as? Bool ?? false
@@ -1308,7 +1343,7 @@ public final class IslandController {
         // Col's icon on the left and four bars on the right, placed by the same rules as a song's.
         let presentation = CompactPresentation(leading: .symbol("app.fill"), trailing: .equalizer(tint: .white, playing: true))
         let wings = wingPlacement(for: presentation, layout: layout)
-        let side = (wings.beneath ? IslandLayout.beneathItem : max(14, layout.rowHeight - 14)) * 1.15
+        let side = (wings.beneath && !layout.floats ? IslandLayout.beneathItem : max(14, layout.itemRow - 14)) * 1.15
         let icon = AppIcons.draw(NSApp.applicationIconImage, pixels: Int((side * screen.backingScaleFactor).rounded(.up)))
         let intro = StartupIntro(StartupIntro.Setup(
             screen: screen, layout: layout, wings: wings, restVisible: islandView.restVisible,
@@ -1350,6 +1385,7 @@ public final class IslandController {
         lockScreen.stop()
         desktopLyrics.stop()
         media.stop()
+        memory.stop()
         api.stop()
         ConnectCenter.shared.server.stop()
     }
@@ -1414,9 +1450,14 @@ public final class IslandController {
     /// resting pill that menus reach shows nothing at all.
     private func wingPlacement(for presentation: CompactPresentation?, layout: IslandLayout) -> Wings {
         let beneath = islandView.compact.beneathWings(for: presentation, layout: layout)
+        if layout.floats {
+            if restBlocked { return beneath }
+            let widths = islandView.compact.wingWidths(for: presentation, layout: layout)
+            return WingBudget.island(leading: widths.leading, trailing: widths.trailing, left: freeLeft, right: freeRight, readable: menuBarReadable)
+        }
         // Menus or icons reach the middle of the menu bar: an island around a hole shows the activity under it.
         if restBlocked { return layout.canHangBeneath ? beneath : .none }
-        let requested = islandView.compact.wingWidths(for: presentation, rowHeight: layout.rowHeight)
+        let requested = islandView.compact.wingWidths(for: presentation, layout: layout)
         guard layout.sharesMenuBar else { return Wings(leading: requested.leading, trailing: requested.trailing) }
         return WingBudget.placement(
             leading: requested.leading,
@@ -1435,7 +1476,8 @@ public final class IslandController {
     /// arrives, then tucks into the notch, where hovering or opening the island finds it. What needs the user, brief
     /// displays, and every activity of someone who chose to keep them beneath the camera, stay.
     private func tuckedBeneath(_ wings: Wings, current: Activity?, now: Date) -> Wings {
-        guard wings.beneath, !Preferences.activitiesBeneath, let current, current.priority < .alert else {
+        let stays = Preferences.activitiesBeneath && layout?.floats != true
+        guard wings.beneath, !stays, let current, current.priority < .alert else {
             if !wings.beneath { beneathSince = nil }
             beneathTimer?.cancel()
             return wings
@@ -1520,6 +1562,11 @@ public final class IslandController {
 
     /// The screen with the notch (or else the built-in one), or the screen with the active window, as chosen.
     private static func notchScreen() -> NSScreen? {
+        // `-ColScreen 1` puts the island on another screen, counted from 0, to work on it there.
+        if UserDefaults.standard.object(forKey: "ColScreen") != nil {
+            let index = UserDefaults.standard.integer(forKey: "ColScreen")
+            if NSScreen.screens.indices.contains(index) { return NSScreen.screens[index] }
+        }
         if Preferences.displayChoice == "main", let main = NSScreen.main { return main }
         return NSScreen.screens.first { $0.safeAreaInsets.top > 0 }
             ?? NSScreen.screens.first { CGDisplayIsBuiltin(($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) ?? 0) != 0 }
@@ -1552,14 +1599,15 @@ public final class IslandController {
         let shift = UserDefaults.standard.double(forKey: "ColCenterX")
         if !notch.isHardware || example, shift > 0 { notch.centerX = shift }
         let style = notch.isHardware ? Preferences.notchStyle : Preferences.floatingStyle
-        let layout = IslandLayout(notch: notch, size: Preferences.islandSize, floating: style, sideRoom: self.layout?.sideRoom,
+        var layout = IslandLayout(notch: notch, size: Preferences.islandSize, floating: style, sideRoom: self.layout?.sideRoom,
                                   wingLimit: Preferences.wingLimit)
+        layout.isCrowded = layout.floats && restBlocked
         islandView.compact.wingLimit = layout.wingLimit
         self.layout = layout
         panel.sharingType = Preferences.hiddenFromScreenCapture ? .none : .readOnly
 
         let state = machine.state
-        islandView.restVisible = Preferences.showsIslandAtRest && !restBlocked
+        islandView.restVisible = restsInSight
         islandView.configure(layout, state: state, wings: effectiveWings, scale: screen.backingScaleFactor)
         islandView.setGlass(Preferences.islandGlass)
         resizeWindow(to: layout.windowSize(for: state, wings: effectiveWings))
@@ -1577,6 +1625,8 @@ public final class IslandController {
         place()
         // The island may hang on another screen now: full screen there is what counts.
         followFullScreen()
+        // A bar per display: the new ones are watched too.
+        menuBarWatcher.start()
     }
 
     /// Resizes the panel around the notch and re-pins the canvas to its top centre, so the island stays put on

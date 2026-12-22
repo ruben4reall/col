@@ -222,10 +222,10 @@ enum Preferences {
         set { defaults.set(newValue, forKey: "hidesInFullScreen"); changed() }
     }
 
-    /// How the island looks on a screen without a notch: a pill in the menu bar by default, as the iPhone's island
-    /// sits in its status bar.
+    /// How the island looks on a screen without a notch: one that floats by default, at rest in the menu bar as the
+    /// iPhone's sits in its status bar.
     static var floatingStyle: FloatingStyle {
-        get { FloatingStyle(rawValue: defaults.string(forKey: "floatingStyle") ?? "") ?? .pill }
+        get { FloatingStyle(rawValue: defaults.string(forKey: "floatingStyle") ?? "") ?? .island }
         set { defaults.set(newValue.rawValue, forKey: "floatingStyle"); changed() }
     }
 

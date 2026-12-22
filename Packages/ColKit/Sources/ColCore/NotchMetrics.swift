@@ -45,6 +45,8 @@ public struct NotchMetrics: Equatable, Sendable {
     static let fallbackHeight: CGFloat = 24
     /// The pill's resting width: about the proportions of the iPhone's island, at the height of the menu bar.
     static let pillWidth: CGFloat = 72
+    /// Room between the two items of a floating island: it has no camera to keep clear of.
+    static let islandMiddle: CGFloat = 32
 
     /// Reads the notch, or the hole, from what `NSScreen` reports: the safe area's top inset and the two menu bar areas
     /// that flank the camera. A screen without either gets an island centred in its menu bar: the size of a notch, or a
@@ -71,7 +73,11 @@ public struct NotchMetrics: Equatable, Sendable {
             }
         }
         let height = menuBarHeight > 0 ? menuBarHeight : fallbackHeight
-        let width = floating == .pill ? pillWidth : fallbackWidth
+        let width = switch floating {
+        case .island: islandMiddle
+        case .pill: pillWidth
+        case .notch, .below: fallbackWidth
+        }
         return NotchMetrics(width: width, height: height, centerX: screenWidth / 2, isHardware: false)
     }
 

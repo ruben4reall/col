@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The row beside the camera: a tab for every page, then Live and Settings. Pages fill the left of the camera and
 /// continue on its right when they do not fit; Settings always ends the row. The battery is the Battery page's own
-/// icon, drawn at the size of the others.
+/// icon, drawn at the size of the others. A floating island has no camera: its pages follow one another in one run.
 struct TopBar: View {
     let navigation: IslandNavigation
     let agents: AgentCenter
@@ -16,13 +16,18 @@ struct TopBar: View {
 
     /// From the island's edge to the first tab, and from the camera to the tabs on either side.
     private static let edge: CGFloat = 12
+    /// On a floating island, further in: its four corners are round.
+    private static let roundEdge: CGFloat = 16
     private static let cameraGap: CGFloat = 10
 
     var body: some View {
         GeometryReader { proxy in
-            let room = (proxy.size.width - Self.edge * 2 - notchWidth - Self.cameraGap) / 2
+            let edge = notchWidth > 0 ? Self.edge : Self.roundEdge
+            let span = proxy.size.width - edge * 2 - Self.cameraGap
             let pages = navigation.tabs
-            let plan = TabRow.plan(pages: pages.count, buttons: buttonCount, room: room)
+            let plan = notchWidth > 0
+                ? TabRow.plan(pages: pages.count, buttons: buttonCount, room: (span - notchWidth) / 2)
+                : TabRow.plan(pages: pages.count, buttons: buttonCount, span: span)
             let cell = plan?.cell ?? TabRow.roomyCell
             HStack(spacing: 0) {
                 Group {
@@ -66,7 +71,7 @@ struct TopBar: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .padding(.horizontal, Self.edge)
+            .padding(.horizontal, edge)
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
     }

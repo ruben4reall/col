@@ -2,6 +2,24 @@
 
 Each release's section is what Col's update window and the GitHub release show. Dates are in ISO format.
 
+## Unreleased
+
+- **An island that floats, for Macs without a notch**, such as MacBook Neo, and for external displays. At rest it is a
+  small capsule in the menu bar. With music, a timer or an agent it grows and comes forward, its cover and figures large
+  enough to read on a small screen, and it opens into a card clear of every edge, its pages in one row. When an app's
+  menus need its place, it slips right below them and leaves a slim handle to open it from. If you had already chosen
+  how the island looks there, nothing changes: Settings, Appearance, On screens without a notch.
+- **Lighter over a day**: on macOS 27, Col's memory grew by a little every minute it ran, because of how
+  it listened to the menu bar, and shutting the lid once left two hidden windows the size of the screen in memory. After
+  a day of use Col could weigh over 100 MB. Both are gone.
+- **Less work while you move the pointer**: with icons tucked away in drawers, Col followed every move of the pointer to
+  know when it reached the clock. It now looks only as often as the distance to the clock calls for, and not at all once
+  the pointer rests.
+- **At ease on a Mac with 8 GB**: Col keeps fewer full-size copied images there, and when macOS runs short of memory it
+  lets go of what it can make again.
+- **Clearing the clipboard history** also forgets the full-size images it kept.
+- For developers: running the tests no longer takes the socket away from the Col that is installed and running.
+
 ## 3.6.0 (2026-12-21)
 
 - **Every agent session has its own page**: click a session in the island and see all of it: its title, what it does

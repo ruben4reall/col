@@ -166,6 +166,17 @@ enum MenuBarSpace {
         return items
     }
 
+    /// MenuBarAgent's windows, one or more per display: the menu bars themselves.
+    fileprivate static func bars(of pid: pid_t) -> [AXUIElement] {
+        let element = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(element, 0.1)
+        var windows: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &windows) == .success else { return [] }
+        let bars = windows as? [AXUIElement] ?? []
+        for bar in bars { AXUIElementSetMessagingTimeout(bar, 0.1) }
+        return bars
+    }
+
     private static func children(of element: AXUIElement) -> [AXUIElement] {
         var children: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &children) == .success else { return [] }
@@ -189,14 +200,19 @@ enum MenuBarSpace {
 
 /// Tells when a status item comes, goes or changes width, so the wings are measured again then and only then.
 ///
-/// On macOS 27 MenuBarAgent draws every status item and reports these changes through Accessibility, including its
-/// chevron for hidden items, which comes and goes by itself right beside the notch. Earlier systems have no single
-/// owner to watch; apps launching and quitting stand in for it there.
+/// On macOS 27 MenuBarAgent draws every status item and reports these changes through Accessibility. Its bars are watched
+/// one by one, never the app itself: watching the app makes macOS keep a queue for every process that has ever lent it
+/// an icon, and never let one go (15,600 of them after a day, `gExecutionQueueCache` in HIServices). What the bars do
+/// not say is asked instead: apps launching and quitting, and the app that owns the menu bar changing, which is when the
+/// chevron for hidden items comes and goes beside the notch. Earlier systems have no single owner to watch; there, the
+/// launches stand in for it too.
 @MainActor
 final class MenuBarWatcher {
     var onChange: (() -> Void)?
     private var observer: AXObserver?
     private var watched: pid_t = 0
+    /// How many of its bars are watched: one per display and more, they come and go with the displays.
+    private var watchedBars = 0
     private var pending: Task<Void, Never>?
     private var relaunch: NSObjectProtocol?
 
@@ -220,7 +236,8 @@ final class MenuBarWatcher {
     private func attach() {
         guard AXIsProcessTrusted(), let agent = MenuBarSpace.menuBarAgent else { return }
         let pid = agent.processIdentifier
-        guard observer == nil || pid != watched else { return }
+        let bars = MenuBarSpace.bars(of: pid)
+        guard !bars.isEmpty, observer == nil || pid != watched || bars.count != watchedBars else { return }
         detach()
         var created: AXObserver?
         let callback: AXObserverCallback = { _, _, _, refcon in
@@ -229,16 +246,18 @@ final class MenuBarWatcher {
             MainActor.assumeIsolated { watcher.changed() }
         }
         guard AXObserverCreate(pid, callback, &created) == .success, let created else { return }
-        let element = AXUIElementCreateApplication(pid)
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         var any = false
-        for name in [kAXLayoutChangedNotification, kAXCreatedNotification, kAXUIElementDestroyedNotification] {
-            any = AXObserverAddNotification(created, element, name as CFString, refcon) == .success || any
+        for bar in bars {
+            for name in [kAXLayoutChangedNotification, kAXCreatedNotification, kAXUIElementDestroyedNotification] {
+                any = AXObserverAddNotification(created, bar, name as CFString, refcon) == .success || any
+            }
         }
         guard any else { return }
         CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(created), .defaultMode)
         observer = created
         watched = pid
+        watchedBars = bars.count
     }
 
     private func detach() {
@@ -247,6 +266,7 @@ final class MenuBarWatcher {
         }
         observer = nil
         watched = 0
+        watchedBars = 0
     }
 
     /// Changes come in bursts (an item added reports several layouts): measure once they have settled.

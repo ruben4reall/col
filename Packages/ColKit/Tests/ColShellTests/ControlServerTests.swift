@@ -34,9 +34,7 @@ import Testing
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let path = folder.appendingPathComponent("col.sock").path
-        setenv("COL_SOCKET", path, 1)
-        defer { unsetenv("COL_SOCKET") }
-        let server = ControlServer()
+        let server = ControlServer(socketURL: URL(fileURLWithPath: path))
         let left = Flag()
         server.route = { request, respond in
             if request.path == "/wait" {
@@ -82,6 +80,23 @@ import Testing
         // Generous: on a busy machine the main thread, where routes run, may be held for seconds by other tests.
         for _ in 0..<1200 where !left.value { try await Task.sleep(for: .milliseconds(25)) }
         #expect(left.value)
+    }
+
+    /// Two servers side by side, as a development build and the installed Col: the one that stops takes its own
+    /// socket away and no other.
+    @Test func aServerThatStopsLeavesTheOthersTheirSocket() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("col-\(UUID().uuidString.prefix(8))")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let one = ControlServer(socketURL: folder.appendingPathComponent("one.sock"))
+        let other = ControlServer(socketURL: folder.appendingPathComponent("other.sock"))
+        try one.start()
+        try other.start()
+        other.stop()
+        #expect(!FileManager.default.fileExists(atPath: other.socketURL.path))
+        #expect(ControlServer.isAnswered(at: one.socketURL))
+        one.stop()
+        #expect(!FileManager.default.fileExists(atPath: one.socketURL.path))
     }
 
     @Test func readsARequestAndItsBody() throws {

@@ -27,8 +27,8 @@
 
 Col turns the top of your screen into a living island. While you work, it shows what matters beside the camera: the
 song playing and its lyrics, your AirPods connecting, the volume, your next meeting, a build running, an AI agent
-waiting for you. Hover or click, and it opens. On a Mac without a notch it is a small pill in the menu bar, the way
-the iPhone's island sits in its status bar.
+waiting for you. Hover or click, and it opens. On a Mac without a notch, such as MacBook Neo, it is an island that
+floats: a small capsule in the menu bar, the way the iPhone's sits in its status bar.
 
 Col is free and open source: a native Swift app on the Mac, with native editions for Windows and Linux. It does what
 the best notch apps do, then opens the notch to your scripts, your devices and your AI agents. It was called Islet
@@ -43,7 +43,7 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
     <td align="center" width="50%">
       <img src="docs/images/readme-pill.gif" alt="Col on a Mac without a notch: the pill in the menu bar plays its intro, shows a song, then opens" width="100%"><br>
       <b>A Mac without a notch</b><br>
-      <sub>A pill in the menu bar, clear of the top edge. Or Col's own notch, or a capsule below the menu bar.</sub>
+      <sub>An island that floats in the menu bar, clear of every edge. Or Col's own notch, or a capsule below the menu bar.</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/images/readme-windows.gif" alt="Col on Windows: the pill at the top of the screen plays its intro, shows a song, then opens on its lyrics" width="100%"><br>
@@ -134,7 +134,8 @@ Every picture here is the app itself, filmed as it runs, with a demo song and no
   measured again the moment an icon comes or goes (macOS 27's » button included). When the menu bar leaves no room
   beside the notch, the activity slips into a slim strip beneath the camera, then tucks back into the notch. The
   island steps aside in full screen and in front of the apps you pick. On a Mac without a notch, or an external
-  display, it is a pill in the menu bar, Col's own notch, or a capsule below the menu bar.
+  display, it floats: a capsule in the menu bar that grows with an activity and slips below when menus need its place.
+  Or choose a pill that stays inside the menu bar, Col's own notch, or a capsule below the menu bar.
 - **Liquid Glass.** On macOS 26 the open island keeps a black body, so its text never sits over your windows, and the
   glass shows on its rim: Liquid (a clear pane that bends the desktop behind it), Transparent, Tinted or all Black,
   your choice, as for macOS's own glass.
@@ -343,8 +344,8 @@ opens and thrown away as it closes, and the Liquid Glass under them only draws w
 
 - macOS 14 Sonoma or later, Apple silicon and Intel, up to macOS 27.
 - **In the notch** on MacBook Pro 14 and 16 inch (2021 and later) and MacBook Air 13 and 15 inch (M2 and later).
-- **A pill in the menu bar** on every other Mac and on external displays, clear of the top edge; or Col's own notch,
-  or a capsule below the menu bar (Settings, Appearance, Shape).
+- **Floating** on every other Mac, MacBook Neo included, and on external displays; or a pill that stays inside the menu
+  bar, Col's own notch, or a capsule below the menu bar (Settings, Appearance, Shape).
 - **Around the camera** on the MacBook Pro with a touch display and Apple's own Dynamic Island (OLED, November 2026):
   Col becomes a capsule that leaves Apple's island its room, and answers to a finger. Built from the measurements
   published for that Mac, not tried on one yet. Below the menu bar (Settings, Appearance, Shape) stays available.

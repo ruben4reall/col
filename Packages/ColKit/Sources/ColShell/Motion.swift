@@ -5,7 +5,10 @@ import ColCore
 /// without a bounce so the island tucks back into the notch cleanly.
 @MainActor
 enum Motion {
-    static func animation(toward state: IslandState) -> CABasicAnimation {
+    ///
+    /// A floating island has no notch to tuck into: it settles with a touch of give instead, like something that hangs
+    /// in the air.
+    static func animation(toward state: IslandState, floats: Bool = false) -> CABasicAnimation {
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             let fade = CABasicAnimation()
             fade.duration = 0.2
@@ -17,7 +20,7 @@ enum Motion {
         case .expanded: CASpringAnimation(perceptualDuration: 0.5 * factor, bounce: 0.22)
         // The pointer brings the peek on all day long: the quietest of the three, a touch of give and no wobble.
         case .peek: CASpringAnimation(perceptualDuration: 0.35 * factor, bounce: 0.2)
-        case .collapsed: CASpringAnimation(perceptualDuration: 0.38 * factor, bounce: 0)
+        case .collapsed: CASpringAnimation(perceptualDuration: (floats ? 0.45 : 0.38) * factor, bounce: floats ? 0.18 : 0)
         }
         spring.duration = spring.settlingDuration
         return spring

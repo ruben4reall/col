@@ -113,6 +113,28 @@ import Testing
         surface.close()
     }
 
+    /// A hidden window keeps a picture the size of the screen: at rest there is none left.
+    @Test(.enabled(if: MTLCreateSystemDefaultDevice() != nil, "needs a GPU"))
+    func aFoldThatIsOverLeavesNoWindow() throws {
+        let controller = OverlayController(renderer: try GlassRenderer(), lockSpace: nil)
+        controller.configure(configuration(display))
+        #expect(controller.heldSurfaces.isEmpty)
+        controller.setDesktopSnapshot(TestPictures.snapshot())
+        controller.show(.desktop)
+        controller.render(.desktop, progress: 0.5)
+        #expect(controller.heldSurfaces == [.desktop])
+        controller.hide(.desktop, fade: 0)
+        // The picture is kept a second, for a lid that comes straight back down.
+        #expect(controller.heldSurfaces == [.desktop])
+        controller.releaseDesktopSnapshot()
+        #expect(controller.heldSurfaces.isEmpty)
+        controller.show(.desktop)
+        #expect(controller.visibleSurfaces == [.desktop])
+        // Without a picture, hiding is enough.
+        controller.hide(.desktop, fade: 0)
+        #expect(controller.heldSurfaces.isEmpty)
+    }
+
     @Test func pausingRemovesTheSurfaces() {
         let controller = OverlayController(renderer: nil, lockSpace: nil)
         controller.configure(configuration(display))

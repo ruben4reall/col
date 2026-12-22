@@ -13,6 +13,10 @@ final class DesktopSurface {
     private let basic: BasicOverlayView
     private var configuration: SurfaceConfiguration
     private(set) var isVisible = false
+    /// Hidden, and still leaving the screen.
+    private(set) var isFading = false
+    /// A picture waits for the next fold, or for its release.
+    var holdsPicture: Bool { glass?.hasSource ?? false }
     /// When the wallpaper arrived, in host time; nil while there is none.
     private var wallpaperArrivedAt: Double?
 
@@ -96,6 +100,7 @@ final class DesktopSurface {
 
     func show() {
         isVisible = true
+        isFading = false
         window.present()
     }
 
@@ -111,9 +116,14 @@ final class DesktopSurface {
         if !basic.isHidden { basic.render(progress: progress) }
     }
 
-    func hide(fade: Double) {
+    func hide(fade: Double, completion: @escaping @MainActor () -> Void = {}) {
         isVisible = false
-        window.dismiss(fade: fade) { [weak self] in self?.glass?.rest() }
+        isFading = true
+        window.dismiss(fade: fade) { [weak self] in
+            self?.isFading = false
+            self?.glass?.rest()
+            completion()
+        }
     }
 
     func close() {

@@ -46,12 +46,12 @@ final class CompactRenderer {
 
     /// Width each wing needs to show its item of `presentation` comfortably: an icon's wing stays an icon's width
     /// beside a line of text. A side without an item asks for nothing.
-    func wingWidths(for presentation: CompactPresentation?, rowHeight: CGFloat) -> (leading: CGFloat, trailing: CGFloat) {
+    func wingWidths(for presentation: CompactPresentation?, layout: IslandLayout) -> (leading: CGFloat, trailing: CGFloat) {
         guard let presentation else { return (0, 0) }
-        let side = WingSlot.side(for: rowHeight)
+        let side = WingSlot.side(for: layout.itemRow), padding = WingSlot.padding(in: layout)
         func width(_ item: CompactItem?) -> CGFloat {
             guard let item else { return 0 }
-            return itemWidth(item, side: side, textLimit: wingLimit - WingSlot.padding * 2) + WingSlot.padding * 2
+            return itemWidth(item, side: side, textLimit: wingLimit - padding * 2) + padding * 2
         }
         return (width(presentation.leading), width(presentation.trailing))
     }
@@ -60,6 +60,11 @@ final class CompactRenderer {
     /// item leaves of the camera's width.
     func beneathWings(for presentation: CompactPresentation?, layout: IslandLayout) -> Wings {
         guard let presentation, presentation.leading != nil || presentation.trailing != nil else { return .none }
+        if layout.floats {
+            // Below the menu bar, a floating island is the same island, its items at their own width.
+            let widths = wingWidths(for: presentation, layout: layout)
+            return .beneath(leading: widths.leading, trailing: widths.trailing)
+        }
         let side = IslandLayout.beneathItem
         let room = layout.beneathRoom
         let both = presentation.leading != nil && presentation.trailing != nil
@@ -94,8 +99,8 @@ final class CompactRenderer {
 
     /// Shows `presentation`, positioning each item in the middle of its wing.
     func show(_ presentation: CompactPresentation?, layout: IslandLayout, wings: Wings, canvasHeight: CGFloat) {
-        let beneath = wings.beneath && layout.canHangBeneath
-        let side = beneath ? IslandLayout.beneathItem : WingSlot.side(for: layout.rowHeight)
+        let beneath = wings.beneath && layout.canHangBeneath && !layout.floats
+        let side = beneath ? IslandLayout.beneathItem : WingSlot.side(for: layout.itemRow)
         for (slot, item, isLeading) in [(leading, presentation?.leading, true), (trailing, presentation?.trailing, false)] {
             let center = layout.wingCenter(leading: isLeading, wings: wings)
             // Canvas coordinates are top-left; the layer tree is bottom-left.
@@ -107,7 +112,7 @@ final class CompactRenderer {
                 width = wing
             } else {
                 // A wing narrowed to spare the menu bar narrows its item too; text then glides or truncates.
-                let room = max(0, wing - WingSlot.padding * 2)
+                let room = max(0, wing - WingSlot.padding(in: layout) * 2)
                 width = min(item.map { itemWidth($0, side: side, textLimit: room) } ?? 0, room)
             }
             // A line of text needs its full height, even in the slimmer strip beneath the camera.
@@ -154,7 +159,8 @@ final class CompactRenderer {
 /// One wing: a container that crossfades when the item changes, holding the layers of the current item.
 @MainActor
 private final class WingSlot {
-    static let padding: CGFloat = 7
+    /// Around an item in its wing; more in a floating island, whose ends are round.
+    static func padding(in layout: IslandLayout) -> CGFloat { layout.floats ? 9 : 7 }
     static func side(for rowHeight: CGFloat) -> CGFloat { max(14, rowHeight - 14) }
 
     let container = CALayer()

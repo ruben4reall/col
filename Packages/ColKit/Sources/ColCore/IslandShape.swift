@@ -118,6 +118,10 @@ public enum IslandSize: String, CaseIterable, Sendable, Codable {
 
 /// How the island sits on a screen without a notch, where Col draws all of it.
 public enum FloatingStyle: String, CaseIterable, Sendable, Codable {
+    /// An island that floats, for a Mac with nothing at the top of its screen, such as a MacBook Neo. A capsule inside
+    /// the menu bar at rest, it grows and comes forward with an activity, opens into a card clear of every edge, and
+    /// slips below the menu bar when an app's menus need its place.
+    case island
     /// A small capsule inside the menu bar, clear of the top edge, the way the iPhone's island sits in its status bar.
     case pill
     /// A notch drawn by Col, hanging from the top edge like the camera housing of a MacBook.
@@ -138,6 +142,8 @@ public struct IslandLayout: Equatable, Sendable {
     /// Free room beside the resting island on its tighter side, up to the nearest menu or icon, margin taken; nil when
     /// unknown. The swell under the pointer stays inside it.
     public var sideRoom: CGFloat?
+    /// The app's menus reach the middle of the menu bar: a floating island waits right below them, as a slim handle.
+    public var isCrowded = false
     /// Widest a wing of the compact island may ever grow, whatever the setting: the canvas makes room for it.
     public static let maximumWing: CGFloat = 160
     /// Widest a wing grows by default, so a long title never swallows the menu bar.
@@ -172,11 +178,26 @@ public struct IslandLayout: Equatable, Sendable {
     /// The island is a capsule around a camera in a hole of the screen.
     public var circlesCamera: Bool { notch.hole != nil && style == .pill }
 
-    /// Height of the row the camera is in: what the closed island's items and the open island's tabs are centred on.
-    public var rowHeight: CGFloat { circlesCamera ? pillHeight : notch.height }
+    /// The island floats, with no camera to go around: both its items sit at its two ends, and it stays centred.
+    public var floats: Bool { style == .island }
+
+    /// Height of the open island's first row: the camera's, or on a floating island one its round corners leave room in.
+    public var rowHeight: CGFloat {
+        if floats { return max(notch.height, Self.cardRow) }
+        return circlesCamera ? pillHeight : notch.height
+    }
+
+    /// Height of the row the closed island's items are sized for.
+    public var itemRow: CGFloat { floats ? islandHeight + 2 : rowHeight }
+
+    /// Width of the camera the open island's first row keeps clear; none on a floating island.
+    public var cameraWidth: CGFloat { floats ? 0 : notch.width }
 
     /// Width of the island with nothing to show.
-    var bareWidth: CGFloat { circlesCamera ? notch.hole?.width ?? notch.width : notch.width }
+    public var bareWidth: CGFloat {
+        if floats { return (restHeight * Self.restProportion).rounded() }
+        return circlesCamera ? notch.hole?.width ?? notch.width : notch.width
+    }
 
     /// The island sits in the menu bar row, where menus and icons around it must stay clear: under a real notch, as a
     /// drawn notch, or as a pill.
@@ -184,7 +205,7 @@ public struct IslandLayout: Equatable, Sendable {
 
     /// An activity with no room beside the camera can go beneath it: in a strip of the island that hangs from the top
     /// edge, as a real or a drawn notch, or in a small capsule of its own under a camera in a hole.
-    public var canHangBeneath: Bool { style == nil || style == .notch || circlesCamera }
+    public var canHangBeneath: Bool { style == nil || style == .notch || circlesCamera || floats }
 
     /// Height of the strip beneath the camera, its items' height, and how far they keep from its rounded corners.
     public static let beneathHeight: CGFloat = 22
@@ -219,6 +240,8 @@ public struct IslandLayout: Equatable, Sendable {
         switch style {
         case nil, .notch?:
             return shape
+        case .island?:
+            return floatingShape(for: state, wings: wings)
         case .below?:
             // Below the menu bar the island floats, a capsule when closed.
             shape.gap = notch.height + Self.floatingGap
@@ -255,6 +278,52 @@ public struct IslandLayout: Equatable, Sendable {
     /// Height of the floating capsule, and its distance below the menu bar.
     static let floatingHeight: CGFloat = 34
     static let floatingGap: CGFloat = 6
+
+    // MARK: The floating island
+
+    /// The iPhone's island is this many times as wide as it is tall.
+    static let restProportion: CGFloat = 3.4
+    /// Distance from the top edge down to the open island: clear of it, like a card held in front of the desktop.
+    static let cardGap: CGFloat = 8
+    static let cardRow: CGFloat = 36
+    static let cardCorner: CGFloat = 32
+    /// The handle left below the menu bar while menus have the island's place.
+    static let handle = CGSize(width: 40, height: 5)
+    static let handleGap: CGFloat = 3
+    /// How much taller it grows under the pointer.
+    static let islandRise: CGFloat = 4
+    /// Around the closed island, for the shadow it floats on.
+    static let restMargin: CGFloat = 14
+
+    /// At rest it sits inside the menu bar, its margins even above and below.
+    var restHeight: CGFloat { max(20, notch.height - 6) }
+    var restGap: CGFloat { max(2, (notch.height - restHeight) / 2) }
+    /// With an activity it comes forward, a little past the menu bar, so a cover or an icon can be told at a glance on
+    /// a small screen too.
+    var islandHeight: CGFloat { max(restHeight, min(max(notch.height + 2, 28), 34)) }
+
+    private func floatingShape(for state: IslandState, wings: Wings) -> IslandShape {
+        let wings = wings.clamped(to: wingLimit)
+        func capsule(_ width: CGFloat, _ height: CGFloat, gap: CGFloat) -> IslandShape {
+            IslandShape(width: width, height: height, earRadius: 0, cornerRadius: height / 2, gap: gap)
+        }
+        if state == .expanded {
+            return IslandShape(width: size.open.width, height: rowHeight + size.open.content, earRadius: 0, cornerRadius: Self.cardCorner, gap: Self.cardGap)
+        }
+        let below = notch.height + Self.floatingGap
+        let peek = state == .peek
+        if wings.isEmpty {
+            if isCrowded {
+                return peek ? capsule(bareWidth, restHeight + Self.islandRise, gap: below)
+                    : capsule(Self.handle.width, Self.handle.height, gap: notch.height + Self.handleGap)
+            }
+            return capsule(bareWidth + (peek ? peekSwell(wings) : 0), restHeight + (peek ? Self.islandRise : 0), gap: restGap)
+        }
+        let span = wings.leading + wings.trailing
+        // A single item sits in the middle: there is nothing to keep it to one side of.
+        let width = wings.leading > 0 && wings.trailing > 0 ? notch.width + span : max(bareWidth, span + notch.width / 2)
+        return capsule(width + (peek && wings.beneath ? 8 : 0), islandHeight + (peek ? Self.islandRise : 0), gap: wings.beneath ? below : restGap)
+    }
 
     /// Distance between the pill and the top edge, and its height: centred in the menu bar.
     var pillInset: CGFloat { notch.hole?.inset ?? max(2, min(3, (notch.height - 16) / 2)) }
@@ -306,6 +375,8 @@ public struct IslandLayout: Equatable, Sendable {
         guard let sideRoom else { return Self.peekSwell }
         // Around a hole the room is measured from what the island keeps clear, and the bare island is well inside it.
         if circlesCamera { return sideRoom > 0 ? Self.peekSwell : 0 }
+        // The room is measured from the middle its items keep clear, and the floating island at rest is wider than it.
+        if floats { return min(Self.peekSwell, max(0, sideRoom * 2 - (bareWidth - notch.width))).rounded(.down) }
         let ear = style == .pill ? 0 : Self.ear
         return min(Self.peekSwell, max(0, (sideRoom - ear) * 2)).rounded(.down)
     }
@@ -316,7 +387,8 @@ public struct IslandLayout: Equatable, Sendable {
     public func windowSize(for state: IslandState, wings: Wings = .none) -> CGSize {
         let shape = shape(for: state, wings: wings)
         guard state == .expanded else {
-            return CGSize(width: shape.outerWidth + abs(shape.offset) * 2, height: shape.gap + shape.height)
+            let margin = floats ? Self.restMargin : 0
+            return CGSize(width: shape.outerWidth + (abs(shape.offset) + margin) * 2, height: shape.gap + shape.height + margin)
         }
         return CGSize(width: shape.outerWidth + Self.shadowMargin * 2, height: shape.gap + shape.height + Self.shadowMargin)
     }
@@ -330,6 +402,12 @@ public struct IslandLayout: Equatable, Sendable {
     /// Where a wing's item sits, centred in the wing beside the camera, top-left origin.
     public func wingCenter(leading: Bool, wings: Wings) -> CGPoint {
         let wings = wings.clamped(to: wingLimit)
+        if floats {
+            let closed = shape(for: .collapsed, wings: wings)
+            let both = wings.leading > 0 && wings.trailing > 0
+            let x = both ? (closed.width - (leading ? wings.leading : wings.trailing)) / 2 : 0
+            return CGPoint(x: canvasSize.width / 2 + (leading ? -x : x), y: closed.gap + closed.height / 2)
+        }
         if wings.beneath, canHangBeneath {
             // The items of the strip sit against its two ends, below the camera.
             let collapsed = shape(for: .collapsed, wings: wings)
@@ -354,7 +432,9 @@ public struct IslandLayout: Equatable, Sendable {
     /// above it too, so a pointer pushed against the top edge of the screen still finds it.
     public func hoverFrame(for state: IslandState, wings: Wings = .none) -> CGRect {
         let frame = frame(for: state, wings: wings)
-        guard style == .pill, frame.minY < notch.height else { return frame }
+        // Below the menu bar, a slim handle takes a few points more than it shows.
+        if floats, frame.minY >= notch.height { return frame.insetBy(dx: -4, dy: -3) }
+        guard style == .pill || floats, frame.minY < notch.height else { return frame }
         return CGRect(x: frame.minX, y: 0, width: frame.width, height: frame.maxY)
     }
 
